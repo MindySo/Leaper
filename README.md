@@ -226,3 +226,12 @@
   6. \[DATA] 수집 및 통계
 * 단위: 1 Story Point = 1시간
 * 진척율: 작업(Task) 단위 반영, 상위 Task/에픽 자동 합산
+
+## 8. Architecture
+![특화__2_](/uploads/da2700e2af722dfb372bc40b6c534811/특화__2_.png)
+* **흐름**
+  1. 외부 데이터 소스 크롤링
+  2. S3에 Bronze 레이어로 raw data 저장
+  3. Apache Spark를 통해 Silver 레이어로 데이터 정제(이 과정에서 각 게시글에 대한 댓글들에 ai 분석을 할 예정)
+  4. 다시 Spark로 Gold 레이어에서 비즈니스 로직 적용하여 통계 결과 얻음
+  5. RDB에 저장해 서비스 서버에서 데이터 제공공
