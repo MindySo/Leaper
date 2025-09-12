@@ -155,9 +155,9 @@
 **에픽(Epic) → 작업(Task) → 하위 작업(Sub-Task)** 구조
 
 * **작업(Task) 단위별로 feature branch 생성**
-* 하위 작업(Sub-Task)은 **별도의 브랜치를 만들지 않고, Task 브랜치 내 커밋 단위로 관리**
-* 모든 Sub-Task 완료 시 해당 Task 브랜치를 `dev-fe` 또는 `dev-be`에 merge
-* 브랜치 생성: Jira 작업(Task) 단위에서만 생성  
+* 작업(Task) 하위에 하위 작업(Sub-Task) 브랜치는 상위 Task feature branch에서 분기
+* 모든 Sub-Task 완료 시 feature branch를 `dev-fe` 또는 `dev-be`에 merge
+* 브랜치 생성: Jira 작업 페이지의 “브랜치 만들기” 기능 활용
 
 **스토리 포인트**
 
@@ -165,7 +165,7 @@
 * **Sub-Task에만 할당**
 * 자동 합산 규칙으로 상위 Task에 반영 → 수동 입력 불필요
 
-**이슈 작성 규칙**
+**이슈 작성규칙**
 
 * 접두사: \[BE], \[INFRA], \[FE], \[AI]
 * 이슈 제목: 기능/문제 명확히 기술
@@ -189,17 +189,10 @@
 
 ### 🔹 브랜치 전략 (Git)
 
-* **작업(Task) 단위 브랜치만 생성**  
-  - 브랜치 네이밍: `{이슈번호}-{summary}`  
-    - 예시: `PROJ-123-user-authentication`  
-
-* **하위 작업(Sub-Task)** 은 브랜치를 생성하지 않고 **Task 브랜치 내 커밋 단위로 관리**  
-  - 커밋 메시지 예시:  
-    - `feat(PROJ-124): 로그인 UI 컴포넌트 구현`  
-    - `feat(PROJ-125): OAuth 인증 API 연동`  
-    - `feat(PROJ-126): 세션 관리 로직 추가`  
-
-* 완료된 Task 브랜치는 `dev-fe` / `dev-be` 로 merge  
+* 작업(Task) 단위 feature branch 생성
+* 하위 작업(Sub-Task) branch는 상위 Task branch에서 분기
+* 완료 후 dev-fe / dev-be로 merge
+* 브랜치 생성은 Jira 작업 페이지에서 “브랜치 만들기” 사용
 
 ---
 
@@ -208,7 +201,6 @@
 * Sub-Task 스토리 포인트 합산 → 상위 Task 반영
 * 불필요한 수동 포인트 입력 방지
 * Jira 자동화 규칙 관리
-
 
 ---
 
