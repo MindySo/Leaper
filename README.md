@@ -150,54 +150,56 @@
 
 ## 5. 프로젝트 관리
 
-### 🔹 Jira 관리 가이드
-
+## 이슈 구조
 **에픽(Epic) → 작업(Task) → 하위 작업(Sub-Task)** 구조
+* **작업(Task) 단위별**로 feature branch 생성
+* **Sub-Task**는 해당 branch에서 **커밋 단위**로 관리
+  - 만약 작업을 완료하지 못했는데 커밋을 해야하는 경우 커밋 이름 뒤에 -1, -2 를 붙여서 커밋
+  
+```java
+feat(S13P21A302-124): 로그인 UI 컴포넌트 구현-1
+feat(S13P21A302-124): 로그인 UI 컴포넌트 구현-2
+```
 
-* **작업(Task) 단위별로 feature branch 생성**
-* 작업(Task) 하위에 하위 작업(Sub-Task) 브랜치는 상위 Task feature branch에서 분기
+* 하위 작업(Sub-Task)는 별도 브랜치 생성 없이 Task feature branch에서 커밋 단위로 관리
 * 모든 Sub-Task 완료 시 feature branch를 `dev-fe` 또는 `dev-be`에 merge
-* 브랜치 생성: Jira 작업 페이지의 “브랜치 만들기” 기능 활용
+* 브랜치 생성 방법:
+  - **1안**: Jira에서 GitLab 직접 브랜치 생성 → 로컬에서 fetch & switch
+  - **2안**: 브랜치명 복사 → 로컬에서 생성 후 원격 연결
+  - **3안**: Task 상태를 "진행 중"으로 변경 시 자동 생성 ([BE]/[FE] 태그 필요)
 
-**스토리 포인트**
-
+## 스토리 포인트
 * 1시간 = 1포인트
-* **Sub-Task에만 할당**
+* **Sub-Task 기준**으로만 할당
+* **에픽(Epic)에는 스토리 포인트 비우기** (자동 합산 불가)
 * 자동 합산 규칙으로 상위 Task에 반영 → 수동 입력 불필요
 
-**이슈 작성규칙**
-
-* 접두사: \[BE], \[INFRA], \[FE], \[AI]
+## 이슈 작성규칙
+* 접두사: [BE], [INFRA], [FE], [AI]
 * 이슈 제목: 기능/문제 명확히 기술
 * 내용: 설명, 참고 사항, 완료 조건으로 구분
 
-📄 **내용 설명**
-
+### 📄 **내용 설명**
 * 작업 목적, 필요성, 기능/변경 사항 명확히 작성
 
-📌 **참고 사항**
-
+### 📌 **참고 사항**
 * 문서, 링크, 디자인 시안 첨부
-* 예: [Figma 디자인 링크](https://www.figma.com/design/KZnxgScsRCHkxzzLHKN5HO/%EC%99%95?node-id=8-91&p=f&t=L9RRFJtezigFUhM5-0), [API 명세서](https://www.notion.so/httpsseongminwangnetlifyapp/API-25ab5a89603b808692bdf3206a22e428)
+* 예: Figma 디자인 링크, API 명세서
 
-✅ **완료 조건 (DoD)**
-
+### ✅ **완료 조건 (DoD)**
 * 기능 정상 동작
 * 관련 문서/위키 업데이트 완료
 
----
-
-### 🔹 브랜치 전략 (Git)
-
+## 🔹 브랜치 전략 (Git)
 * 작업(Task) 단위 feature branch 생성
-* 하위 작업(Sub-Task) branch는 상위 Task branch에서 분기
+* 하위 작업(Sub-Task)는 별도 브랜치 생성 없이 Task 브랜치에서 커밋 단위로 관리
 * 완료 후 dev-fe / dev-be로 merge
-* 브랜치 생성은 Jira 작업 페이지에서 “브랜치 만들기” 사용
+* 브랜치 생성 방법:
+  - **1안**: Jira에서 GitLab 직접 브랜치 생성 → 로컬에서 fetch & switch
+  - **2안**: 브랜치명 복사 → 로컬에서 생성 후 원격 연결
+  - **3안**: Task 상태를 "진행 중"으로 변경 시 자동 생성 ([BE]/[FE] 태그 필요)
 
----
-
-### 🔹 자동화 규칙
-
+## 🔹 자동화 규칙
 * Sub-Task 스토리 포인트 합산 → 상위 Task 반영
 * 불필요한 수동 포인트 입력 방지
 * Jira 자동화 규칙 관리
