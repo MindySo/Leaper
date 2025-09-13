@@ -1,0 +1,214 @@
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+/* Modal Content */
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Modal Header */
+.modal-header {
+  padding: 32px 32px 24px 32px;
+  text-align: center;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.modal-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 8px 0;
+  line-height: 1.2;
+}
+
+.modal-header p {
+  font-size: 16px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Channel List */
+.channel-list {
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.channel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.channel-item:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.channel-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.channel-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+}
+
+.channel-logo.youtube {
+  background: #ff0000;
+}
+
+.channel-logo.instagram {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.channel-logo.naver {
+  background: #03c75a;
+}
+
+.channel-logo svg {
+  width: 24px;
+  height: 24px;
+}
+
+.naver-n {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.channel-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #111827;
+}
+
+/* Modal Footer */
+.modal-footer {
+  padding: 24px 32px 32px 32px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.start-button {
+  width: 100%;
+  background: #3b82f6;
+  border: none;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 16px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.start-button:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.start-button:active {
+  transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 16px;
+  }
+  
+  .modal-content {
+    max-width: 100%;
+  }
+  
+  .modal-header {
+    padding: 24px 24px 20px 24px;
+  }
+  
+  .modal-header h2 {
+    font-size: 20px;
+  }
+  
+  .modal-header p {
+    font-size: 14px;
+  }
+  
+  .channel-list {
+    padding: 20px 24px;
+  }
+  
+  .channel-item {
+    padding: 12px;
+  }
+  
+  .channel-logo {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .channel-logo svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .naver-n {
+    font-size: 16px;
+  }
+  
+  .channel-name {
+    font-size: 14px;
+  }
+  
+  .modal-footer {
+    padding: 20px 24px 24px 24px;
+  }
+  
+  .start-button {
+    font-size: 14px;
+    padding: 14px 20px;
+  }
+}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './FileUpload.css';
+import '../../styles/components/FileUpload.css';
 
 interface FileUploadProps {
   onFileSelect?: (file: File | null) => void;

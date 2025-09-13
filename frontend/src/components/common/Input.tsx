@@ -1,5 +1,5 @@
 import React from 'react';
-import './Input.css';
+import '../../styles/components/Input.css';
 
 interface InputProps {
   type?: 'text' | 'email' | 'password' | 'date';

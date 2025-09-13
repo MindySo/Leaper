@@ -115,6 +115,59 @@
   gap: 24px;
 }
 
+/* Error and Success Messages */
+.error-message {
+  background-color: #fee;
+  color: #c53030;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #feb2b2;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.success-message {
+  background-color: #f0fff4;
+  color: #2f855a;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #9ae6b4;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* Nickname Check Styles */
+.nickname-input-group {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.nickname-input-group .form-input {
+  flex: 1;
+}
+
+.check-nickname-button {
+  white-space: nowrap;
+  min-width: 80px;
+}
+
+.error-text {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.success-text {
+  color: #059669;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;

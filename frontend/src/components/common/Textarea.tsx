@@ -1,5 +1,5 @@
 import React from 'react';
-import './Textarea.css';
+import '../../styles/components/Textarea.css';
 
 interface TextareaProps {
   value?: string;
