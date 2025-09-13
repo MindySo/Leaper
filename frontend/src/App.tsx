@@ -1,10 +1,17 @@
-import './App.css'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import HomePage from './pages/HomePage'
+import InfluencerSignupPage from './pages/InfluencerSignupPage'
 
 function App() {
   return (
-    <div className="app">
-      <h1>Leaper 서비스입니다</h1>
-    </div>
+    <Router>
+      <div className="app">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/influencer/signup" element={<InfluencerSignupPage />} />
+        </Routes>
+      </div>
+    </Router>
   )
 }
 

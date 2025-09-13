@@ -1,0 +1,87 @@
+import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import './HomePage.css';
+
+const HomePage: React.FC = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  return (
+    <div className="landing-page">
+      {/* Hero Section */}
+      <section className="hero-section">
+      
+        
+        <div className="hero-content">
+          <h1 className="main-title">
+            인플루언서로 도약하는 모든 크리에이터를<br />
+            위한 성장 플랫폼, LEAPER
+          </h1>
+          
+          <Link to="/influencer/signup" className="google-button">
+            구글로 시작하기
+          </Link>
+          
+          <p className="advertiser-link">
+            혹시 광고주이신가요?
+          </p>
+        </div>
+      </section>
+
+      {/* Feature Section 1: Integrated Information Management */}
+      <section className="feature-section">
+        <div className="feature-container">
+          <p className="feature-subtitle">여러 플랫폼을 동시에 운영하는 당신을 위해</p>
+          <h2 className="feature-title">
+            유튜브, 인스타그램, 블로그 각각 흩어져있던 정보들을 한번에!
+          </h2>
+          <p className="feature-description">
+            공식 API와 크롤링을 통한 필요한 정보를 한 곳에 모으다!
+          </p>
+        </div>
+      </section>
+
+      {/* Feature Section 2: Comment Sentiment Analysis */}
+      <section className="feature-section">
+        <div className="feature-container">
+          <p className="feature-subtitle">사람들이 나의 채널을 얼마나 좋아할 지 궁금한 당신을 위해</p>
+          <div className="sentiment-analysis">
+            <div className="sentiment-visual">
+              <div className="emoji-large">😊</div>
+              <div className="score-display">
+                <div className="score-number">95점</div>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{ width: '95%' }}></div>
+                </div>
+              </div>
+            </div>
+            <div className="sentiment-text">
+              <h2 className="feature-title">
+                댓글 감정 분석을 통해 계정의 호감도를 나타내줘요
+              </h2>
+              <p className="feature-description">
+                AI를 활용한 댓글 감정분석으로 호감도를 수치로 변환해줘요
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Feature Section 3: Repeat of Integrated Information Management */}
+      <section className="feature-section">
+        <div className="feature-container">
+          <p className="feature-subtitle">여러 플랫폼을 동시에 운영하는 당신을 위해</p>
+          <h2 className="feature-title">
+            유튜브, 인스타그램, 블로그 각각 흩어져있던 정보들을 한번에!
+          </h2>
+          <p className="feature-description">
+            공식 API와 크롤링을 통한 필요한 정보를 한 곳에 모으다!
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default HomePage;
