@@ -1,98 +1,87 @@
 import React, { useState } from "react";
-import { Input, Textarea, Button } from "../common";
-// 공통 index로 re-export 하지 않았다면 다음처럼 직접 경로로 import 하세요.
-// import FileUpload from "../common/FileUpload";
-import FileUpload from "../common/FileUpload";
-import type { SignupData } from "./AdvertiserSignup";
+import "../../styles/features/Advertiser/AdvertiserLogin.css";
+import SignupStepCompany from "./SignupStepCompany";
+import SignupStepAccount from "./SignupStepAccount";
+import type { SignupData } from "../../types/advertiser/auth";
 
-const SignupStepCompany: React.FC<{
-  defaults: SignupData;
-  onPrev: () => void;
-  onSubmit: (partial: Partial<SignupData>) => void;
-}> = ({ defaults, onPrev, onSubmit }) => { 
-  const [brandName, setBrandName] = useState(defaults.brandName);
-  const [companyDesc, setCompanyDesc] = useState(defaults.companyDesc);
-  const [bizNumber, setBizNumber] = useState(defaults.bizNumber);
-  const [ceoName, setCeoName] = useState(defaults.ceoName);
-  const [companyEmail, setCompanyEmail] = useState(defaults.companyEmail);
-  const [logoFile, setLogoFile] = useState<File | null>(defaults.logoFile);
+type Step = "company" | "account";
 
-  const canSubmit =
-    brandName.trim() &&
-    companyDesc.trim() &&
-    bizNumber.trim() &&
-    ceoName.trim() &&
-    companyEmail.trim();
+const initialData: SignupData = {
+  email: "",
+  password: "",
+  brandName: "",
+  companyDesc: "",
+  bizNumber: "",
+  ceoName: "",
+  companyEmail: "",
+  logoFile: null,
+};
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canSubmit) return;
-    onSubmit({ brandName, companyDesc, bizNumber, ceoName, companyEmail, logoFile });
+const AdvertiserSignup: React.FC = () => {
+  const [step, setStep] = useState<Step>("company");
+  const [data, setData] = useState<SignupData>(initialData);
+
+  const goAccount = (partial: Partial<SignupData>) => {
+    setData(prev => ({ ...prev, ...partial }));
+    setStep("account");
   };
 
-  return (
-    <form className="form" onSubmit={handleSubmit}>
-      {/* 회사 로고 업로드 */}
-      <FileUpload
-        label="*회사로고등록"
-        required
-        accept="image/*"
-        placeholder="첨부할 파일 이미지 등을 끌어다 놓으세요."
-        onFileSelect={(file) => setLogoFile(file)}
-        className="mb-16"
-      />
+  const finish = (partial: Partial<SignupData>) => {
+    const merged = { ...data, ...partial };
+    console.log("회원가입 최종 데이터:", merged);
 
-      <label className="label">*브랜드명</label>
-      <Input
-        placeholder="브랜드명을 입력해주세요."
-        value={brandName}
-        onChange={(e) => setBrandName(e.target.value)}
-        required
-      />
+  };
 
-      <label className="label">*회사소개</label>
-      <Textarea
-        placeholder="회사에 대해서 소개글을 입력해주세요."
-        value={companyDesc}
-        onChange={(e) => setCompanyDesc(e.target.value)}
-        rows={4}
-        required
-      />
 
-      <label className="label">*사업자 등록 번호</label>
-      <Input
-        placeholder="사업자 등록 번호를 입력해주세요."
-        value={bizNumber}
-        onChange={(e) => setBizNumber(e.target.value)}
-        required
-      />
-
-      <label className="label">*대표자 성명</label>
-      <Input
-        placeholder="대표자 성명을 입력해주세요."
-        value={ceoName}
-        onChange={(e) => setCeoName(e.target.value)}
-        required
-      />
-
-      <label className="label">*기업이메일</label>
-      <Input
-        placeholder="기업이메일을 입력해주세요."
-        value={companyEmail}
-        onChange={(e) => setCompanyEmail(e.target.value)}
-        required
-      />
-
-      <div className="row between" style={{ marginTop: 16 }}>
-        <Button type="button" variant="outline" onClick={onPrev}>
-          이전
-        </Button>
-        <Button type="submit" className="submit" disabled={!canSubmit}>
-          회원가입
-        </Button>
+  const Promo = () => (
+    <div className="promotional-section fade" key={step}>
+      <div className="promotional-content">
+        <div className="rocket-container">
+          <div className="rocket">{step === "company" ? "🎯" : "🔐"}</div>
+        </div>
+        <div className="promotional-text">
+          {step === "company" ? (
+            <>
+              <h2>회사에 대해서 자세히 작성할 수록</h2>
+              <h2>
+                <span className="leaper-text">인플루언서와의</span> 매칭률이 높아져요
+              </h2>
+            </>
+          ) : (
+            <>
+              <h2>계정 정보를 안전하게 설정하고</h2>
+              <h2>
+                <span className="leaper-text">LEAPER</span> 시작해보세요
+              </h2>
+            </>
+          )}
+        </div>
       </div>
-    </form>
+    </div>
+  );
+
+  return (
+    <div className="adv-login">
+
+      <Promo />
+
+      <div className="form-section">
+        <div className="form-container">
+          <h1 className="card-title">회원정보</h1>
+          <p className="card-sub">회원정보를 입력해주세요.</p>
+
+          {step === "company" ? (
+            <SignupStepCompany defaults={data} onSubmit={goAccount} />
+          ) : (
+            <SignupStepAccount
+              defaultEmail={data.email}
+              onNext={(partial) => finish(partial)}
+            />
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 
-export default SignupStepCompany;
+export default AdvertiserSignup;
