@@ -6,19 +6,19 @@ import { useAdvertiserAuth } from "../../hooks/advertiser/advertiser";
 const emailRegex = /\S+@\S+\.\S+/;
 
 const AdvertiserLogin: React.FC = () => {
-  const [email, setEmail] = useState("");
+  const [loginId, setLoginId] = useState("");
   const [pw, setPw] = useState("");
   const [remember, setRemember] = useState(false);
   const { login, loading, error } = useAdvertiserAuth();
 
-  const isEmailValid = email === "" ? true : emailRegex.test(email);
+  const isIdValid = loginId.trim().length > 0 || loginId === "";
   const isPwValid = pw === "" ? true : pw.length >= 8;
-  const canSubmit = emailRegex.test(email) && pw.length >= 8;
+  const canSubmit = loginId.trim().length > 0 && pw.length >= 8;
 
   useEffect(() => {
-    const saved = localStorage.getItem("leaper.rememberEmail");
+    const saved = localStorage.getItem("leaper.rememberLoginId");
     if (saved) {
-      setEmail(saved);
+      setLoginId(saved);
       setRemember(true);
     }
   }, []);
@@ -27,10 +27,10 @@ const AdvertiserLogin: React.FC = () => {
     e.preventDefault();
     if (!canSubmit) return;
     try {
-      const res = await login({ email, password: pw });
+      const res = await login({ loginId, password: pw });
       console.log("로그인 성공:", res);
-      if (remember) localStorage.setItem("leaper.rememberEmail", email);
-      else localStorage.removeItem("leaper.rememberEmail");
+      if (remember) localStorage.setItem("leaper.rememberLoginId", loginId);
+      else localStorage.removeItem("leaper.rememberLoginId");
     } catch (err) {
       console.error("로그인 실패:", err);
     }
@@ -61,19 +61,19 @@ const AdvertiserLogin: React.FC = () => {
             {error && <div className="error-banner">{error}</div>}
 
             <label className="label" htmlFor="email">
-              이메일
+              아이디
             </label>
             <Input
-              id="email"
-              type="email"
-              placeholder="이메일"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={email !== "" && !isEmailValid}
+              id="loginId"
+              type="text"
+              placeholder="아이디"
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              aria-invalid={loginId !== "" && !isIdValid}
               required
             />
-            {!isEmailValid && email !== "" && (
-              <span className="error-text">올바른 이메일 형식이 아닙니다.</span>
+            {!isIdValid && loginId !== "" && (
+              <span className="error-text">올바른 아이디를 입력해주세요.</span>
             )}
 
             <label className="label" htmlFor="password">

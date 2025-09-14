@@ -1,10 +1,15 @@
-
+export type ApiStatus = "SUCCESS" | "ERROR";
+export interface ApiResponse<T>{
+  status : ApiStatus;
+  data : T;
+  message? : string;
+}
 export interface AdvertiserLoginBody {
-  email: string;
+  loginId: string;
   password: string;
 }
 
-export interface AdvertiserLoginResponse {
+export interface AdvertiserLoginData {
   accessToken: string;
   refreshToken?: string;
   advertiserId: number;

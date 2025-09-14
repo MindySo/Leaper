@@ -22,7 +22,7 @@ export function useAdvertiserAuth() {
     } catch (err: any) {
       const msg =
         err?.response?.status === 401
-          ? "이메일 또는 비밀번호가 올바르지 않습니다."
+          ? "아이디 또는 비밀번호가 올바르지 않습니다."
           : "로그인 중 오류가 발생했습니다.";
       setError(msg);
       throw err;
