@@ -1,11 +1,9 @@
 import apiClient from "../client";
+import type { AdvertiserLoginBody, AdvertiserLoginResponse } from "../../types/advertiser/auth";
 
-export interface AdvertiserLoginBody {
-  email: string;
-  password: string;
-}
-
-export const loginAdvertiser = async (body: AdvertiserLoginBody) => {
+export const loginAdvertiser = async (
+  body: AdvertiserLoginBody
+): Promise<AdvertiserLoginResponse> => {
   const { data } = await apiClient.post("/advertiser/login", body);
   return data;
 };
