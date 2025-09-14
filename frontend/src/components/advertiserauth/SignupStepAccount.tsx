@@ -4,22 +4,22 @@ import { Input, Button } from "../common";
 const emailRegex = /\S+@\S+\.\S+/;
 
 const SignupStepAccount: React.FC<{
-  defaultEmail?: string;
-  onNext: (partial: { email: string; password: string }) => void;
-}> = ({ defaultEmail = "", onNext }) => {
-  const [email, setEmail] = useState(defaultEmail);
+  defaultLoginId?: string;
+  onNext: (partial: { loginId: string; password: string }) => void;
+}> = ({ defaultLoginId = "", onNext }) => {
+  const [loginId, setLoginId] = useState(defaultLoginId);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
 
-  const isEmailValid = !email || emailRegex.test(email);
+  const isLoginIdValid = !loginId || emailRegex.test(loginId);
   const isPwValid = !pw || pw.length >= 8;
   const isPwSame = !pw2 || pw === pw2;
-  const canNext = emailRegex.test(email) && pw.length >= 8 && pw === pw2;
+  const canNext = emailRegex.test(loginId) && pw.length >= 8 && pw === pw2;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canNext) return;
-    onNext({ email, password: pw });
+    onNext({ loginId, password: pw });
   };
 
   return (
@@ -27,12 +27,12 @@ const SignupStepAccount: React.FC<{
       <label className="label">아이디</label>
       <Input
         placeholder="아이디를 입력해주세요."
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        aria-invalid={email !== "" && !isEmailValid}
+        value={loginId}
+        onChange={(e) => setLoginId(e.target.value)}
+        aria-invalid={loginId !== "" && !isLoginIdValid}
         required
       />
-      {!isEmailValid && <span className="error-text">올바른 이메일 형식이 아닙니다.</span>}
+      {!isLoginIdValid && <span className="error-text">올바른 아이디 형식이 아닙니다.</span>}
 
       <label className="label">비밀번호</label>
       <Input

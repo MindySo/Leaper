@@ -2,31 +2,32 @@ import React, { useState } from "react";
 import "../../styles/features/Advertiser/AdvertiserLogin.css";
 import SignupStepCompany from "./SignupStepCompany";
 import SignupStepAccount from "./SignupStepAccount";
-import type { SignupData } from "../../types/advertiser/auth";
+import type { AdvertiserSignupBody } from "../../types/advertiser/auth";
 
 type Step = "company" | "account";
 
-const initialData: SignupData = {
-  email: "",
+const initialData: AdvertiserSignupBody = {
+  loginId: "",
   password: "",
   brandName: "",
-  companyDesc: "",
-  bizNumber: "",
-  ceoName: "",
+  bio: "",
+  businessRegNo: "",
+  representativeName: "",
   companyEmail: "",
-  logoFile: null,
+  openingDate: "",
+  companyProfileImage: null,
 };
 
 const AdvertiserSignup: React.FC = () => {
   const [step, setStep] = useState<Step>("company");
-  const [data, setData] = useState<SignupData>(initialData);
+  const [data, setData] = useState<AdvertiserSignupBody>(initialData);
 
-  const goAccount = (partial: Partial<SignupData>) => {
+  const goAccount = (partial: Partial<AdvertiserSignupBody>) => {
     setData(prev => ({ ...prev, ...partial }));
     setStep("account");
   };
 
-  const finish = (partial: Partial<SignupData>) => {
+  const finish = (partial: Partial<AdvertiserSignupBody>) => {
     const merged = { ...data, ...partial };
     console.log("회원가입 최종 데이터:", merged);
 
@@ -74,7 +75,7 @@ const AdvertiserSignup: React.FC = () => {
             <SignupStepCompany defaults={data} onSubmit={goAccount} />
           ) : (
             <SignupStepAccount
-              defaultEmail={data.email}
+              defaultLoginId={data.loginId}
               onNext={(partial) => finish(partial)}
             />
           )}

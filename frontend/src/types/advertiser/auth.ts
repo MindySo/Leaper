@@ -16,30 +16,21 @@ export interface AdvertiserLoginData {
 
 }
 
-export type SignupData = {
-
-  email: string;
-  password: string;
-  brandName: string;
-  companyDesc: string;
-  bizNumber: string;
-  ceoName: string;
-  companyEmail: string;
-  logoFile: File | null;
-};
-
-export interface AdvertiserSignupBody {
-  email: string;
-  password: string;
-  brandName: string;
-  companyDesc: string;
-  bizNumber: string;
-  ceoName: string;
-  companyEmail: string;
-}
-
-export interface AdvertiserSignupResponse {
+export type AdvertiserSignupData = {
   advertiserId: number;
   accessToken?: string;
   refreshToken?: string;
+};
+
+export interface AdvertiserSignupBody {
+  loginId: string;
+  password: string;
+  brandName: string;
+  bio: string;
+  businessRegNo: string;
+  representativeName: string;     
+  companyEmail: string;
+  openingDate: string;          
+  companyProfileImage: File | null;
 }
+
