@@ -5,30 +5,46 @@ import type {
   AdvertiserLoginData,
   AdvertiserSignupBody,
   AdvertiserSignupData,
+  ApiError,
 } from "../../types/advertiser/auth";
 import type { AxiosError } from "axios";
+
+const mapMsg = (code ?: string, http?:number) =>{
+  if(code === "USER-005" || http === 401){
+    return "아이디 또는 비밀번호가 올바르지 않습니다.";
+  }
+  if(code === "COMMON-002" || http === 500){
+    return "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요";
+  }
+  if(!http) return "네트워크 오류가 발생했습니다. 연결을 확인해주세요.";
+  return "로그인 중 오류가 발생했습니다.";
+};
+
+const isSuccess = <T,>(resp: ApiResponse<T>): resp is { status: "SUCCESS"; data: T } => {
+  return resp.status === "SUCCESS";
+};
 
 export async function loginAdvertiser(
   body: AdvertiserLoginBody
 ): Promise<AdvertiserLoginData> {
   try {
     const res = await apiClient.post<ApiResponse<AdvertiserLoginData>>(
-      "/advertiser/login",
+      "/auth/advertiser/login",
       body
     );
-    if (res.data.status !== "SUCCESS") {
-      throw new Error(res.data.message || "로그인 실패");
-    }
-    return res.data.data;
-  } catch (e) {
-    const err = e as AxiosError<{ message?: string }>;
-    const serverMsg = err.response?.data?.message;
-    const http = err.response?.status;
 
-    if (http === 401) {
-      throw new Error("아이디 또는 비밀번호가 올바르지 않습니다.");
+    const resp = res.data;
+
+    if (isSuccess(resp)) {
+      return resp.data;
+    } else {
+      throw new Error(mapMsg(resp.code, 200));
     }
-    throw new Error(serverMsg || "로그인 중 오류가 발생했습니다.");
+  } catch (e) {
+    const err = e as AxiosError<ApiError>;
+    const http = err.response?.status;
+    const code = err.response?.data?.code;
+    throw new Error(mapMsg(code, http));
   }
 }
 
@@ -55,13 +71,17 @@ export async function signupAdvertiser(
       { headers: { "Content-Type": "multipart/form-data" } }
     );
 
-    if (res.data.status !== "SUCCESS") {
-      throw new Error(res.data.message || "회원가입 실패");
+    const resp = res.data;
+
+    if (isSuccess(resp)) {
+      return resp.data;
+    } else {
+      throw new Error(mapMsg(resp.code, 200));
     }
-    return res.data.data;
   } catch (e) {
-    const err = e as AxiosError<{ message?: string }>;
-    const serverMsg = err.response?.data?.message;
-    throw new Error(serverMsg || "회원가입 중 오류가 발생했습니다.");
+    const err = e as AxiosError<ApiError>;
+    const http = err.response?.status;
+    const code = err.response?.data?.code;
+    throw new Error(mapMsg(code, http));
   }
 }

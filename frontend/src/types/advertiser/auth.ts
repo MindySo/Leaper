@@ -1,23 +1,30 @@
-export type ApiStatus = "SUCCESS" | "ERROR";
-export interface ApiResponse<T>{
-  status : ApiStatus;
+
+export type ApiSuccess<T> = {
+  status : "SUCCESS";
   data : T;
-  message? : string;
+};
+
+export type ApiError = {
+  status : "ERROR";
+  data : null;
+  code : "USER-005" | "COMMON-002" |string;
 }
-export interface AdvertiserLoginBody {
+
+export type ApiResponse<T> = ApiSuccess<T> | ApiError;
+
+export type AdvertiserLoginBody = {
   loginId: string;
   password: string;
 }
 
 export interface AdvertiserLoginData {
+  advertiserId: string;
   accessToken: string;
-  refreshToken?: string;
-  advertiserId: number;
 
 }
 
 export type AdvertiserSignupData = {
-  advertiserId: number;
+  advertiserId: string;
   accessToken?: string;
   refreshToken?: string;
 };
