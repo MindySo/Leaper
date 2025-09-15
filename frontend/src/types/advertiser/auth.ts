@@ -34,3 +34,13 @@ export interface AdvertiserSignupBody {
   companyProfileImage: File | null;
 }
 
+export interface AdvertiserMe{
+    advertiserId: number;
+  brandName: string;
+  companyName: string;
+  companyProfileImageUrl: string | null;
+  representativeName: string;
+  business_reg_no: string;
+  opening_date: string;
+}
+

@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { loginAdvertiser } from "../../api/advertiser/advertiser";
-import type { AdvertiserLoginBody} from "../../types/advertiser/auth";
-
-
-
-
+import { getAdvertiserMe } from "../../api/advertiser/advertiserMe"; 
+import type { AdvertiserLoginBody } from "../../types/advertiser/auth";
+import { setHeaderInfo } from "../../utils/headerInfo";
+ 
 export function useAdvertiserAuth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,11 +13,21 @@ export function useAdvertiserAuth() {
       setLoading(true);
       setError(null);
 
+
       const res = await loginAdvertiser(body);
 
       if (res?.accessToken) {
         localStorage.setItem("accessToken", res.accessToken);
         if (res.refreshToken) localStorage.setItem("refreshToken", res.refreshToken);
+
+        const me = await getAdvertiserMe(res.accessToken);
+
+
+        setHeaderInfo({
+          role: "ADVERTISER",
+          displayName: me.brandName ?? me.companyName ?? "광고주",
+          avatarUrl: me.companyProfileImageUrl ?? null,
+        });
       }
 
       return res;

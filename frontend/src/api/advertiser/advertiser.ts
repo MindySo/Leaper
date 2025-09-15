@@ -13,7 +13,7 @@ export async function loginAdvertiser(
 ): Promise<AdvertiserLoginData> {
   try {
     const res = await apiClient.post<ApiResponse<AdvertiserLoginData>>(
-      "/advertiser/login",
+      "/auth/advertiser/login",
       body
     );
     if (res.data.status !== "SUCCESS") {
