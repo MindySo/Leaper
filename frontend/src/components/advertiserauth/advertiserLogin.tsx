@@ -2,8 +2,13 @@ import React, { useEffect, useState } from "react";
 import "../../styles/features/Advertiser/AdvertiserLogin.css";
 import { Input, Button } from "../common";
 import { useAdvertiserAuth } from "../../hooks/advertiser/advertiser";
+import { useNavigate } from "react-router-dom";
+
+
+
 
 const emailRegex = /\S+@\S+\.\S+/;
+
 
 const AdvertiserLogin: React.FC = () => {
   const [loginId, setLoginId] = useState("");
@@ -14,6 +19,7 @@ const AdvertiserLogin: React.FC = () => {
   const isIdValid = loginId.trim().length > 0 || loginId === "";
   const isPwValid = pw === "" ? true : pw.length >= 8;
   const canSubmit = loginId.trim().length > 0 && pw.length >= 8;
+  const navigate = useNavigate();
 
   useEffect(() => {
     const saved = localStorage.getItem("leaper.rememberLoginId");
@@ -112,7 +118,7 @@ const AdvertiserLogin: React.FC = () => {
 
             <div className="helper">
               아직 계정이 없으신가요?{" "}
-              <button type="button" className="link">
+              <button type="button" className="link" onClick={() => navigate("/advertiser/signup")}>
                 가입하기
               </button>
             </div>
