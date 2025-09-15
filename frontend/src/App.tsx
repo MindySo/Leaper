@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import InfluencerSignupPage from './pages/InfluencerSignupPage'
-import AdvertiserLoginPage from './components/advertiserauth/advertiserLogin'
+import AdvertiserLoginPage from './pages/AdvertiserLoginPage'
 import AdvertiserSignupPage from './pages/AdvertiserSignupPage'
 
 
