@@ -3,23 +3,17 @@ import "../../styles/features/Advertiser/AdvertiserLogin.css";
 import { Input, Button } from "../common";
 import { useAdvertiserAuth } from "../../hooks/advertiser/advertiser";
 import { useNavigate } from "react-router-dom";
-
-
-
-
-const emailRegex = /\S+@\S+\.\S+/;
-
+import { getAdvertiserMe } from "../../api/advertiser/advertiserMe";
+import { setHeaderInfo } from "../../utils/headerInfo";
 
 const AdvertiserLogin: React.FC = () => {
   const [loginId, setLoginId] = useState("");
   const [pw, setPw] = useState("");
   const [remember, setRemember] = useState(false);
   const { login, loading, error } = useAdvertiserAuth();
-
-  const isIdValid = loginId.trim().length > 0 || loginId === "";
-  const isPwValid = pw === "" ? true : pw.length >= 8;
-  const canSubmit = loginId.trim().length > 0 && pw.length >= 8;
   const navigate = useNavigate();
+
+  const canSubmit = loginId.trim().length > 0 && pw.length >= 8;
 
   useEffect(() => {
     const saved = localStorage.getItem("leaper.rememberLoginId");
@@ -34,9 +28,18 @@ const AdvertiserLogin: React.FC = () => {
     if (!canSubmit) return;
     try {
       const res = await login({ loginId, password: pw });
-      console.log("로그인 성공:", res);
+      if (res?.accessToken) {
+        localStorage.setItem("accessToken", res.accessToken);
+      }
+      const me = await getAdvertiserMe();
+      setHeaderInfo({
+        role: "ADVERTISER",
+        displayName: (me.brandName || me.companyName || "광고주").trim(),
+        avatarUrl: me.companyProfileImageUrl,
+      });
       if (remember) localStorage.setItem("leaper.rememberLoginId", loginId);
       else localStorage.removeItem("leaper.rememberLoginId");
+      navigate("/advertiser");
     } catch (err) {
       console.error("로그인 실패:", err);
     }
@@ -66,35 +69,26 @@ const AdvertiserLogin: React.FC = () => {
           <form className="form" onSubmit={onSubmit}>
             {error && <div className="error-banner">{error}</div>}
 
-            <label className="label" htmlFor="email">
-              아이디
-            </label>
+            <label className="label" htmlFor="loginId">아이디</label>
             <Input
               id="loginId"
               type="text"
               placeholder="아이디"
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
-              aria-invalid={loginId !== "" && !isIdValid}
               required
             />
-            {!isIdValid && loginId !== "" && (
-              <span className="error-text">올바른 아이디를 입력해주세요.</span>
-            )}
 
-            <label className="label" htmlFor="password">
-              비밀번호
-            </label>
+            <label className="label" htmlFor="password">비밀번호</label>
             <Input
               id="password"
               type="password"
               placeholder="비밀번호"
               value={pw}
               onChange={(e) => setPw(e.target.value)}
-              aria-invalid={pw !== "" && !isPwValid}
               required
             />
-            {!isPwValid && pw !== "" && (
+            {pw !== "" && pw.length < 8 && (
               <span className="error-text">비밀번호는 8자 이상 입력하세요.</span>
             )}
 
@@ -118,7 +112,11 @@ const AdvertiserLogin: React.FC = () => {
 
             <div className="helper">
               아직 계정이 없으신가요?{" "}
-              <button type="button" className="link" onClick={() => navigate("/advertiser/signup")}>
+              <button
+                type="button"
+                className="link"
+                onClick={() => navigate("/advertiser/signup")}
+              >
                 가입하기
               </button>
             </div>

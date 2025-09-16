@@ -1,9 +1,11 @@
 export type ApiStatus = "SUCCESS" | "ERROR";
-export interface ApiResponse<T>{
-  status : ApiStatus;
-  data : T;
-  message? : string;
-}
+
+export type ApiResponse<T> =
+  | { status: "SUCCESS"; data: T }
+  | { status: "ERROR"; data: null; code?: string; message?: string };
+
+export type ApiError = Extract<ApiResponse<unknown>, { status: "ERROR" }>;
+
 export interface AdvertiserLoginBody {
   loginId: string;
   password: string;
@@ -13,7 +15,6 @@ export interface AdvertiserLoginData {
   accessToken: string;
   refreshToken?: string;
   advertiserId: number;
-
 }
 
 export type AdvertiserSignupData = {
@@ -28,14 +29,13 @@ export interface AdvertiserSignupBody {
   brandName: string;
   bio: string;
   businessRegNo: string;
-  representativeName: string;     
-  companyEmail: string;
-  openingDate: string;          
+  representativeName: string;
+  openingDate: string;
   companyProfileImage: File | null;
 }
 
-export interface AdvertiserMe{
-    advertiserId: number;
+export interface AdvertiserMe {
+  advertiserId: number;
   brandName: string;
   companyName: string;
   companyProfileImageUrl: string | null;
@@ -43,4 +43,3 @@ export interface AdvertiserMe{
   business_reg_no: string;
   opening_date: string;
 }
-
