@@ -36,7 +36,7 @@ export async function loginAdvertiser(
   try {
 
     const res = await apiClient.post<ApiResponse<AdvertiserLoginData>>(
-      "/auth/advertiser/login",
+      "/advertiser/login",
       body
     );
     const resp = res.data;
@@ -120,7 +120,7 @@ export async function validateBusiness(body: {
   try {
 
     const res = await apiClient.post<ApiResponse<{}>>(
-      "/api/v1/advertiser/business/validate",
+      "/advertiser/business/validate",
       body
     );
     return res.data; 
