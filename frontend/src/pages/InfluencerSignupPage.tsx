@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import InfluencerSignup from '../components/influencerauth/InfluencerSignup';
 import ChannelConnectModal from '../components/influencerauth/ChannelConnectModal';
 
 const InfluencerSignupPage = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [userName, setUserName] = useState('');
+  
+  // URL에서 registrationToken 가져오기
+  const registrationToken = searchParams.get('registrationToken');
 
   const handleSignupSuccess = (nickname: string) => {
     setUserName(nickname);
@@ -13,13 +19,17 @@ const InfluencerSignupPage = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    // TODO: 메인 페이지로 이동하거나 다음 단계로 진행
+    // Dashboard로 이동
+    navigate('/dashboard', { replace: true });
   };
 
   return (
     <>
       {!isModalOpen && (
-        <InfluencerSignup onSignupSuccess={handleSignupSuccess} />
+        <InfluencerSignup 
+          onSignupSuccess={handleSignupSuccess}
+          registrationToken={registrationToken}
+        />
       )}
       <ChannelConnectModal
         isOpen={isModalOpen}

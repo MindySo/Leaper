@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import  { useEffect } from 'react';
 import '../styles/pages/HomePage.css';
 
 const HomePage = () => {
@@ -19,9 +18,9 @@ const HomePage = () => {
             위한 성장 플랫폼, LEAPER
           </h1>
           
-          <Link to="/influencer/signup" className="google-button">
-            구글로 시작하기
-          </Link>
+          <a href="/influencer/signup?registrationToken=temp_token_123" className="google-button">
+         구글로 시작하기
+          </a>
           
           <p className="advertiser-link">
             혹시 광고주이신가요?

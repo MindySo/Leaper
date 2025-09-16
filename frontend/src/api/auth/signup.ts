@@ -1,16 +1,13 @@
 import { apiClient } from '../client';
 import type { 
-  InfluencerSignupRequest, 
-  InfluencerSignupResponse, 
-  NicknameCheckResponse,
-  ApiResponse 
+  InfluencerSignupRequest
 } from '../../types/auth';
 
 /**
  * 인플루언서 회원가입
  * POST /api/v1/influencer/signup
  */
-export const signupInfluencer = async (signupData: InfluencerSignupRequest) => {
+export const signupInfluencer = async (signupData: InfluencerSignupRequest, registrationToken: string) => {
   // FormData 생성 (파일 업로드를 위해)
   const formData = new FormData();
   formData.append('profileImage', signupData.profileImage);
@@ -18,10 +15,16 @@ export const signupInfluencer = async (signupData: InfluencerSignupRequest) => {
   formData.append('bio', signupData.bio);
   formData.append('birthDate', signupData.birthDate);
   formData.append('gender', signupData.gender);
-  formData.append('providerTypeId', signupData.providerTypeId);
-  formData.append('providerMemberId', signupData.providerMemberId);
+  formData.append('email', signupData.email);
 
-  const response = await apiClient.post('/influencer/signup', formData);
+
+  // Authorization 헤더 설정
+  const response = await apiClient.post('/influencer/signup', formData, {
+    headers: {
+      'Authorization': `Bearer ${registrationToken}`,
+      'Content-Type': 'multipart/form-data'
+    }
+  });
   return response; // 전체 response 객체 반환
 };
 
