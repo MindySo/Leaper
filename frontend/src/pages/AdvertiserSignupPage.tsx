@@ -1,5 +1,5 @@
 import React from "react";
-import AdvertiserSignup from "../components/advertiserauth/advertiserSignup";
+import AdvertiserSignup from "../components/auth/advertiser/advertiserSignup";
 
 const AdvertiserSignupPage: React.FC = () => <AdvertiserSignup />;
 

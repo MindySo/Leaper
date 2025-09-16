@@ -1,6 +1,5 @@
-
-import apiClient from "../client";
-import type { ApiResponse, ApiError, AdvertiserMe } from "../../types/advertiser/auth";
+import apiClient from "../../client";
+import type { ApiResponse, ApiError, AdvertiserMe } from "../../../types/auth";
 import type { AxiosError } from "axios";
 
 const isSuccess = <T,>(r: ApiResponse<T>): r is { status: "SUCCESS"; data: T } =>
@@ -22,13 +21,12 @@ export async function getAdvertiserMe(accessToken?: string): Promise<AdvertiserM
     );
     const resp = res.data;
     if (isSuccess(resp)) return resp.data;
-    if (isError(resp)) throw new Error(mapMsg(resp.code, 200, resp.message));
+    if (isError(resp)) throw new Error(mapMsg(resp.code, 200));
     throw new Error("내 정보 조회에 실패했습니다.");
   } catch (e) {
     const err = e as AxiosError<ApiError>;
     const http = err.response?.status;
     const code = err.response?.data?.code;
-    const message = err.response?.data?.message;
-    throw new Error(mapMsg(code, http, message));
+    throw new Error(mapMsg(code, http));
   }
 }

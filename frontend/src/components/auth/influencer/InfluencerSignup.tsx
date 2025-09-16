@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Input, Textarea, Button, FileUpload } from '../common';
-import { useAuth } from '../../hooks';
-import type { InfluencerSignupFormData, InfluencerSignupRequest } from '../../types';
-import '../../styles/features/InfluencerSignup.css';
+import { Input, Textarea, Button, FileUpload } from '../../common';
+import { useInfluencerAuth } from '../../../hooks/auth';
+import type { InfluencerSignupFormData, InfluencerSignupRequest } from '../../../types/auth';
+import '../../../styles/features/InfluencerSignup.css';
 
 interface InfluencerSignupProps {
   onSignupSuccess?: (nickname: string) => void;
@@ -30,7 +30,7 @@ const InfluencerSignup = ({ onSignupSuccess, registrationToken }: InfluencerSign
     isCheckingNickname,
     nicknameError,
     isNicknameAvailable,
-  } = useAuth();
+  } = useInfluencerAuth();
 
   const handleInputChange = (field: keyof InfluencerSignupFormData, value: string | File | null) => {
     setFormData(prev => ({

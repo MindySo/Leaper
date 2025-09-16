@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { InfluencerSignupRequest } from '../../types/auth';
 
-interface UseAuthReturn {
+interface UseInfluencerAuthReturn {
   // 회원가입 관련
   signup: (data: InfluencerSignupRequest, registrationToken: string) => Promise<boolean>;
   checkNickname: (nickname: string) => Promise<boolean>;
@@ -23,7 +23,7 @@ interface UseAuthReturn {
   // user: User | null;
 }
 
-export const useAuth = (): UseAuthReturn => {
+export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>('');
   

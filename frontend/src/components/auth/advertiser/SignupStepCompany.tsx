@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Input, Textarea, Button } from "../common";
-import FileUpload from "../common/FileUpload";
-import type { AdvertiserSignupBody } from "../../types/advertiser/auth";
-import { validateBusiness } from "../../api/advertiser/advertiser";
+import { Input, Textarea, Button } from "../../common";
+import FileUpload from "../../common/FileUpload";
+import type { AdvertiserSignupBody } from "../../../types/auth";
+import { validateBusiness } from "../../../api/auth/advertiser/advertiser";
 
 type Errors = Partial<
   Record<

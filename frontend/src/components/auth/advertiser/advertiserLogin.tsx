@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
-import "../../styles/features/Advertiser/AdvertiserLogin.css";
-import { Input, Button } from "../common";
-import { useAdvertiserAuth } from "../../hooks/advertiser/advertiser";
+import "../../../styles/features/Advertiser/AdvertiserLogin.css";
+import { Input, Button } from "../../common";
+import { useAdvertiserAuth } from "../../../hooks/auth/advertiser";
 import { useNavigate } from "react-router-dom";
-import { getAdvertiserMe } from "../../api/advertiser/advertiserMe";
-import { setHeaderInfo } from "../../utils/headerInfo";
 
 const AdvertiserLogin: React.FC = () => {
   const [loginId, setLoginId] = useState("");
@@ -26,22 +24,18 @@ const AdvertiserLogin: React.FC = () => {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+    
     try {
-      const res = await login({ loginId, password: pw });
-      if (res?.accessToken) {
-        localStorage.setItem("accessToken", res.accessToken);
-      }
-      const me = await getAdvertiserMe();
-      setHeaderInfo({
-        role: "ADVERTISER",
-        displayName: (me.brandName || me.companyName || "광고주").trim(),
-        avatarUrl: me.companyProfileImageUrl,
-      });
+      // Hook에서 모든 로그인 후 처리 완료 (토큰 저장, 내 정보 조회, 헤더 설정)
+      await login({ loginId, password: pw });
+      
+      // 아이디 저장 처리만 컴포넌트에서 담당
       if (remember) localStorage.setItem("leaper.rememberLoginId", loginId);
       else localStorage.removeItem("leaper.rememberLoginId");
+      
       navigate("/advertiser");
     } catch (err) {
-      console.error("로그인 실패:", err);
+      // 에러는 Hook에서 이미 처리됨 (error state로 관리)
     }
   };
 

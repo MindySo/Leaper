@@ -1,5 +1,4 @@
-import React from 'react';
-import AdvertiserLogin from '../components/advertiserauth/advertiserLogin';
+import AdvertiserLogin from '../components/auth/advertiser/advertiserLogin';
 import Header from "../components/common/Header/Header";
 
 const AdvertiserLoginPage = () => {

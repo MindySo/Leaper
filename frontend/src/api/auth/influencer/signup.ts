@@ -1,7 +1,7 @@
-import { apiClient } from '../client';
+import { apiClient } from '../../client';
 import type { 
   InfluencerSignupRequest
-} from '../../types/auth';
+} from '../../../types/auth';
 
 /**
  * 인플루언서 회원가입
