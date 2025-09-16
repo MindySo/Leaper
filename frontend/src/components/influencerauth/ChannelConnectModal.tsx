@@ -1,4 +1,3 @@
-import React from 'react';
 import { Button } from '../common';
 import '../../styles/features/ChannelConnectModal.css';
 

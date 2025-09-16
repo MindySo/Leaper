@@ -6,17 +6,17 @@ import '../../styles/features/InfluencerSignup.css';
 
 interface InfluencerSignupProps {
   onSignupSuccess?: (nickname: string) => void;
+  registrationToken?: string | null;
 }
 
-const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
+const InfluencerSignup = ({ onSignupSuccess, registrationToken }: InfluencerSignupProps) => {
   const [formData, setFormData] = useState<InfluencerSignupFormData>({
     profileImage: null,
     nickname: '',
     bio: '',
     birthDate: '',
     gender: '',
-    providerTypeId: 'Google',
-    providerMemberId: '123456789'
+    email: '',
   });
 
   const { 
@@ -24,7 +24,6 @@ const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
     checkNickname,
     isLoading, 
     error, 
-    success, 
     clearMessages, 
     setError,
     // 닉네임 중복 확인 관련
@@ -46,9 +45,27 @@ const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // 임시로 유효성 검사 간소화 (테스트용)
+    // registrationToken이 없으면 에러 표시
+    if (!registrationToken) {
+      setError('인증 토큰이 없습니다. 다시 로그인해주세요.');
+      return;
+    }
+    
+    // 유효성 검사
     if (!formData.nickname.trim()) {
-      setError('닉네임만 입력해주세요.');
+      setError('닉네임을 입력해주세요.');
+      return;
+    }
+    
+    if (!formData.email.trim()) {
+      setError('이메일을 입력해주세요.');
+      return;
+    }
+    
+    // 이메일 형식 검사
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email.trim())) {
+      setError('올바른 이메일 형식을 입력해주세요.');
       return;
     }
 
@@ -58,11 +75,10 @@ const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
       bio: formData.bio.trim() || '테스트 소개',
       birthDate: formData.birthDate || '1990-01-01',
       gender: (formData.gender as 'MALE' | 'FEMALE') || 'MALE',
-      providerTypeId: formData.providerTypeId,
-      providerMemberId: formData.providerMemberId
+      email: formData.email.trim(),
     };
 
-    const isSuccess = await signup(signupData);
+    const isSuccess = await signup(signupData, registrationToken);
 
     // 성공 시 폼 초기화 및 콜백 호출
     if (isSuccess) {
@@ -72,8 +88,8 @@ const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
         bio: '',
         birthDate: '',
         gender: '',
-        providerTypeId: 'Google',
-        providerMemberId: '123456789'
+        email: ''
+
       });
       
       // 부모 컴포넌트에 성공 알림
@@ -112,12 +128,6 @@ const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
               </div>
             )}
             
-            {/* 성공 메시지 */}
-            {success && (
-              <div className="success-message">
-                {success}
-              </div>
-            )}
             
             {/* Profile Image Upload */}
             <FileUpload
@@ -177,6 +187,16 @@ const InfluencerSignup = ({ onSignupSuccess }: InfluencerSignupProps) => {
               required={true}
               min="1920-01-01"
               max={new Date().toISOString().split('T')[0]}
+            />
+
+            {/* Email */}
+            <Input
+              type="email"
+              label="이메일"
+              value={formData.email}
+              onChange={(e) => handleInputChange('email', e.target.value)}
+              placeholder="이메일을 입력해주세요"
+              required={true}
             />
 
             {/* Gender */}
