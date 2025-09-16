@@ -7,12 +7,21 @@ export function useAdvertiserSignup() {
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
 
-  const signup = async (body: AdvertiserSignupBody): Promise<AdvertiserSignupData> => {
+  const signup = async (body: AdvertiserSignupBody) => {
+
     try {
       setLoading(true);
       setError(null);
-      const res = await signupAdvertiser(body);
-      return res;
+      const data = await signupAdvertiser(body);
+      if ("accessToken" in data && data.accessToken){
+        localStorage.setItem("accessToken" ,data.accessToken);
+      }
+
+      if("refreshToken" in data && data.refreshToken){
+        localStorage.setItem("refreshToken", data.refreshToken);
+      }
+      
+      return data;
     } catch (err: any) {
       setError(err?.message || "회원가입 중 오류가 발생했습니다.");
       throw err;

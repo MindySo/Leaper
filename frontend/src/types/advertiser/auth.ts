@@ -1,27 +1,39 @@
-export type ApiStatus = "SUCCESS" | "ERROR";
 
-export type ApiResponse<T> =
-  | { status: "SUCCESS"; data: T }
-  | { status: "ERROR"; data: null; code?: string; message?: string };
+export type ApiSuccess<T> = {
+  status : "SUCCESS";
+  data : T;
+};
 
-export type ApiError = Extract<ApiResponse<unknown>, { status: "ERROR" }>;
+export type ApiError = {
+  status : "ERROR";
+  data : null;
+  code : "ADVERTISER-003" | "ADVERTISER-005" | "USER-005" | "COMMON-002" |string;
+}
 
-export interface AdvertiserLoginBody {
+export type ApiResponse<T> = ApiSuccess<T> | ApiError;
+
+export type AdvertiserLoginBody = {
   loginId: string;
   password: string;
 }
 
 export interface AdvertiserLoginData {
+  advertiserId: string;
   accessToken: string;
   refreshToken?: string;
-  advertiserId: number;
+
 }
 
-export type AdvertiserSignupData = {
-  advertiserId: number;
+export type AdvertiserSignupSuccessData = | {}
+| {
+  advertiserId?: string;
   accessToken?: string;
   refreshToken?: string;
-};
+
+}
+
+export type AdvertiserSignupData = AdvertiserSignupSuccessData;
+
 
 export interface AdvertiserSignupBody {
   loginId: string;
@@ -29,17 +41,17 @@ export interface AdvertiserSignupBody {
   brandName: string;
   bio: string;
   businessRegNo: string;
-  representativeName: string;
-  openingDate: string;
+  representativeName: string;     
+  openingDate: string;          
   companyProfileImage: File | null;
 }
 
-export interface AdvertiserMe {
-  advertiserId: number;
-  brandName: string;
-  companyName: string;
-  companyProfileImageUrl: string | null;
-  representativeName: string;
-  business_reg_no: string;
-  opening_date: string;
+export type DuplicateCheckResponse = ApiResponse<{}>;
+
+export interface BusinessValidateBody {
+  businessRegNo : string;
+  representativeName : string;
+  openingDate : string;
 }
+
+export type BusinessValidateResponse = ApiResponse<{}>;
