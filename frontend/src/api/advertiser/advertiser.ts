@@ -36,7 +36,7 @@ export async function loginAdvertiser(
   try {
 
     const res = await apiClient.post<ApiResponse<AdvertiserLoginData>>(
-      "/advertiser/login",
+      "/auth/advertiser/login",
       body
     );
     const resp = res.data;

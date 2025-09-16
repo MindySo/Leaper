@@ -2,6 +2,7 @@ import { useState } from "react";
 import { signupAdvertiser } from "../../api/advertiser/advertiser";
 import type { AdvertiserSignupBody, AdvertiserSignupData } from "../../types/advertiser/auth";
 
+
 export function useAdvertiserSignup() {
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);

@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { loginAdvertiser } from "../../api/advertiser/advertiser";
-import type { AdvertiserLoginBody} from "../../types/advertiser/auth";
-
-
-
-
+import { getAdvertiserMe } from "../../api/advertiser/advertiserMe"; 
+import type { AdvertiserLoginBody } from "../../types/advertiser/auth";
+import { setHeaderInfo } from "../../utils/headerInfo";
+ 
 export function useAdvertiserAuth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
