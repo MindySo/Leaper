@@ -36,7 +36,7 @@ export async function loginAdvertiser(
   try {
 
     const res = await apiClient.post<ApiResponse<AdvertiserLoginData>>(
-      "/advertiser/login",
+      "/auth/advertiser/login",
       body
     );
     const resp = res.data;
@@ -99,7 +99,7 @@ export async function checkDuplicateId(
   try {
 
     const res = await apiClient.get<ApiResponse<{}>>(
-      `/api/v1/advertiser/duplicate`,
+      `/advertiser/duplicate`,
       { params: { loginId } }
     );
     return res.data; 
