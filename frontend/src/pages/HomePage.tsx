@@ -6,6 +6,51 @@ const HomePage = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  const handleGoogleLogin = () => {
+    // 팝업 창으로 구글 로그인 페이지 열기
+    const popup = window.open(
+      '/oauth2/authorization/google',
+      'googleLogin',
+      'width=500,height=600,scrollbars=yes,resizable=yes'
+    );
+
+    // 팝업 창에서 메시지 수신 대기
+    const messageListener = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      
+      if (event.data.type === 'GOOGLE_LOGIN_SUCCESS') {
+        // 로그인 성공 시 팝업 닫기
+        popup?.close();
+        window.removeEventListener('message', messageListener);
+        
+        if (event.data.isNew) {
+          // 신규 회원 - 회원가입 페이지로 이동
+          window.location.href = `/influencer/signup?registrationToken=${event.data.registrationToken}`;
+        } else {
+          // 기존 회원 - 토큰 저장 후 Dashboard로 이동
+          localStorage.setItem('accessToken', event.data.token);
+          localStorage.setItem('influencerId', event.data.influencerId);
+          window.location.href = '/dashboard';
+        }
+      } else if (event.data.type === 'GOOGLE_LOGIN_ERROR') {
+        // 로그인 실패 시 팝업 닫기
+        popup?.close();
+        window.removeEventListener('message', messageListener);
+        alert('로그인에 실패했습니다.');
+      }
+    };
+
+    window.addEventListener('message', messageListener);
+
+    // 팝업이 닫혔는지 주기적으로 확인
+    const checkClosed = setInterval(() => {
+      if (popup?.closed) {
+        clearInterval(checkClosed);
+        window.removeEventListener('message', messageListener);
+      }
+    }, 1000);
+  };
+
   return (
     <div className="landing-page">
       {/* Hero Section */}
@@ -18,9 +63,9 @@ const HomePage = () => {
             위한 성장 플랫폼, LEAPER
           </h1>
           
-          <a href="/influencer/signup?registrationToken=temp_token_123" className="google-button">
+          <button onClick={handleGoogleLogin} className="google-button">
          구글로 시작하기
-          </a>
+          </button>
           
           <p className="advertiser-link">
             혹시 광고주이신가요?
