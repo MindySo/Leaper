@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { Input, Button } from "../common";
+import { Input, Button } from "../../common";
 
 const emailRegex = /\S+@\S+\.\S+/;
 
 const SignupStepAccount: React.FC<{
   defaultLoginId?: string;
   onNext: (partial: { loginId: string; password: string }) => void;
-}> = ({ defaultLoginId = "", onNext }) => {
+  loading?: boolean;
+  error?: string | null;
+}> = ({ defaultLoginId = "", onNext, loading = false, error }) => {
   const [loginId, setLoginId] = useState(defaultLoginId);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -24,6 +26,8 @@ const SignupStepAccount: React.FC<{
 
   return (
     <form className="form" onSubmit={handleSubmit}>
+      {error && <div className="error-banner">{error}</div>}
+      
       <label className="label">아이디</label>
       <Input
         placeholder="아이디를 입력해주세요."
@@ -56,8 +60,8 @@ const SignupStepAccount: React.FC<{
       />
       {!isPwSame && <span className="error-text">비밀번호가 일치하지 않습니다.</span>}
 
-      <Button type="submit" className="submit" disabled={!canNext}>
-        회원가입
+      <Button type="submit" className="submit" disabled={!canNext || loading}>
+        {loading ? "회원가입 중..." : "회원가입"}
       </Button>
     </form>
   );

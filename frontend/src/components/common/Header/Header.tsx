@@ -1,13 +1,17 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "../../../styles/header/header.css";
-import { useHeaderInfo } from "../../../hooks/useHeaderInfo";
-import { clearHeaderInfo, getUserRole } from "../../../utils/headerInfo";
+import { getHeaderInfo, clearHeaderInfo, getUserRole } from "../../../utils/headerInfo";
 import { useNavigate } from "react-router-dom";
 
 const Header: React.FC = () => {
-  const info = useHeaderInfo();
+  const [info, setInfo] = useState(() => getHeaderInfo());
   const isLoggedIn = !!info;
   const navigate = useNavigate();
+
+  // 페이지 이동 시 헤더 정보 새로고침
+  useEffect(() => {
+    setInfo(getHeaderInfo());
+  }, [navigate]);
 
   const handleLogout = () => {
     const role = getUserRole();
