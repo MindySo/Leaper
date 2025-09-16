@@ -7,7 +7,7 @@ export type ApiSuccess<T> = {
 export type ApiError = {
   status : "ERROR";
   data : null;
-  code : "USER-005" | "COMMON-002" |string;
+  code : "ADVERTISER-003" | "ADVERTISER-005" | "USER-005" | "COMMON-002" |string;
 }
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiError;
@@ -20,14 +20,20 @@ export type AdvertiserLoginBody = {
 export interface AdvertiserLoginData {
   advertiserId: string;
   accessToken: string;
+  refreshToken?: string;
 
 }
 
-export type AdvertiserSignupData = {
-  advertiserId: string;
+export type AdvertiserSignupSuccessData = | {}
+| {
+  advertiserId?: string;
   accessToken?: string;
   refreshToken?: string;
-};
+
+}
+
+export type AdvertiserSignupData = AdvertiserSignupSuccessData;
+
 
 export interface AdvertiserSignupBody {
   loginId: string;
@@ -36,8 +42,16 @@ export interface AdvertiserSignupBody {
   bio: string;
   businessRegNo: string;
   representativeName: string;     
-  companyEmail: string;
   openingDate: string;          
   companyProfileImage: File | null;
 }
 
+export type DuplicateCheckResponse = ApiResponse<{}>;
+
+export interface BusinessValidateBody {
+  businessRegNo : string;
+  representativeName : string;
+  openingDate : string;
+}
+
+export type BusinessValidateResponse = ApiResponse<{}>;
