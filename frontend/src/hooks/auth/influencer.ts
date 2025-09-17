@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { InfluencerSignupRequest } from '../../types/auth';
+import { signupInfluencer, checkNicknameAvailability } from '../../api';
 
 interface UseInfluencerAuthReturn {
   // 회원가입 관련
@@ -42,35 +43,37 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
       console.log('등록 토큰:', registrationToken);
       
       // 1초 후 성공 처리
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // await new Promise(resolve => setTimeout(resolve, 1000));
       
       // 테스트용 토큰과 influencerId 저장
       localStorage.setItem('accessToken', 'test_access_token_123');
       localStorage.setItem('influencerId', '1');
       
-      return true;
+      // return true;
       
       // 실제 API 호출 (나중에 주석 해제)
-      // const response = await signupInfluencer(signupData, registrationToken);
-      // 
-      // if (response.status === 200 || response.status === 201) {
-      //   // API 응답 데이터 처리
-      //   const responseData = response.data as InfluencerSignupResponse;
-      //   
-      //   if (responseData.status === 'SUCCESS') {
-      //     // 토큰과 influencerId를 localStorage에 저장
-      //     localStorage.setItem('accessToken', responseData.data.accessToken);
-      //     localStorage.setItem('influencerId', responseData.data.influencerId.toString());
-      //     
-      //     return true;
-      //   } else {
-      //     setError('회원가입 중 오류가 발생했습니다.');
-      //     return false;
-      //   }
-      // } else {
-      //   setError('회원가입 중 오류가 발생했습니다.');
-      //   return false;
-      // }
+      const response = await signupInfluencer(signupData, registrationToken);
+
+      console.log(response)
+      
+      if (response.status === 200 || response.status === 201) {
+        // API 응답 데이터 처리
+        const responseData = response.data ;
+        
+        if (responseData.status === 'SUCCESS') {
+          // 토큰과 influencerId를 localStorage에 저장
+          localStorage.setItem('accessToken', responseData.data.accessToken);
+          localStorage.setItem('influencerId', responseData.data.influencerId.toString());
+          
+          return true;
+        } else {
+          setError('회원가입 중 오류가 발생했습니다.');
+          return false;
+        }
+      } else {
+        setError('회원가입 중 오류가 발생했습니다.');
+        return false;
+      }
     } catch (error: any) {
       console.error('회원가입 오류:', error);
       
@@ -99,39 +102,39 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
 
     try {
       // 테스트용: 0.5초 후 성공 처리
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // await new Promise(resolve => setTimeout(resolve, 500));
       
       // 테스트용: "admin", "test"는 중복으로 처리
-      if (nickname.toLowerCase() === 'admin' || nickname.toLowerCase() === 'test') {
-        setNicknameError('닉네임이 이미 존재합니다.');
-        setIsNicknameAvailable(false);
-        return false;
-      } else {
-        setIsNicknameAvailable(true);
-        return true;
-      }
+      // if (nickname.toLowerCase() === 'admin' || nickname.toLowerCase() === 'test') {
+      //   setNicknameError('닉네임이 이미 존재합니다.');
+      //   setIsNicknameAvailable(false);
+      //   return false;
+      // } else {
+      //   setIsNicknameAvailable(true);
+      //   return true;
+      // }
       
       // 실제 API 호출 (나중에 주석 해제)
-      // const response = await checkNicknameAvailability(nickname);
-      // 
-      // if (response.status === 200) {
-      //   // 응답 데이터 확인
-      //   if (response.data.status === 'SUCCESS') {
-      //     // 닉네임 사용 가능
-      //     setIsNicknameAvailable(true);
-      //     return true;
-      //   } else if (response.data.status === 'ERROR') {
-      //     // 닉네임 중복
-      //     setNicknameError(response.data.message || '닉네임이 이미 존재합니다.');
-      //     setIsNicknameAvailable(false);
-      //     return false;
-      //   }
-      // }
-      // 
-      // // 예상치 못한 응답
-      // setNicknameError('닉네임 확인 중 오류가 발생했습니다.');
-      // setIsNicknameAvailable(null);
-      // return false;
+      const response = await checkNicknameAvailability(nickname);
+      
+      if (response.status === 200) {
+        // 응답 데이터 확인
+        if (response.data.status === 'SUCCESS') {
+          // 닉네임 사용 가능
+          setIsNicknameAvailable(true);
+          return true;
+        } else if (response.data.status === 'ERROR') {
+          // 닉네임 중복
+          setNicknameError(response.data.message || '닉네임이 이미 존재합니다.');
+          setIsNicknameAvailable(false);
+          return false;
+        }
+      }
+      
+      // 예상치 못한 응답
+      setNicknameError('닉네임 확인 중 오류가 발생했습니다.');
+      setIsNicknameAvailable(null);
+      return false;
     } catch (error: any) {
       console.error('닉네임 확인 오류:', error);
       

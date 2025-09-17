@@ -12,7 +12,7 @@ const HomePage = () => {
   const handleGoogleLogin = () => {
     // 팝업 창으로 구글 로그인 페이지 열기
     const popup = window.open(
-      '/oauth2/authorization/google',
+      'http://localhost:8080/oauth2/authorization/google',
       'googleLogin',
       'width=500,height=600,scrollbars=yes,resizable=yes'
     );
