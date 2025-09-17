@@ -19,14 +19,11 @@ export type AdvertiserLoginBody = {
 export interface AdvertiserLoginData {
   advertiserId: string;
   accessToken: string;
-  refreshToken?: string;
 
 }
 
 export type AdvertiserSignupSuccessData = {} | {
   advertiserId?: string;
-  accessToken?: string;
-  refreshToken?: string;
 }
 
 export type AdvertiserSignupData = AdvertiserSignupSuccessData;
