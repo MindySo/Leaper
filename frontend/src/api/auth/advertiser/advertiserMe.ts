@@ -13,11 +13,11 @@ const mapMsg = (code?: string, http?: number, message?: string) => {
   return message || "내 정보 조회에 실패했습니다.";
 };
 
-export async function getAdvertiserMe(accessToken?: string): Promise<AdvertiserMe> {
+export async function getAdvertiserMe(): Promise<AdvertiserMe> {
   try {
     const res = await apiClient.get<ApiResponse<AdvertiserMe>>(
       "/advertiser",
-      accessToken ? { headers: { authorization: `Bearer ${accessToken}` } } : undefined
+      { headers: { authorization: `Bearer ${localStorage.getItem('accessToken')}` } }
     );
     const resp = res.data;
     if (isSuccess(resp)) return resp.data;

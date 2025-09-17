@@ -50,18 +50,9 @@ export function useAdvertiserAuth() {
       // 1. 회원가입 API 호출
       const data = await signupAdvertiser(body);
       
-      // 2. 토큰 저장
-      if ("accessToken" in data && data.accessToken) {
-        localStorage.setItem("accessToken", data.accessToken);
-      }
-      if ("refreshToken" in data && data.refreshToken) {
-        localStorage.setItem("refreshToken", data.refreshToken);
-      }
+  
       
-      // 3. 공통 인증 후 처리
-      const me = await handleAuthSuccess();
-      
-      return { ...data, me };
+      return { ...data};
     } catch (err: any) {
       setError(err?.message || "회원가입 중 오류가 발생했습니다.");
       throw err;
