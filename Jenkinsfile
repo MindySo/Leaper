@@ -208,7 +208,7 @@ pipeline {
                     fi
 
                     # 실제 접근 테스트 (CloudFront나 S3 URL 필요 시)
-                    # CLOUDFRONT_URL="https://dxxxxxx.cloudfront.net"
+                    # CLOUDFRONT_URL="https://https://d37o2zncvpqpxt.cloudfront.net"
                     # if curl -s --head --fail "$CLOUDFRONT_URL/index.html" >/dev/null; then
                     #   echo "🌐 CloudFront에서 index.html 접근이 가능합니다."
                     # else
