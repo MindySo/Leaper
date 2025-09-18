@@ -18,7 +18,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                // Git 저장소에서 코드 체크아웃
                 checkout scm
             }
         }
@@ -110,15 +109,6 @@ pipeline {
 
             post {
                 success {
-                    // 빌드 성공 시 build 폴더 아카이브
-                    script {
-                        // build 디렉토리가 존재하는지 확인 후 아카이브
-                        if (fileExists('frontend/build')) {
-                            archiveArtifacts artifacts: 'frontend/build/**/*', fingerprint: true
-                        } else if (fileExists('frontend/dist')) {
-                            archiveArtifacts artifacts: 'frontend/dist/**/*', fingerprint: true
-                        }
-                    }
                     echo '✅ React 앱 빌드가 완료되었습니다.'
                 }
             }
@@ -154,7 +144,7 @@ pipeline {
                         echo "📁 배포 디렉토리: $DEPLOY_DIR"
 
                         # S3에 동기화
-                        aws s3 sync $DEPLOY_DIR/ ${S3_BUCKET} --delete --exact-timestamps
+                        aws s3 sync $DEPLOY_DIR/ ${S3_BUCKET}/front --delete --exact-timestamps
 
                         echo "✅ S3 배포가 완료되었습니다."
                     '''
