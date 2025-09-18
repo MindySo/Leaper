@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'NodeJS-18'  // Jenkins 도구 설정에서 추가한 NodeJS 이름
+        nodejs 'NodeJS-24'  // Jenkins 도구 설정에서 추가한 NodeJS 이름
     }
 
     environment {
