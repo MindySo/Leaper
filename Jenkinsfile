@@ -182,34 +182,53 @@ pipeline {
             }
         }
 
-        stage('Health Check') {
-            steps {
-                sh '''
+stage('Health Check') {
+    steps {
+        withAWS(credentials: "${AWS_CREDENTIALS}", region: "${AWS_DEFAULT_REGION}") {
+            sh '''
+                # AWS CLI PATH 설정
+                if [ -d "$PWD/aws-cli/bin" ]; then
+                    export PATH="$PWD/aws-cli/bin:$PATH"
+                fi
 
-BUCKET="leaper-bucket-631292868989"
-PREFIX="front"
-REGION="ap-northeast-2"
+                # AWS 페이저 비활성화
+                export AWS_PAGER=""
 
-# index.html 확인 (경로 전체 탐색 후 grep)
-if aws s3 ls s3://$BUCKET/$PREFIX/ --recursive --region $REGION | grep "index.html" >/dev/null; then
-  echo "✅ index.html 파일이 있습니다."
-else
-  echo "❌ index.html 파일을 찾을 수 없습니다."
-  exit 1
-fi
+                echo "🔍 배포된 파일들을 검증합니다..."
 
-# assets 폴더 확인
-if aws s3 ls s3://$BUCKET/$PREFIX/assets/ --region $REGION >/dev/null 2>&1; then
-  echo "✅ assets 폴더가 있습니다."
-else
-  echo "❌ assets 폴더를 찾을 수 없습니다."
-  exit 1
-fi
+                BUCKET="leaper-bucket-631292868989"
+                PREFIX="front"
+                REGION="ap-northeast-2"
 
-echo "🎉 S3에 index.html과 assets 폴더가 정상적으로 배포되었습니다!"
-                '''
-            }
+                # AWS 자격 증명 확인
+                echo "현재 AWS 사용자:"
+                aws sts get-caller-identity
+
+                # 배포된 파일 목록 확인
+                echo "📂 배포된 파일 목록:"
+                aws s3 ls s3://$BUCKET/$PREFIX/ --recursive --region $REGION
+
+                # index.html 확인
+                if aws s3 ls s3://$BUCKET/$PREFIX/ --recursive --region $REGION | grep "index.html" >/dev/null; then
+                    echo "✅ index.html 파일이 있습니다."
+                else
+                    echo "❌ index.html 파일을 찾을 수 없습니다."
+                    exit 1
+                fi
+
+                # assets 폴더 확인
+                if aws s3 ls s3://$BUCKET/$PREFIX/assets/ --region $REGION >/dev/null 2>&1; then
+                    echo "✅ assets 폴더가 있습니다."
+                else
+                    echo "❌ assets 폴더를 찾을 수 없습니다."
+                    exit 1
+                fi
+
+                echo "🎉 S3에 index.html과 assets 폴더가 정상적으로 배포되었습니다!"
+            '''
         }
+    }
+}
     }
 
     post {
