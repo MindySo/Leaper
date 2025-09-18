@@ -90,7 +90,7 @@ const ChannelConnectModal = ({
             <Button
               variant="outline"
               size="small"
-              onClick={() => handleChannelConnect('YOUTUBE')}
+              onClick={() => handleChannelConnect('google-connect')}
               disabled={isLoading}
             >
               {isLoading ? '연결 중...' : 

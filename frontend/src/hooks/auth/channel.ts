@@ -46,12 +46,14 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
     setError('');
 
     try {
-      const response = await connectChannel(platform);      
-      const channelData = response.data;
+      const channelData = await connectChannel(platform);      
       console.log('채널 연결 성공:', channelData);
       
       // ChannelConnectResponse를 ConnectedChannels 형태로 변환
       const channelDataForPlatform = channelData[platform as keyof ChannelConnectResponse];
+
+      // const channelDataForPlatform = channelData[platform as keyof ChannelConnectResponse];
+      console.log('key of 뭐시기 다음: ' + channelDataForPlatform)
       
       if (!channelDataForPlatform || channelDataForPlatform.length === 0) {
         setError('연결된 채널이 없습니다.');
