@@ -86,20 +86,39 @@ pipeline {
                     # React 앱 빌드 (TypeScript 오류 무시)
                     npm run build -- --mode production || npm run build:force || CI=false npm run build
 
-
-                    # 빌드 결과 확인
-                    echo "📂 빌드 결과:"
-                    ls -la dist/
-
-                    # 빌드된 파일 개수 확인
-                    echo "📊 빌드된 파일 개수: $(find dist -type f | wc -l)"
+                    # 빌드 결과 확인 - dist 또는 build 디렉토리 체크
+                    echo "📂 빌드 결과 확인:"
+                    if [ -d "dist" ]; then
+                        echo "dist 디렉토리 발견:"
+                        ls -la dist/
+                        echo "📊 빌드된 파일 개수: $(find dist -type f | wc -l)"
+                        # dist를 build로 복사 (S3 배포용)
+                        cp -r dist build
+                        echo "✅ dist -> build 디렉토리 복사 완료"
+                    elif [ -d "build" ]; then
+                        echo "build 디렉토리 발견:"
+                        ls -la build/
+                        echo "📊 빌드된 파일 개수: $(find build -type f | wc -l)"
+                    else
+                        echo "❌ 빌드 결과 디렉토리를 찾을 수 없습니다"
+                        echo "현재 디렉토리 구조:"
+                        find . -maxdepth 2 -type d
+                        exit 1
+                    fi
                 '''
             }
 
             post {
                 success {
                     // 빌드 성공 시 build 폴더 아카이브
-                    archiveArtifacts artifacts: 'frontend/build/**/*', fingerprint: true
+                    script {
+                        // build 디렉토리가 존재하는지 확인 후 아카이브
+                        if (fileExists('frontend/build')) {
+                            archiveArtifacts artifacts: 'frontend/build/**/*', fingerprint: true
+                        } else if (fileExists('frontend/dist')) {
+                            archiveArtifacts artifacts: 'frontend/dist/**/*', fingerprint: true
+                        }
+                    }
                     echo '✅ React 앱 빌드가 완료되었습니다.'
                 }
             }
@@ -121,8 +140,21 @@ pipeline {
                             exit 1
                         fi
 
-                        # frontend 디렉토리의 build 폴더를 S3에 동기화
-                        aws s3 sync frontend/build/ ${S3_BUCKET} --delete --exact-timestamps
+                        # 배포할 디렉토리 결정
+                        cd frontend
+                        if [ -d "build" ]; then
+                            DEPLOY_DIR="build"
+                        elif [ -d "dist" ]; then
+                            DEPLOY_DIR="dist"
+                        else
+                            echo "❌ 배포할 빌드 디렉토리를 찾을 수 없습니다"
+                            exit 1
+                        fi
+
+                        echo "📁 배포 디렉토리: $DEPLOY_DIR"
+
+                        # S3에 동기화
+                        aws s3 sync $DEPLOY_DIR/ ${S3_BUCKET} --delete --exact-timestamps
 
                         echo "✅ S3 배포가 완료되었습니다."
                     '''
