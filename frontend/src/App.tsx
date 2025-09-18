@@ -5,7 +5,7 @@ import AdvertiserLoginPage from './pages/AdvertiserLoginPage'
 import AdvertiserSignupPage from './pages/AdvertiserSignupPage'
 import AuthCallBack from './pages/auth/AuthCallback'
 import Dashboard from './pages/Dashboard'
-import InfluencerSearchPage from './styles/pages/InfluencerSearchPage'
+import InfluencerSearchPage from './pages/InfluencerSearchPage'
 
 function App() {
   return (
