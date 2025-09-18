@@ -37,7 +37,8 @@ pipeline {
                         echo "AWS CLI를 설치합니다..."
                         curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
                         unzip awscliv2.zip
-                        sudo ./aws/install
+                        ./aws/install --install-dir $PWD/aws-cli --bin-dir $PWD/aws-cli/bin
+                        export PATH="$PWD/aws-cli/bin:$PATH"
                     fi
 
                     # AWS CLI 버전 확인
@@ -90,6 +91,10 @@ pipeline {
             steps {
                 withAWS(credentials: "${AWS_CREDENTIALS}", region: "${AWS_DEFAULT_REGION}") {
                     sh '''
+                        # AWS CLI PATH 설정 (로컬 설치한 경우)
+                        if [ -d "$PWD/aws-cli/bin" ]; then
+                            export PATH="$PWD/aws-cli/bin:$PATH"
+                        fi
                         echo "🚀 S3에 배포를 시작합니다..."
 
                         # S3 버킷 존재 확인
@@ -117,6 +122,10 @@ pipeline {
             steps {
                 withAWS(credentials: "${AWS_CREDENTIALS}", region: "${AWS_DEFAULT_REGION}") {
                     sh '''
+                        # AWS CLI PATH 설정 (로컬 설치한 경우)
+                        if [ -d "$PWD/aws-cli/bin" ]; then
+                            export PATH="$PWD/aws-cli/bin:$PATH"
+                        fi
                         echo "🔄 CloudFront 캐시를 무효화합니다..."
 
                         # CloudFront 캐시 무효화 생성
@@ -136,6 +145,10 @@ pipeline {
         stage('Health Check') {
             steps {
                 sh '''
+                    # AWS CLI PATH 설정 (로컬 설치한 경우)
+                    if [ -d "$PWD/aws-cli/bin" ]; then
+                        export PATH="$PWD/aws-cli/bin:$PATH"
+                    fi
                     echo "🏥 배포된 애플리케이션 상태를 확인합니다..."
 
                     # S3 버킷의 index.html 파일 존재 확인
