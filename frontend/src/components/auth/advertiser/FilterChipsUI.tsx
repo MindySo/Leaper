@@ -3,6 +3,7 @@ import '../../../styles/features/Advertiser/FilterChipsUI.css';
 import { useSearchFilters } from '../../../hooks/useSearchFilters';
 
 type PanelKey = null | 'platform' | 'size' | 'ad' | 'category';
+type MetricType = 'followers' | 'subscribers' | 'neighbors';
 
 interface FilterChipsUIProps {
   filters: ReturnType<typeof useSearchFilters>;
@@ -11,6 +12,10 @@ interface FilterChipsUIProps {
 
 export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUIProps) {
   const [open, setOpen] = useState<PanelKey>(null);
+  const [selectedMetric, setSelectedMetric] = useState<MetricType>('followers');
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [minCustom, setMinCustom] = useState('');
+  const [maxCustom, setMaxCustom] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const applyFilters = () => {
@@ -73,7 +78,13 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                 <button
                   key={p.value}
                   className={`chip ${filters.getFilterValue('platform') === p.value ? 'chip--active' : ''}`}
-                  onClick={() => filters.updateFilter('platform', p.value)}
+                  onClick={() => {
+                    if (filters.getFilterValue('platform') === p.value) {
+                      filters.removeFilter('platform');
+                    } else {
+                      filters.updateFilter('platform', p.value);
+                    }
+                  }}
                 >
                   {p.name}
                 </button>
@@ -86,19 +97,97 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
               <div className="panel__row">
                 <span className="muted">지표</span>
                 <div className="pillRow">
-                  <span className="pill pill--active">팔로워수</span>
-                  <span className="pill">구독자수</span>
-                  <span className="pill">이웃수</span>
+                  <span
+                    className={`pill ${selectedMetric === 'followers' ? 'pill--active' : ''}`}
+                    onClick={() => setSelectedMetric('followers')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    팔로워수
+                  </span>
+                  <span
+                    className={`pill ${selectedMetric === 'subscribers' ? 'pill--active' : ''}`}
+                    onClick={() => setSelectedMetric('subscribers')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    구독자수
+                  </span>
+                  <span
+                    className={`pill ${selectedMetric === 'neighbors' ? 'pill--active' : ''}`}
+                    onClick={() => setSelectedMetric('neighbors')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    이웃수
+                  </span>
                 </div>
               </div>
               <div className="panel__row">
                 <span className="muted">프리셋</span>
                 <div className="chipRow">
-                  {['1천','1만','10만','100만','1천만','직접입력(이상/이하)'].map((v) => (
-                    <button key={v} className="chip">{v}</button>
-                  ))}
+                  {['1천','1만','10만','100만','1천만','직접입력(이상/이하)'].map((v) => {
+                    const followerCounts = {
+                      '1천': { min: 1000 },
+                      '1만': { min: 10000 },
+                      '10만': { min: 100000 },
+                      '100만': { min: 1000000 },
+                      '1천만': { min: 10000000 },
+                      '직접입력(이상/이하)': { min: 0 }
+                    };
+
+                    return (
+                      <button
+                        key={v}
+                        className={`chip ${filters.getFilterValue('minFollowers') === followerCounts[v as keyof typeof followerCounts]?.min ? 'chip--active' : ''}`}
+                        onClick={() => {
+                          if (v === '직접입력(이상/이하)') {
+                            setShowCustomInput(true);
+                          } else {
+                            const counts = followerCounts[v as keyof typeof followerCounts];
+                            if (counts) {
+                              filters.updateFilter('minFollowers', counts.min);
+                              setShowCustomInput(false);
+                            }
+                          }
+                        }}
+                      >
+                        {v}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+
+              {showCustomInput && (
+                <div className="panel__row">
+                  <span className="muted">직접입력</span>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <input
+                      type="number"
+                      placeholder="최소값"
+                      value={minCustom}
+                      onChange={(e) => setMinCustom(e.target.value)}
+                      style={{ width: '80px', padding: '4px' }}
+                    />
+                    <span>~</span>
+                    <input
+                      type="number"
+                      placeholder="최대값"
+                      value={maxCustom}
+                      onChange={(e) => setMaxCustom(e.target.value)}
+                      style={{ width: '80px', padding: '4px' }}
+                    />
+                    <button
+                      className="btn btn--primary"
+                      style={{ fontSize: '12px', padding: '4px 8px' }}
+                      onClick={() => {
+                        if (minCustom) filters.updateFilter('minFollowers', parseInt(minCustom));
+                        if (maxCustom) filters.updateFilter('maxFollowers', parseInt(maxCustom));
+                      }}
+                    >
+                      적용
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -112,7 +201,13 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                 <button
                   key={ad.value}
                   className={`chip ${filters.getFilterValue('contentType') === ad.value ? 'chip--active' : ''}`}
-                  onClick={() => filters.updateFilter('contentType', ad.value)}
+                  onClick={() => {
+                    if (filters.getFilterValue('contentType') === ad.value) {
+                      filters.removeFilter('contentType');
+                    } else {
+                      filters.updateFilter('contentType', ad.value);
+                    }
+                  }}
                 >
                   {ad.name}
                 </button>
@@ -126,7 +221,13 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                 <button
                   key={c}
                   className={`chip ${filters.getFilterValue('category') === c ? 'chip--active' : ''}`}
-                  onClick={() => filters.updateFilter('category', c)}
+                  onClick={() => {
+                    if (filters.getFilterValue('category') === c) {
+                      filters.removeFilter('category');
+                    } else {
+                      filters.updateFilter('category', c);
+                    }
+                  }}
                 >
                   {c}
                 </button>
