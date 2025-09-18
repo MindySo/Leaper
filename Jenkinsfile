@@ -1,10 +1,8 @@
 pipeline {
-    agent {
-        docker {
-            image 'node:18-alpine'
-            // Docker 소켓 마운트 (필요시)
-            args '-u root:root -v /var/run/docker.sock:/var/run/docker.sock'
-        }
+    agent any
+
+    tools {
+        nodejs 'NodeJS-18'  // Jenkins 도구 설정에서 추가한 NodeJS 이름
     }
 
     environment {
@@ -32,22 +30,19 @@ pipeline {
         stage('Setup Environment') {
             steps {
                 sh '''
-                    # Alpine Linux 패키지 업데이트 및 필수 도구 설치
-                    apk update
-                    apk add --no-cache \
-                        python3 \
-                        py3-pip \
-                        curl \
-                        zip \
-                        unzip \
-                        git
-
-                    # AWS CLI 설치
-                    pip3 install awscli --upgrade
+                    echo "🔧 환경을 설정합니다..."
 
                     # Node.js 및 npm 버전 확인
                     node --version
                     npm --version
+
+                    # AWS CLI 설치 확인 (없으면 설치)
+                    if ! command -v aws &> /dev/null; then
+                        echo "AWS CLI를 설치합니다..."
+                        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+                        unzip awscliv2.zip
+                        sudo ./aws/install
+                    fi
 
                     # AWS CLI 버전 확인
                     aws --version
@@ -58,6 +53,8 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
+                    echo "📦 의존성을 설치합니다..."
+
                     # npm 캐시 정리 (선택사항)
                     npm cache clean --force
 
@@ -70,11 +67,17 @@ pipeline {
         stage('Build React App') {
             steps {
                 sh '''
+                    echo "🏗️ React 앱을 빌드합니다..."
+
                     # React 앱 빌드
                     npm run build
 
                     # 빌드 결과 확인
+                    echo "📂 빌드 결과:"
                     ls -la build/
+
+                    # 빌드된 파일 개수 확인
+                    echo "📊 빌드된 파일 개수: $(find build -type f | wc -l)"
                 '''
             }
 
@@ -92,6 +95,12 @@ pipeline {
                 withAWS(credentials: "${AWS_CREDENTIALS}", region: "${AWS_DEFAULT_REGION}") {
                     sh '''
                         echo "🚀 S3에 배포를 시작합니다..."
+
+                        # S3 버킷 존재 확인
+                        if aws s3 ls "${S3_BUCKET}" 2>&1 | grep -q 'NoSuchBucket'; then
+                            echo "❌ S3 버킷이 존재하지 않습니다: ${S3_BUCKET}"
+                            exit 1
+                        fi
 
                         # S3 버킷에 build 폴더 내용 동기화 (기존 파일 삭제)
                         aws s3 sync build/ ${S3_BUCKET} --delete --exact-timestamps
@@ -128,16 +137,6 @@ pipeline {
                             --metadata-directive REPLACE \
                             --cache-control "max-age=2592000"
 
-                        # 기타 정적 자산: 1주일 캐시
-                        aws s3 cp build/ ${S3_BUCKET} \
-                            --recursive \
-                            --exclude "*" \
-                            --include "*.json" \
-                            --include "*.txt" \
-                            --include "*.xml" \
-                            --metadata-directive REPLACE \
-                            --cache-control "max-age=604800"
-
                         echo "✅ S3 배포가 완료되었습니다."
                     '''
                 }
@@ -146,7 +145,6 @@ pipeline {
 
         stage('Invalidate CloudFront Cache') {
             when {
-                // CloudFront Distribution ID가 설정된 경우에만 실행
                 expression {
                     env.CLOUDFRONT_DISTRIBUTION_ID != null &&
                     env.CLOUDFRONT_DISTRIBUTION_ID != ''
@@ -165,12 +163,7 @@ pipeline {
                             --output text)
 
                         echo "📋 Invalidation ID: $INVALIDATION_ID"
-                        echo "⏳ 캐시 무효화가 진행 중입니다. AWS 콘솔에서 상태를 확인할 수 있습니다."
-
-                        # 캐시 무효화 상태 확인 (선택사항 - 시간이 오래 걸릴 수 있음)
-                        # aws cloudfront wait invalidation-completed \
-                        #     --distribution-id ${CLOUDFRONT_DISTRIBUTION_ID} \
-                        #     --id $INVALIDATION_ID
+                        echo "⏳ 캐시 무효화가 진행 중입니다."
                     '''
                 }
             }
@@ -178,24 +171,21 @@ pipeline {
 
         stage('Health Check') {
             steps {
-                script {
-                    // S3 웹사이트 엔드포인트나 CloudFront URL로 헬스체크 (선택사항)
-                    sh '''
-                        echo "🏥 배포된 애플리케이션 상태를 확인합니다..."
+                sh '''
+                    echo "🏥 배포된 애플리케이션 상태를 확인합니다..."
 
-                        # S3 버킷의 index.html 파일 존재 확인
-                        if aws s3 ls ${S3_BUCKET}index.html --region ${AWS_DEFAULT_REGION} >/dev/null 2>&1; then
-                            echo "✅ index.html 파일이 성공적으로 배포되었습니다."
-                        else
-                            echo "❌ index.html 파일을 찾을 수 없습니다."
-                            exit 1
-                        fi
+                    # S3 버킷의 index.html 파일 존재 확인
+                    if aws s3 ls ${S3_BUCKET}index.html --region ${AWS_DEFAULT_REGION} >/dev/null 2>&1; then
+                        echo "✅ index.html 파일이 성공적으로 배포되었습니다."
+                    else
+                        echo "❌ index.html 파일을 찾을 수 없습니다."
+                        exit 1
+                    fi
 
-                        # 배포된 파일 목록 표시
-                        echo "📂 배포된 파일 목록:"
-                        aws s3 ls ${S3_BUCKET} --recursive --human-readable --summarize
-                    '''
-                }
+                    # 배포된 파일 수 확인
+                    FILE_COUNT=$(aws s3 ls ${S3_BUCKET} --recursive | wc -l)
+                    echo "📊 배포된 파일 수: $FILE_COUNT"
+                '''
             }
         }
     }
@@ -219,10 +209,6 @@ pipeline {
             ❌ 배포에 실패했습니다.
             📋 로그를 확인하여 문제를 해결해주세요.
             '''
-        }
-
-        unstable {
-            echo '⚠️ 빌드가 불안정한 상태입니다.'
         }
     }
 }
