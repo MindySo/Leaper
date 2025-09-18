@@ -52,11 +52,25 @@ pipeline {
                 sh '''
                     echo "📦 의존성을 설치합니다..."
 
+                    # frontend 디렉토리로 이동
+                    cd frontend
+
+                    # 현재 디렉토리와 파일 확인
+                    echo "현재 위치: $(pwd)"
+                    echo "파일 목록:"
+                    ls -la
+
                     # npm 캐시 정리 (선택사항)
                     npm cache clean --force
 
-                    # 의존성 설치 (clean install)
-                    npm ci
+                    # package-lock.json 존재 여부 확인 후 적절한 명령어 사용
+                    if [ -f "package-lock.json" ]; then
+                        echo "package-lock.json 발견, npm ci 사용"
+                        npm ci
+                    else
+                        echo "⚠️ package-lock.json이 없어 npm install 사용"
+                        npm install
+                    fi
                 '''
             }
         }
@@ -65,6 +79,9 @@ pipeline {
             steps {
                 sh '''
                     echo "🏗️ React 앱을 빌드합니다..."
+
+                    # frontend 디렉토리로 이동
+                    cd frontend
 
                     # React 앱 빌드
                     npm run build
@@ -81,7 +98,7 @@ pipeline {
             post {
                 success {
                     // 빌드 성공 시 build 폴더 아카이브
-                    archiveArtifacts artifacts: 'build/**/*', fingerprint: true
+                    archiveArtifacts artifacts: 'frontend/build/**/*', fingerprint: true
                     echo '✅ React 앱 빌드가 완료되었습니다.'
                 }
             }
@@ -103,8 +120,8 @@ pipeline {
                             exit 1
                         fi
 
-                        # S3 버킷에 build 폴더 내용 동기화 (기존 파일 삭제)
-                        aws s3 sync build/ ${S3_BUCKET} --delete --exact-timestamps
+                        # frontend 디렉토리의 build 폴더를 S3에 동기화
+                        aws s3 sync frontend/build/ ${S3_BUCKET} --delete --exact-timestamps
 
                         echo "✅ S3 배포가 완료되었습니다."
                     '''
