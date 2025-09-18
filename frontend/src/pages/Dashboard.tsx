@@ -1,21 +1,23 @@
+import DashboardLayout from '../components/layout/DashboardLayout';
+
 const Dashboard = () => {
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#f5f5f5',
-      fontFamily: 'Arial, sans-serif'
-    }}>
-      <h1 style={{ 
-        color: '#333',
-        fontSize: '2rem',
-        textAlign: 'center'
+    <DashboardLayout>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%'
       }}>
-        Dashboard
-      </h1>
-    </div>
+        <h1 style={{ 
+          color: '#333',
+          fontSize: '2rem',
+          textAlign: 'center'
+        }}>
+          종합대시보드
+        </h1>
+      </div>
+    </DashboardLayout>
   );
 };
 
