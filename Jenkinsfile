@@ -2,21 +2,17 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'NodeJS-24'  // Jenkins 도구 설정에서 추가한 NodeJS 이름
+        nodejs 'NodeJS-24'
     }
 
     environment {
-        // AWS 자격 증명 ID (Jenkins Credentials에서 설정)
         AWS_CREDENTIALS = 'jenkins-front-deploy-id'
-
         // S3 버킷 이름
         S3_BUCKET = 's3://leaper-bucket-631292868989/'
-
         // CloudFront Distribution ID
         CLOUDFRONT_DISTRIBUTION_ID = 'E1O5DLQ6UA5PAQ'
-
         // AWS 기본 리전
-        AWS_DEFAULT_REGION = 'us-east-1'
+        AWS_DEFAULT_REGION = 'ap-northeast-2'
     }
 
     stages {
@@ -104,38 +100,6 @@ pipeline {
 
                         # S3 버킷에 build 폴더 내용 동기화 (기존 파일 삭제)
                         aws s3 sync build/ ${S3_BUCKET} --delete --exact-timestamps
-
-                        echo "📝 캐시 헤더를 설정합니다..."
-
-                        # HTML 파일: 캐시 없음 (항상 최신 버전 로드)
-                        aws s3 cp build/ ${S3_BUCKET} \
-                            --recursive \
-                            --exclude "*" \
-                            --include "*.html" \
-                            --metadata-directive REPLACE \
-                            --cache-control "no-cache, no-store, must-revalidate"
-
-                        # CSS/JS 파일: 1년 캐시 (해시된 파일명이므로 안전)
-                        aws s3 cp build/ ${S3_BUCKET} \
-                            --recursive \
-                            --exclude "*" \
-                            --include "*.css" \
-                            --include "*.js" \
-                            --metadata-directive REPLACE \
-                            --cache-control "max-age=31536000, immutable"
-
-                        # 이미지 파일: 1개월 캐시
-                        aws s3 cp build/ ${S3_BUCKET} \
-                            --recursive \
-                            --exclude "*" \
-                            --include "*.png" \
-                            --include "*.jpg" \
-                            --include "*.jpeg" \
-                            --include "*.gif" \
-                            --include "*.svg" \
-                            --include "*.ico" \
-                            --metadata-directive REPLACE \
-                            --cache-control "max-age=2592000"
 
                         echo "✅ S3 배포가 완료되었습니다."
                     '''
