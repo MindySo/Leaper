@@ -1,12 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import '../../../styles/features/Advertiser/FilterChipsUI.css';
+import { useSearchFilters } from '../../../hooks/useSearchFilters';
 
 type PanelKey = null | 'platform' | 'size' | 'ad' | 'category';
 
-export default function FilterChipsUI() {
+interface FilterChipsUIProps {
+  filters: ReturnType<typeof useSearchFilters>;
+  onFilterChange: () => void;
+}
+
+export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUIProps) {
   const [open, setOpen] = useState<PanelKey>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  const applyFilters = () => {
+    onFilterChange();
+    setOpen(null);
+  };
+
+  const resetFilters = () => {
+    filters.clearAllFilters();
+    onFilterChange();
+    setOpen(null);
+  };
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -41,7 +57,7 @@ export default function FilterChipsUI() {
           카테고리
         </button>
 
-        <button className="fcu__reset" type="button" onClick={() => setOpen(null)}>필터 초기화</button>
+        <button className="fcu__reset" type="button" onClick={resetFilters}>필터 초기화</button>
       </div>
 
 
@@ -49,8 +65,18 @@ export default function FilterChipsUI() {
         <div className="fcu__panel" role="dialog" aria-modal="false">
           {open === 'platform' && (
             <div className="fcu__grid">
-              {['인스타그램','유튜브','네이버블로그'].map((p) => (
-                <button key={p} className="chip">{p}</button>
+              {[
+                { name: '인스타그램', value: 'INSTAGRAM' },
+                { name: '유튜브', value: 'YOUTUBE' },
+                { name: '네이버블로그', value: 'NAVER_BLOG' }
+              ].map((p) => (
+                <button
+                  key={p.value}
+                  className={`chip ${filters.getFilterValue('platform') === p.value ? 'chip--active' : ''}`}
+                  onClick={() => filters.updateFilter('platform', p.value)}
+                >
+                  {p.name}
+                </button>
               ))}
             </div>
           )}
@@ -78,23 +104,39 @@ export default function FilterChipsUI() {
 
           {open === 'ad' && (
             <div className="chipRow">
-              <button className="chip">영상</button>
-              <button className="chip">짧은영상(숏츠·릴스·클립)</button>
-              <button className="chip">게시물(카드)</button>
+              {[
+                { name: '영상', value: 'VIDEO' },
+                { name: '짧은영상(숏츠·릴스·클립)', value: 'SHORT_VIDEO' },
+                { name: '게시물(카드)', value: 'POST' }
+              ].map((ad) => (
+                <button
+                  key={ad.value}
+                  className={`chip ${filters.getFilterValue('contentType') === ad.value ? 'chip--active' : ''}`}
+                  onClick={() => filters.updateFilter('contentType', ad.value)}
+                >
+                  {ad.name}
+                </button>
+              ))}
             </div>
           )}
 
           {open === 'category' && (
             <div className="fcu__grid">
               {['생활','패션','뷰티','게임','여행','리뷰','교육','푸드'].map((c) => (
-                <button key={c} className="chip">{c}</button>
+                <button
+                  key={c}
+                  className={`chip ${filters.getFilterValue('category') === c ? 'chip--active' : ''}`}
+                  onClick={() => filters.updateFilter('category', c)}
+                >
+                  {c}
+                </button>
               ))}
             </div>
           )}
 
           <div className="fcu__panelFooter">
             <button className="btn btn--ghost" type="button" onClick={() => setOpen(null)}>닫기</button>
-            <button className="btn btn--primary" type="button" onClick={() => setOpen(null)}>적용</button>
+            <button className="btn btn--primary" type="button" onClick={applyFilters}>적용</button>
           </div>
         </div>
       )}
