@@ -89,10 +89,10 @@ pipeline {
 
                     # 빌드 결과 확인
                     echo "📂 빌드 결과:"
-                    ls -la build/
+                    ls -la dist/
 
                     # 빌드된 파일 개수 확인
-                    echo "📊 빌드된 파일 개수: $(find build -type f | wc -l)"
+                    echo "📊 빌드된 파일 개수: $(find dist -type f | wc -l)"
                 '''
             }
 
