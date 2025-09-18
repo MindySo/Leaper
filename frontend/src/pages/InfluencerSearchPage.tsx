@@ -10,10 +10,19 @@ export default function InfluencerSearchPage(){
   const filters = useSearchFilters();
 
   const handleSearch = (keyword: string) => {
+    // 필터에서 undefined나 빈 값 제거
+    const cleanedFilters = Object.fromEntries(
+      Object.entries(filters.selectedFilters).filter(([_, value]) =>
+        value !== undefined && value !== null && value !== ''
+      )
+    );
+
     const searchParams = {
-      ...filters.selectedFilters,
-      keyword: keyword.trim() || undefined
+      ...cleanedFilters,
+      ...(keyword.trim() && { keyword: keyword.trim() })
     };
+
+    console.log('검색 파라미터:', searchParams);
     search.searchInfluencers(searchParams);
   };
 

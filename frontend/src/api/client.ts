@@ -15,7 +15,7 @@ apiClient.interceptors.request.use(
     // 토큰이 있다면 헤더에 추가
     const token = localStorage.getItem('accessToken');
     if (token) {
-      // config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },

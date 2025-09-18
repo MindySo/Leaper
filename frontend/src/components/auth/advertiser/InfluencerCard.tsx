@@ -62,8 +62,8 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
       </div>
 
       <div className="ic-platforms">
-        {platformAccounts.map((account) => (
-          <div key={account.platformAccountId} className="ic-platform">
+        {platformAccounts.map((account, index) => (
+          <div key={`${influencerId}-${account.platformAccountId}-${index}`} className="ic-platform">
             <PlatformIcon platform={account.platformTypeId} />
             <div className="ic-platform-info">
               <div className="ic-platform-header">
