@@ -9,13 +9,19 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
+// 회원가입용 별도 클라이언트 (interceptor 없음)
+export const signupClient = axios.create({
+  baseURL: BASE_URL,
+  timeout: 10000,
+});
+
 // 요청 인터셉터
 apiClient.interceptors.request.use(
   (config) => {
     // 토큰이 있다면 헤더에 추가
     const token = localStorage.getItem('accessToken');
     if (token) {
-      // config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },

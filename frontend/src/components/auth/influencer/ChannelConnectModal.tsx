@@ -1,5 +1,8 @@
 import { Button } from '../../common';
+import { useChannelConnect } from '../../../hooks/auth';
+import ChannelSelectionModal from './ChannelSelectionModal';
 import '../../../styles/features/ChannelConnectModal.css';
+import '../../../styles/features/ChannelSelectionModal.css';
 
 interface ChannelConnectModalProps {
   isOpen: boolean;
@@ -12,17 +15,52 @@ const ChannelConnectModal = ({
   onClose,
   userName = '00'
 }: ChannelConnectModalProps) => {
+  const {
+    connectChannelHandler,
+    registerChannels,
+    isLoading,
+    error,
+    connectedChannels,
+    showChannelSelection,
+    availableChannels,
+    currentPlatform,
+    selectChannel,
+    closeChannelSelection
+  } = useChannelConnect();
+
+
+
   if (!isOpen) return null;
 
-  const handleChannelConnect = (platform: string) => {
+
+  const handleChannelConnect = async (platform: string) => {
     console.log(`${platform} 계정 연결하기`);
-    // TODO: 각 플랫폼별 OAuth 연결 로직 구현
+    
+    const success = await connectChannelHandler(platform);
+    
+    if (success) {
+      console.log(`${platform} 채널 연결 성공`);
+    } else {
+      console.log('채널 연결 실패');
+    }
   };
 
-  const handleStart = () => {
+  const handleStart = async () => {
     console.log('시작하기');
+    
+    // 연결된 채널 데이터가 있으면 서버에 등록
+    if (Object.keys(connectedChannels).length > 0) {
+      console.log('서버에 등록할 채널 데이터:', connectedChannels);
+      
+      const success = await registerChannels(connectedChannels);
+      
+      if (!success) {
+        alert('채널 등록 중 오류가 발생했습니다.');
+        return;
+      }
+    }
+    
     onClose();
-    // TODO: 메인 페이지로 이동 또는 다음 단계로 진행
   };
 
   return (
@@ -31,6 +69,11 @@ const ChannelConnectModal = ({
         <div className="modal-header">
           <h2>안녕하세요 {userName}님</h2>
           <p>현재 운영하고 있는 채널들을 미리 연결해보아요</p>
+          {error && (
+            <div className="error-message" style={{ color: 'red', marginTop: '10px' }}>
+              {error}
+            </div>
+          )}
         </div>
 
         <div className="channel-list">
@@ -47,9 +90,14 @@ const ChannelConnectModal = ({
             <Button
               variant="outline"
               size="small"
-              onClick={() => handleChannelConnect('youtube')}
+              onClick={() => handleChannelConnect('YOUTUBE')}
+              disabled={isLoading}
             >
-              계정 연결하기
+              {isLoading ? '연결 중...' : 
+                connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
+                  ? `${connectedChannels.YOUTUBE[0].accountNickname || connectedChannels.YOUTUBE[0].accountUrl?.split('/').pop() || '연결됨'} (연결됨)`
+                  : '계정 연결하기'
+              }
             </Button>
           </div>
 
@@ -66,9 +114,14 @@ const ChannelConnectModal = ({
             <Button
               variant="outline"
               size="small"
-              onClick={() => handleChannelConnect('instagram')}
+              onClick={() => handleChannelConnect('INSTAGRAM')}
+              disabled={isLoading}
             >
-              계정 연결하기
+              {isLoading ? '연결 중...' : 
+                connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0
+                  ? `${connectedChannels.INSTAGRAM[0].accountNickname || connectedChannels.INSTAGRAM[0].accountUrl?.split('/').pop() || '연결됨'} (연결됨)`
+                  : '계정 연결하기'
+              }
             </Button>
           </div>
 
@@ -83,9 +136,14 @@ const ChannelConnectModal = ({
             <Button
               variant="outline"
               size="small"
-              onClick={() => handleChannelConnect('naver')}
+              onClick={() => handleChannelConnect('NAVER')}
+              disabled={isLoading}
             >
-              계정 연결하기
+              {isLoading ? '연결 중...' : 
+                connectedChannels.NAVER && connectedChannels.NAVER.length > 0
+                  ? `${connectedChannels.NAVER[0].accountNickname || connectedChannels.NAVER[0].accountUrl?.split('/').pop() || '연결됨'} (연결됨)`
+                  : '계정 연결하기'
+              }
             </Button>
           </div>
         </div>
@@ -101,6 +159,15 @@ const ChannelConnectModal = ({
           </Button>
         </div>
       </div>
+      
+      {/* 채널 선택 모달 */}
+      <ChannelSelectionModal
+        isOpen={showChannelSelection}
+        onClose={closeChannelSelection}
+        onSelect={selectChannel}
+        channels={availableChannels}
+        platform={currentPlatform}
+      />
     </div>
   );
 };
