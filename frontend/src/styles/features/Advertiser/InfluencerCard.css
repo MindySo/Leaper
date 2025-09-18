@@ -1,0 +1,200 @@
+
+.ic-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+  border: 1px solid #f0f0f0;
+  width: 100%;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 40px;
+}
+
+.ic-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 280px;
+}
+
+.ic-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f0f0f0;
+}
+
+.ic-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ic-displayName {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: #333;
+}
+
+.ic-adTypes {
+  font-size: 13px;
+  color: #666;
+  margin: 0;
+}
+
+.ic-platforms {
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  justify-content: center;
+}
+
+.ic-platform {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
+.platform-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.instagram-icon {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.naver-icon {
+  background: #03c75a;
+}
+
+.naver-text {
+  font-weight: bold;
+  font-size: 14px;
+  color: white;
+}
+
+.youtube-icon {
+  background: #ff0000;
+}
+
+.ic-platform-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.ic-platform-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ic-account-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.ic-category {
+  font-size: 12px;
+  color: #666;
+}
+
+.ic-platform-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ic-nickname,
+.ic-followers {
+  font-size: 12px;
+  color: #666;
+}
+
+
+.ic-connect {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #5b6ef5;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 14px;
+  min-width: 60px;
+  transition: background-color 0.2s ease;
+}
+
+.ic-connect:hover {
+  background: #4456d2;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .ic-card {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .ic-platforms {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .ic-left {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .ic-connect {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .ic-card {
+    padding: 16px;
+  }
+
+  .ic-left {
+    gap: 12px;
+  }
+
+  .ic-avatar {
+    width: 50px;
+    height: 50px;
+  }
+
+  .ic-platforms {
+    gap: 12px;
+  }
+
+  .platform-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ic-platform-info {
+    min-width: 100px;
+  }
+}
