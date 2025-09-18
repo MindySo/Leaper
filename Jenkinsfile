@@ -185,23 +185,38 @@ pipeline {
         stage('Health Check') {
             steps {
                 sh '''
-                    # AWS CLI PATH 설정 (로컬 설치한 경우)
-                    if [ -d "$PWD/aws-cli/bin" ]; then
-                        export PATH="$PWD/aws-cli/bin:$PATH"
-                    fi
                     echo "🏥 배포된 애플리케이션 상태를 확인합니다..."
 
-                    # S3 버킷의 index.html 파일 존재 확인
-                    if aws s3 ls ${S3_BUCKET}/front/index.html --region ${AWS_DEFAULT_REGION} >/dev/null 2>&1; then
-                        echo "✅ index.html 파일이 성공적으로 배포되었습니다."
+                    BUCKET="leaper-bucket-631292868989"
+                    PREFIX="front"
+                    REGION="ap-northeast-2"
+
+                    # index.html 확인
+                    if aws s3 ls s3://$BUCKET/$PREFIX/index.html --region $REGION >/dev/null 2>&1; then
+                      echo "✅ index.html 파일이 있습니다."
                     else
-                        echo "❌ index.html 파일을 찾을 수 없습니다."
-                        exit 1
+                      echo "❌ index.html 파일을 찾을 수 없습니다."
+                      exit 1
                     fi
 
-                    # 배포된 파일 수 확인
-                    FILE_COUNT=$(aws s3 ls ${S3_BUCKET} --recursive | wc -l)
-                    echo "📊 배포된 파일 수: $FILE_COUNT"
+                    # assets 폴더 확인
+                    if aws s3 ls s3://$BUCKET/$PREFIX/assets/ --region $REGION >/dev/null 2>&1; then
+                      echo "✅ assets 폴더가 있습니다."
+                    else
+                      echo "❌ assets 폴더를 찾을 수 없습니다."
+                      exit 1
+                    fi
+
+                    # 실제 접근 테스트 (CloudFront나 S3 URL 필요 시)
+                    # CLOUDFRONT_URL="https://dxxxxxx.cloudfront.net"
+                    # if curl -s --head --fail "$CLOUDFRONT_URL/index.html" >/dev/null; then
+                    #   echo "🌐 CloudFront에서 index.html 접근이 가능합니다."
+                    # else
+                    #   echo "❌ CloudFront에서 index.html 접근 실패!"
+                    #   exit 1
+                    # fi
+
+                    echo "🎉 S3에 index.html과 assets 폴더가 정상적으로 배포되었습니다!"
                 '''
             }
         }
