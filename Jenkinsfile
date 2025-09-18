@@ -8,7 +8,7 @@ pipeline {
     environment {
         AWS_CREDENTIALS = 'jenkins-front-deploy-id'
         // S3 버킷 이름
-        S3_BUCKET = 's3://leaper-bucket-631292868989/'
+        S3_BUCKET = 's3://leaper-bucket-631292868989'
         // CloudFront Distribution ID
         CLOUDFRONT_DISTRIBUTION_ID = 'E1O5DLQ6UA5PAQ'
         // AWS 기본 리전
@@ -192,7 +192,7 @@ pipeline {
                     echo "🏥 배포된 애플리케이션 상태를 확인합니다..."
 
                     # S3 버킷의 index.html 파일 존재 확인
-                    if aws s3 ls ${S3_BUCKET}index.html --region ${AWS_DEFAULT_REGION} >/dev/null 2>&1; then
+                    if aws s3 ls ${S3_BUCKET}/front/index.html --region ${AWS_DEFAULT_REGION} >/dev/null 2>&1; then
                         echo "✅ index.html 파일이 성공적으로 배포되었습니다."
                     else
                         echo "❌ index.html 파일을 찾을 수 없습니다."
