@@ -95,6 +95,7 @@
     "project.structure.proportion": "0.5",
     "project.structure.side.proportion": "0.46274507",
     "settings.editor.selected.configurable": "preferences.pluginManager",
+    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.1.3\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -187,6 +188,9 @@
       <workItem from="1758004667132" duration="963000" />
       <workItem from="1758153834086" duration="4816000" />
       <workItem from="1758176833241" duration="10674000" />
+      <workItem from="1758243910603" duration="5000" />
+      <workItem from="1758246185589" duration="10000" />
+      <workItem from="1758247399516" duration="1549000" />
     </task>
     <servers />
   </component>

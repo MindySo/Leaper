@@ -7,6 +7,8 @@ pipeline {
 
     environment {
         AWS_CREDENTIALS = 'jenkins-front-deploy-id'
+        // Jenkins에 저장된 Vite 환경 변수 파일 credential ID
+        REACT_ENV_CREDENTIAL_ID = 'vite-env-file'
         // S3 버킷 이름
         S3_BUCKET = 's3://leaper-bucket-631292868989'
         // CloudFront Distribution ID
@@ -74,46 +76,81 @@ pipeline {
             }
         }
 
-        stage('Build React App') {
+        stage('Setup Environment Variables') {
+            steps {
+                withCredentials([file(credentialsId: 'vite-env-file', variable: 'ENV_FILE')]) {
+                    sh '''
+                        echo "🔧 Jenkins credential에서 Vite 환경 변수를 설정합니다..."
+
+                        cd frontend
+
+                        # Jenkins credential에서 .env 파일 복사
+                        if [ -f "$ENV_FILE" ]; then
+                            cp "$ENV_FILE" .env
+                            echo "✅ Jenkins credential의 .env.front를 .env로 복사했습니다"
+                        else
+                            echo "❌ Jenkins credential 파일을 찾을 수 없습니다"
+                            exit 1
+                        fi
+
+                        # .env 파일 내용 확인 (민감 정보 제외)
+                        echo "🔍 .env 파일 검증:"
+                        if [ -f ".env" ]; then
+                            echo "✅ .env 파일이 생성되었습니다"
+                            echo "📋 VITE_ 변수 개수: $(grep -c '^VITE_' .env || echo 0)"
+                            echo "📝 파일 크기: $(wc -c < .env) bytes"
+                        else
+                            echo "❌ .env 파일 생성에 실패했습니다"
+                            exit 1
+                        fi
+                    '''
+                }
+            }
+        }
+
+        stage('Build Vite App') {
             steps {
                 sh '''
-                    echo "🏗️ React 앱을 빌드합니다..."
+                    echo "🏗️ Vite 앱을 빌드합니다..."
 
                     # frontend 디렉토리로 이동
                     cd frontend
 
-                    # React 앱 빌드 (TypeScript 오류 무시)
-                    npm run build -- --mode production || npm run build:force || CI=false npm run build
+                    # Vite 앱 빌드
+                    npm run build
 
-                    # 빌드 결과 확인 - dist 또는 build 디렉토리 체크
+                    # 빌드 결과 확인 - Vite는 기본적으로 dist 디렉토리 사용
                     echo "📂 빌드 결과 확인:"
                     if [ -d "dist" ]; then
                         echo "dist 디렉토리 발견:"
                         ls -la dist/
                         echo "📊 빌드된 파일 개수: $(find dist -type f | wc -l)"
-                        # dist를 build로 복사 (S3 배포용)
-                        cp -r dist build
-                        echo "✅ dist -> build 디렉토리 복사 완료"
-                    elif [ -d "build" ]; then
-                        echo "build 디렉토리 발견:"
-                        ls -la build/
-                        echo "📊 빌드된 파일 개수: $(find build -type f | wc -l)"
+                        echo "✅ Vite 빌드 완료 (dist 폴더)"
                     else
-                        echo "❌ 빌드 결과 디렉토리를 찾을 수 없습니다"
+                        echo "❌ dist 디렉토리를 찾을 수 없습니다"
                         echo "현재 디렉토리 구조:"
                         find . -maxdepth 2 -type d
                         exit 1
                     fi
+
+                    # .env 파일이 빌드 결과에 포함되지 않았는지 확인
+                    DEPLOY_DIR="dist"
+
+                    if [ -f "$DEPLOY_DIR/.env" ]; then
+                        echo "⚠️ 경고: .env 파일이 빌드 결과에 포함되어 있습니다. 제거합니다."
+                        rm "$DEPLOY_DIR/.env"
+                    fi
+
+                    echo "🔒 보안 검사: .env 파일이 빌드 결과에 없음을 확인했습니다"
                 '''
             }
 
             post {
                 success {
-                    echo '✅ React 앱 빌드가 완료되었습니다.'
+                    echo '✅ Vite 앱 빌드가 완료되었습니다.'
                 }
             }
         }
-
         stage('Deploy to S3') {
             steps {
                 withAWS(credentials: "${AWS_CREDENTIALS}", region: "${AWS_DEFAULT_REGION}") {
