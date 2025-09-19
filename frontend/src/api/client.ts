@@ -1,10 +1,18 @@
 import axios from 'axios';
 
-// API 기본 URL 설정 (환경에 따라 변경)
-const BASE_URL ='https://3.36.111.119.nip.io/api/v1';
+
+// API 기본 URL 설정 (환경변수에서 가져오기)
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 
 // axios 인스턴스 생성
 export const apiClient = axios.create({
+  baseURL: BASE_URL,
+  timeout: 10000,
+});
+
+// 회원가입용 별도 클라이언트 (interceptor 없음)
+export const signupClient = axios.create({
   baseURL: BASE_URL,
   timeout: 10000,
 });

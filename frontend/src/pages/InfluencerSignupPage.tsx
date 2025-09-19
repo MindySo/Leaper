@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import InfluencerSignup from '../components/influencerauth/InfluencerSignup';
-import ChannelConnectModal from '../components/influencerauth/ChannelConnectModal';
+import InfluencerSignup from '../components/auth/influencer/InfluencerSignup';
+import ChannelConnectModal from '../components/auth/influencer/ChannelConnectModal';
 
 const InfluencerSignupPage = () => {
   const [searchParams] = useSearchParams();
@@ -16,6 +16,7 @@ const InfluencerSignupPage = () => {
     setUserName(nickname);
     setIsModalOpen(true);
   };
+
 
   const handleCloseModal = () => {
     setIsModalOpen(false);

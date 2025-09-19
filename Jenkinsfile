@@ -143,10 +143,43 @@ pipeline {
 
                         echo "📁 배포 디렉토리: $DEPLOY_DIR"
 
-                        # S3에 동기화
+                        # 1) S3에 전체 동기화 (MIME 자동 추론)
                         aws s3 sync $DEPLOY_DIR/ ${S3_BUCKET}/front --delete --exact-timestamps
 
-                        echo "✅ S3 배포가 완료되었습니다."
+                        echo "🔧 Content-Type 교체 작업 시작..."
+
+                        # 2) index.html 은 반드시 text/html
+                        aws s3 cp $DEPLOY_DIR/index.html ${S3_BUCKET}/front/index.html \
+                            --content-type "text/html" --metadata-directive REPLACE
+
+                        # 3) JS 파일(application/javascript) 강제 교체
+                        find $DEPLOY_DIR -name "*.js" | while read file; do
+                          key="front/${file#$DEPLOY_DIR/}"
+                          echo "⚡ JS 교체 업로드: $key"
+                          aws s3 cp "$file" "${S3_BUCKET}/$key" \
+                              --content-type "application/javascript" \
+                              --metadata-directive REPLACE
+                        done
+
+                        # 4) CSS 파일(text/css) 강제 교체
+                        find $DEPLOY_DIR -name "*.css" | while read file; do
+                          key="front/${file#$DEPLOY_DIR/}"
+                          echo "🎨 CSS 교체 업로드: $key"
+                          aws s3 cp "$file" "${S3_BUCKET}/$key" \
+                              --content-type "text/css" \
+                              --metadata-directive REPLACE
+                        done
+
+                        # 5) JSON 파일(application/json) 강제 교체
+                        find $DEPLOY_DIR -name "*.json" | while read file; do
+                          key="front/${file#$DEPLOY_DIR/}"
+                          echo "📑 JSON 교체 업로드: $key"
+                          aws s3 cp "$file" "${S3_BUCKET}/$key" \
+                              --content-type "application/json" \
+                              --metadata-directive REPLACE
+                        done
+
+                        echo "✅ Content-Type 교체 작업 완료"
                     '''
                 }
             }
