@@ -23,7 +23,7 @@ const ConnectedAccountsCard: React.FC = () => {
   const circumference = 2 * Math.PI * radius;
   
   let cumulativePercentage = 0;
-  const paths = accountData.map((account, index) => {
+  const paths = accountData.map((account) => {
     const strokeDasharray = `${(account.percentage / 100) * circumference} ${circumference}`;
     const strokeDashoffset = -((cumulativePercentage / 100) * circumference);
     cumulativePercentage += account.percentage;

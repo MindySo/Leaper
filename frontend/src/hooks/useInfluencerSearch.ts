@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { apiClient } from '../api/client';
 
 export interface SearchParams {

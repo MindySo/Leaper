@@ -1,4 +1,3 @@
-import React from 'react';
 import InfluencerCard from './InfluencerCard';
 import '../../../styles/features/Advertiser/InfluencerCard.css';
 import { useInfluencerSearch } from '../../../hooks/useInfluencerSearch';

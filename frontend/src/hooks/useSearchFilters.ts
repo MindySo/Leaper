@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SearchParams } from './useInfluencerSearch';
+import { type SearchParams } from './useInfluencerSearch';
 
 export function useSearchFilters() {
   const [selectedFilters, setSelectedFilters] = useState<SearchParams>({});
