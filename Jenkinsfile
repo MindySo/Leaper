@@ -146,11 +146,17 @@ pipeline {
                         # S3에 동기화
                         aws s3 sync $DEPLOY_DIR/ ${S3_BUCKET}/front --delete --exact-timestamps
 
+                        # index.html은 반드시 text/html로 다시 업로드 (Content-Type 교체)
+                        aws s3 cp $DEPLOY_DIR/index.html ${S3_BUCKET}/front/index.html \
+                            --content-type "text/html" \
+                            --metadata-directive REPLACE
+
                         echo "✅ S3 배포가 완료되었습니다."
                     '''
                 }
             }
         }
+
 
         stage('Invalidate CloudFront Cache') {
             when {
