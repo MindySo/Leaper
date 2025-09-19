@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a06bfa7-99a1-4d04-a7bb-8039564c3f02" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/frontend/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/tsconfig.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Jenkinsfile" beforeDir="false" afterPath="$PROJECT_DIR$/Jenkinsfile" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -189,7 +189,7 @@
       <workItem from="1758176833241" duration="10674000" />
       <workItem from="1758243910603" duration="5000" />
       <workItem from="1758246185589" duration="10000" />
-      <workItem from="1758247399516" duration="1788000" />
+      <workItem from="1758247399516" duration="2034000" />
     </task>
     <servers />
   </component>

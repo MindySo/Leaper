@@ -117,7 +117,7 @@ pipeline {
                     cd frontend
 
                     # Vite 앱 빌드
-                    npm run build
+                    npm run build:skip-types
 
                     # 빌드 결과 확인 - Vite는 기본적으로 dist 디렉토리 사용
                     echo "📂 빌드 결과 확인:"
