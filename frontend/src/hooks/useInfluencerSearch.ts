@@ -44,11 +44,12 @@ export function useInfluencerSearch() {
     setError(null);
 
     try {
-      // localStorage에 토큰 저장 (API 클라이언트 인터셉터에서 자동으로 추가됨)
-      const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwibG9naW5JZCI6InRlc3RAdGVzdC5jb20iLCJzY29wZSI6IlJPTEVfQURWRVJUSVNFUiIsImlzcyI6ImxlYXBlci1hcHAiLCJleHAiOjE3NTgxOTk3MzksInRva2VuVHlwZSI6IkFDQ0VTUyIsImlhdCI6MTc1ODE5MjUzOX0.gQVbcOKEiirAX4zEFqZ8cHEBEjpBemZS678DhuayYG4';
-      localStorage.setItem('accessToken', token);
+      // localStorage에서 토큰 확인
+      const token = localStorage.getItem('accessToken');
+      if (!token) {
+        throw new Error('로그인이 필요합니다. 토큰이 없습니다.');
+      }
 
-      console.log('토큰 확인:', token);
       console.log('검색 파라미터:', searchParams);
 
       // API 형식에 맞게 파라미터 변환 (빈 객체면 전체 조회)
@@ -63,6 +64,7 @@ export function useInfluencerSearch() {
 
       console.log('변환된 API 파라미터:', apiParams);
 
+      // API 클라이언트의 인터셉터가 자동으로 토큰을 헤더에 추가함
       const response = await apiClient.post('/search', apiParams, {
         headers: {
           'Content-Type': 'application/json',
