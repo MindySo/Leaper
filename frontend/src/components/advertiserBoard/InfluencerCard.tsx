@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../styles/features/Advertiser/InfluencerCard.css';
+import '../../styles/features/Advertiser/InfluencerCard.css';
 
 export type Platform = 'INSTAGRAM' | 'YOUTUBE' | 'NAVER_BLOG';
 

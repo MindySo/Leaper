@@ -1,10 +1,10 @@
-import DashboardLayout from '../components/layout/DashboardLayout';
-import UserProfileCard from '../components/dashboard/UserProfileCard';
-import ChannelViewsChart from '../components/dashboard/ChannelViewsChart';
-import ConnectedAccountsCard from '../components/dashboard/ConnectedAccountsCard';
-import EngagementStatsCard from '../components/dashboard/EngagementStatsCard';
-import PopularKeywordsCard from '../components/dashboard/PopularKeywordsCard';
-import '../styles/dashboard/Dashboard.css';
+import DashboardLayout from '../../components/layout/InfluencerLayout';
+import UserProfileCard from '../../components/allDashboard/UserProfileCard';
+import ChannelViewsChart from '../../components/allDashboard/ChannelViewsChart';
+import ConnectedAccountsCard from '../../components/allDashboard/ConnectedAccountsCard';
+import EngagementStatsCard from '../../components/allDashboard/EngagementStatsCard';
+import PopularKeywordsCard from '../../components/allDashboard/PopularKeywordsCard';
+import '../../styles/dashboard/Dashboard.css';
 
 const Dashboard = () => {
   return (

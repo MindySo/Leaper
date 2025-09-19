@@ -5,14 +5,14 @@ export function useSearchFilters() {
   const [selectedFilters, setSelectedFilters] = useState<SearchParams>({});
 
   const updateFilter = (filterType: keyof SearchParams, value: string | number) => {
-    setSelectedFilters(prev => ({
+    setSelectedFilters((prev: SearchParams) => ({
       ...prev,
       [filterType]: value
     }));
   };
 
   const removeFilter = (filterType: keyof SearchParams) => {
-    setSelectedFilters(prev => {
+    setSelectedFilters((prev: SearchParams) => {
       const { [filterType]: removed, ...rest } = prev;
       return rest;
     });

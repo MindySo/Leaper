@@ -1,10 +1,10 @@
 
-import SearchBarUI from "../components/auth/advertiser/SearchBarUI";
-import FilterChipsUI from "../components/auth/advertiser/FilterChipsUI";
-import InfluencerList from "../components/auth/advertiser/InfluencerList"
-import { useInfluencerSearch } from "../hooks/useInfluencerSearch";
-import { useSearchFilters } from "../hooks/useSearchFilters";
-import DashboardLayout from "../layout/advertiser/AdvertiserLayout";
+import SearchBarUI from "../../components/advertiserBoard/SearchBarUI";
+import FilterChipsUI from "../../components/advertiserBoard/FilterChipsUI";
+import InfluencerList from "../../components/advertiserBoard/InfluencerList"
+import { useInfluencerSearch } from "../../hooks/search/useInfluencerSearch";
+import { useSearchFilters } from "../../hooks/search/useSearchFilters";
+import DashboardLayout from "../../components/layout/AdvertiserLayout";
 
 export default function InfluencerSearchPage(){
   const search = useInfluencerSearch();

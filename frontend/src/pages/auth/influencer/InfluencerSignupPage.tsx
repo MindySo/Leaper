@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import InfluencerSignup from '../components/auth/influencer/InfluencerSignup';
-import ChannelConnectModal from '../components/auth/influencer/ChannelConnectModal';
+import InfluencerSignup from '../../../components/auth/influencer/InfluencerSignup';
+import ChannelConnectModal from '../../../components/auth/influencer/ChannelConnectModal';
 
 const InfluencerSignupPage = () => {
   const [searchParams] = useSearchParams();

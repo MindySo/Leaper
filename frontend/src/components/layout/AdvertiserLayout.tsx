@@ -1,6 +1,6 @@
 import React from 'react';
-import Header from '../../components/common/Header/Header';
-import Sidebar from '../../components/common/Sidebar/advertiserSidebar';
+import Header from '../header/InfluencerHeader';
+import Sidebar from '../sidebar/AdvertiserSidebar';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

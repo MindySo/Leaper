@@ -1,6 +1,6 @@
 import InfluencerCard from './InfluencerCard';
-import '../../../styles/features/Advertiser/InfluencerCard.css';
-import { useInfluencerSearch } from '../../../hooks/useInfluencerSearch';
+import '../../styles/features/Advertiser/InfluencerCard.css';
+import { useInfluencerSearch } from '../../hooks/search/useInfluencerSearch';
 
 interface InfluencerListProps {
   search: ReturnType<typeof useInfluencerSearch>;

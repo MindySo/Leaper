@@ -1,5 +1,5 @@
-import '../../../styles/features/Advertiser/SearchBarUI.css';
-import { useSearchBar } from '../../../hooks/useSearchBar';
+import '../../styles/features/Advertiser/SearchBarUI.css';
+import { useSearchBar } from '../../hooks/search/useSearchBar';
 
 interface SearchBarUIProps {
   onSearch: (keyword: string) => void;

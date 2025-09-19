@@ -1,6 +1,6 @@
-import DashboardLayout from '../../components/layout/DashboardLayout';
+import DashboardLayout from '../../components/layout/InfluencerLayout';
 
-const YouTubeDashboard = () => {
+const BlogDashboard = () => {
   return (
     <DashboardLayout>
       <div style={{
@@ -14,11 +14,11 @@ const YouTubeDashboard = () => {
           fontSize: '2rem',
           textAlign: 'center'
         }}>
-          유튜브 대시보드
+          블로그 대시보드
         </h1>
       </div>
     </DashboardLayout>
   );
 };
 
-export default YouTubeDashboard;
+export default BlogDashboard;

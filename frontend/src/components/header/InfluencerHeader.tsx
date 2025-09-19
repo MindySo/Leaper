@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import "../../../styles/header/header.css";
-import { getHeaderInfo, clearHeaderInfo, getUserRole } from "../../../utils/headerInfo";
+import "../../styles/header/header.css";
+import { getHeaderInfo, clearHeaderInfo, getUserRole } from "../../utils/headerInfo";
 import { useNavigate } from "react-router-dom";
 
 const Header: React.FC = () => {

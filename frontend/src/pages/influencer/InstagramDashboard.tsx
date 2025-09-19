@@ -1,6 +1,6 @@
-import DashboardLayout from '../../components/layout/DashboardLayout';
+import DashboardLayout from '../../components/layout/InfluencerLayout';
 
-const BlogDashboard = () => {
+const InstagramDashboard = () => {
   return (
     <DashboardLayout>
       <div style={{
@@ -14,11 +14,11 @@ const BlogDashboard = () => {
           fontSize: '2rem',
           textAlign: 'center'
         }}>
-          블로그 대시보드
+          인스타그램 대시보드
         </h1>
       </div>
     </DashboardLayout>
   );
 };
 
-export default BlogDashboard;
+export default InstagramDashboard;
