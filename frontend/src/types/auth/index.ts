@@ -1,9 +1,7 @@
-// 회원가입 관련 타입들
+// 인플루언서 관련 타입들
 export * from './signup';
 
-// 공통 API 응답 타입
-export interface ApiResponse<T = any> {
-  success: boolean;
-  message: string;
-  data?: T;
-}
+// 광고주 관련 타입들
+export * from './advertiser';
+
+// 공통 API 응답 타입은 각 모듈에서 정의

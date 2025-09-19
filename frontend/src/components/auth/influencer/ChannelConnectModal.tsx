@@ -1,5 +1,5 @@
-import { Button } from '../common';
-import '../../styles/features/ChannelConnectModal.css';
+import { Button } from '../../common';
+import '../../../styles/features/ChannelConnectModal.css';
 
 interface ChannelConnectModalProps {
   isOpen: boolean;

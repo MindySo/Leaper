@@ -1,4 +1,3 @@
-
 export type ApiSuccess<T> = {
   status : "SUCCESS";
   data : T;
@@ -20,16 +19,11 @@ export type AdvertiserLoginBody = {
 export interface AdvertiserLoginData {
   advertiserId: string;
   accessToken: string;
-  refreshToken?: string;
 
 }
 
-export type AdvertiserSignupSuccessData = | {}
-| {
+export type AdvertiserSignupSuccessData = {} | {
   advertiserId?: string;
-  accessToken?: string;
-  refreshToken?: string;
-
 }
 
 export type AdvertiserSignupData = AdvertiserSignupSuccessData;
@@ -55,3 +49,16 @@ export interface BusinessValidateBody {
 }
 
 export type BusinessValidateResponse = ApiResponse<{}>;
+
+export interface AdvertiserMe {
+  advertiserId: string;
+  loginId: string;
+  brandName?: string;
+  companyName?: string;
+  bio?: string;
+  businessRegNo?: string;
+  representativeName?: string;
+  companyEmail?: string;
+  openingDate?: string;
+  companyProfileImageUrl?: string;
+}

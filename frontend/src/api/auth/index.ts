@@ -1,1 +1,1 @@
-export { signupInfluencer, checkNicknameAvailability } from './signup';
+export { signupInfluencer, checkNicknameAvailability } from './influencer/signup'

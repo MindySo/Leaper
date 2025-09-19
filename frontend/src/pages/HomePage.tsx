@@ -1,7 +1,10 @@
 import  { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../styles/pages/HomePage.css';
 
 const HomePage = () => {
+  const navigate = useNavigate();
+  
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -9,7 +12,7 @@ const HomePage = () => {
   const handleGoogleLogin = () => {
     // 팝업 창으로 구글 로그인 페이지 열기
     const popup = window.open(
-      '/oauth2/authorization/google',
+      'http://localhost:8080/oauth2/authorization/google',
       'googleLogin',
       'width=500,height=600,scrollbars=yes,resizable=yes'
     );
@@ -51,6 +54,10 @@ const HomePage = () => {
     }, 1000);
   };
 
+  const handleAdvertiserLogin = () => {
+    navigate('/advertiser/login');
+  };
+
   return (
     <div className="landing-page">
       {/* Hero Section */}
@@ -67,9 +74,9 @@ const HomePage = () => {
          구글로 시작하기
           </button>
           
-          <p className="advertiser-link">
+          <button onClick={handleAdvertiserLogin} className="advertiser-link">
             혹시 광고주이신가요?
-          </p>
+          </button>
         </div>
       </section>
 

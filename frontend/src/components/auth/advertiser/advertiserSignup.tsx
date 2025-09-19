@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import "../../styles/features/Advertiser/AdvertiserLogin.css";
+import "../../../styles/features/Advertiser/AdvertiserLogin.css";
 import SignupStepCompany from "./SignupStepCompany";
 import SignupStepAccount from "./SignupStepAccount";
-import type { AdvertiserSignupBody } from "../../types/advertiser/auth";
+import { useAdvertiserAuth } from "../../../hooks/auth/advertiser";
+import { useNavigate } from "react-router-dom";
+import type { AdvertiserSignupBody } from "../../../types/auth";
 
 type Step = "company" | "account";
 
@@ -13,7 +15,6 @@ const initialData: AdvertiserSignupBody = {
   bio: "",
   businessRegNo: "",
   representativeName: "",
-  companyEmail: "",
   openingDate: "",
   companyProfileImage: null,
 };
@@ -21,16 +22,24 @@ const initialData: AdvertiserSignupBody = {
 const AdvertiserSignup: React.FC = () => {
   const [step, setStep] = useState<Step>("company");
   const [data, setData] = useState<AdvertiserSignupBody>(initialData);
+  const { signup, loading, error } = useAdvertiserAuth();
+  const navigate = useNavigate();
 
   const goAccount = (partial: Partial<AdvertiserSignupBody>) => {
     setData(prev => ({ ...prev, ...partial }));
     setStep("account");
   };
 
-  const finish = (partial: Partial<AdvertiserSignupBody>) => {
+  const finish = async (partial: Partial<AdvertiserSignupBody>) => {
     const merged = { ...data, ...partial };
-    console.log("회원가입 최종 데이터:", merged);
-
+    
+    try {
+      // Hook에서 모든 회원가입 후 처리 완료 (토큰 저장, 내 정보 조회, 헤더 설정)
+      await signup(merged);
+      navigate("/advertiser");
+    } catch (err) {
+      // 에러는 Hook에서 이미 처리됨 (error state로 관리)
+    }
   };
 
 
@@ -77,6 +86,8 @@ const AdvertiserSignup: React.FC = () => {
             <SignupStepAccount
               defaultLoginId={data.loginId}
               onNext={(partial) => finish(partial)}
+              loading={loading}
+              error={error}
             />
           )}
         </div>

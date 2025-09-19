@@ -5,6 +5,7 @@ import AdvertiserLoginPage from './pages/AdvertiserLoginPage'
 import AdvertiserSignupPage from './pages/AdvertiserSignupPage'
 import AuthCallBack from './pages/auth/AuthCallback'
 import Dashboard from './pages/Dashboard'
+import InfluencerSearchPage from './pages/InfluencerSearchPage'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
           <Route path="/advertiser/signup" element={<AdvertiserSignupPage />} />
           <Route path="/auth/callback" element={<AuthCallBack />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path='/influencer/search' element={<InfluencerSearchPage/>}/>
         </Routes>
       </div>
     </Router>

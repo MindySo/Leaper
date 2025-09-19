@@ -1,4 +1,4 @@
-import apiClient from "../client";
+import apiClient from "../../client";
 import type {
   ApiResponse,
   AdvertiserLoginBody,
@@ -6,7 +6,7 @@ import type {
   AdvertiserSignupBody,
   AdvertiserSignupData,
   ApiError,
-} from "../../types/advertiser/auth";
+} from "../../../types/auth";
 import type { AxiosError } from "axios";
 
 const mapMsg = (code?: string, http?: number) => {
