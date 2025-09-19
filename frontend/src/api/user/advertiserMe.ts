@@ -1,5 +1,5 @@
-import apiClient from "../../client";
-import type { ApiResponse, ApiError, AdvertiserMe } from "../../../types/auth";
+import apiClient from "../client";
+import type { ApiResponse, ApiError, AdvertiserMe } from "../../types/auth";
 import type { AxiosError } from "axios";
 
 const isSuccess = <T,>(r: ApiResponse<T>): r is { status: "SUCCESS"; data: T } =>

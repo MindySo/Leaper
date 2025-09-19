@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import '../../../styles/features/Advertiser/FilterChipsUI.css';
-import { useSearchFilters } from '../../../hooks/useSearchFilters';
+import '../../styles/features/Advertiser/FilterChipsUI.css';
+import { useSearchFilters } from '../../hooks/search/useSearchFilters';
 
 type PanelKey = null | 'platform' | 'size' | 'ad' | 'category';
 type MetricType = 'followers' | 'subscribers' | 'neighbors';

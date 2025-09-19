@@ -1,6 +1,6 @@
-import DashboardLayout from '../../components/layout/DashboardLayout';
+import DashboardLayout from '../../components/layout/InfluencerLayout';
 
-const InstagramDashboard = () => {
+const ChatPage = () => {
   return (
     <DashboardLayout>
       <div style={{
@@ -14,11 +14,11 @@ const InstagramDashboard = () => {
           fontSize: '2rem',
           textAlign: 'center'
         }}>
-          인스타그램 대시보드
+          채팅
         </h1>
       </div>
     </DashboardLayout>
   );
 };
 
-export default InstagramDashboard;
+export default ChatPage;

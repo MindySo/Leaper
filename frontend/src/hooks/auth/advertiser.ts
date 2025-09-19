@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { loginAdvertiser, signupAdvertiser } from "../../api/auth/advertiser/advertiser";
-import { getAdvertiserMe } from "../../api/auth/advertiser/advertiserMe"; 
+import { getAdvertiserMe } from "../../api/user/advertiserMe"; 
 import type { AdvertiserLoginBody, AdvertiserSignupBody } from "../../types/auth";
 import { setHeaderInfo } from "../../utils/headerInfo";
 

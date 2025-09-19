@@ -1,6 +1,6 @@
-import DashboardLayout from '../../components/layout/DashboardLayout';
+import DashboardLayout from '../../components/layout/InfluencerLayout';
 
-const ChatPage = () => {
+const YouTubeDashboard = () => {
   return (
     <DashboardLayout>
       <div style={{
@@ -14,11 +14,11 @@ const ChatPage = () => {
           fontSize: '2rem',
           textAlign: 'center'
         }}>
-          채팅
+          유튜브 대시보드
         </h1>
       </div>
     </DashboardLayout>
   );
 };
 
-export default ChatPage;
+export default YouTubeDashboard;
