@@ -9,22 +9,46 @@ import InstagramDashboard from './pages/dashboard/InstagramDashboard'
 import YouTubeDashboard from './pages/dashboard/YouTubeDashboard'
 import BlogDashboard from './pages/dashboard/BlogDashboard'
 import ChatPage from './pages/dashboard/ChatPage'
+import { ProtectedRoute } from './components/common'
 
 function App() {
   return (
     <Router>
       <div className="app">
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          {/* 공개 라우트 (토큰 없어도 접근 가능) */}
+          <Route path="/" element={<HomePage />} />
           <Route path="/influencer/signup" element={<InfluencerSignupPage />} />
           <Route path="/advertiser/login" element={<AdvertiserLoginPage />} />
           <Route path="/advertiser/signup" element={<AdvertiserSignupPage />} />
           <Route path="/auth/callback" element={<AuthCallBack />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/dashboard/instagram" element={<InstagramDashboard />} />
-          <Route path="/dashboard/youtube" element={<YouTubeDashboard />} />
-          <Route path="/dashboard/blog" element={<BlogDashboard />} />
-          <Route path="/dashboard/chat" element={<ChatPage />} />
+          
+          {/* 보호된 라우트 (토큰 필요) */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/dashboard/instagram" element={
+            <ProtectedRoute>
+              <InstagramDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/dashboard/youtube" element={
+            <ProtectedRoute>
+              <YouTubeDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/dashboard/blog" element={
+            <ProtectedRoute>
+              <BlogDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/dashboard/chat" element={
+            <ProtectedRoute>
+              <ChatPage />
+            </ProtectedRoute>
+          } />
         </Routes>
       </div>
     </Router>

@@ -166,6 +166,38 @@
   background: linear-gradient(90deg, #8B5CF6, #3B82F6);
   border-radius: 10px;
   transition: width 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 애니메이션 효과 */
+.progress-fill.animate {
+  animation: fillProgress 2s ease-out;
+}
+
+/* 진행바 채우기 애니메이션 */
+@keyframes fillProgress {
+  0% {
+    width: 0% !important;
+  }
+  100% {
+    width: var(--target-width, 95%) !important;
+  }
+}
+
+/* 호버 효과 */
+.progress-bar:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}
+
+.progress-bar:hover .progress-fill {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+}
+
+/* 클릭 효과 */
+.progress-bar:active {
+  transform: scale(0.98);
 }
 
 .sentiment-text {

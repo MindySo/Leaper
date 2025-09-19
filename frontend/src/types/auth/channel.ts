@@ -14,7 +14,7 @@ export interface ChannelConnectResponse {
 }
 
 export interface ConnectedChannels {
-  YOUTUBE?: ChannelAccount[];
+  'google-connect'?: ChannelAccount[];
   INSTAGRAM?: ChannelAccount[];
   NAVER?: ChannelAccount[];
   externalAccountId?: string;

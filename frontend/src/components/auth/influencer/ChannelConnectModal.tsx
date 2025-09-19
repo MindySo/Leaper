@@ -94,8 +94,8 @@ const ChannelConnectModal = ({
               disabled={isLoading}
             >
               {isLoading ? '연결 중...' : 
-                connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
-                  ? `${connectedChannels.YOUTUBE[0].accountNickname || connectedChannels.YOUTUBE[0].accountUrl?.split('/').pop() || '연결됨'} (연결됨)`
+                connectedChannels['google-connect'] && connectedChannels['google-connect'].length > 0
+                  ? `${connectedChannels['google-connect'][0].accountNickname} (연결됨)`
                   : '계정 연결하기'
               }
             </Button>
@@ -119,7 +119,7 @@ const ChannelConnectModal = ({
             >
               {isLoading ? '연결 중...' : 
                 connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0
-                  ? `${connectedChannels.INSTAGRAM[0].accountNickname || connectedChannels.INSTAGRAM[0].accountUrl?.split('/').pop() || '연결됨'} (연결됨)`
+                  ? `${connectedChannels.INSTAGRAM[0].accountNickname} (연결됨)`
                   : '계정 연결하기'
               }
             </Button>
@@ -141,7 +141,7 @@ const ChannelConnectModal = ({
             >
               {isLoading ? '연결 중...' : 
                 connectedChannels.NAVER && connectedChannels.NAVER.length > 0
-                  ? `${connectedChannels.NAVER[0].accountNickname || connectedChannels.NAVER[0].accountUrl?.split('/').pop() || '연결됨'} (연결됨)`
+                  ? `${connectedChannels.NAVER[0].accountNickname} (연결됨)`
                   : '계정 연결하기'
               }
             </Button>

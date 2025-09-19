@@ -6,8 +6,10 @@ import type {
 // 채널 연결 API
  export const connectChannel = (platform: string): Promise<any> => {
     return new Promise((resolve, reject) => {
+      const connectUrl = import.meta.env.VITE_CHANNEL_CONNECT_URL;
+      
       const popup = window.open(
-        `http://localhost:8080/connect/oauth2/authorization/${platform}`,
+        `${connectUrl}/${platform}`,
         'oauth',
         'width=500,height=600'                                                                                                                                                                                                        
       );
@@ -24,8 +26,8 @@ import type {
 
         if (event.data.type === 'OAUTH_SUCCESS') {
           console.log('계정 연결 성공:', event.data.data);
-          const data = event.data.data.data;
-          console.log(data);
+          const data = event.data.data;
+          console.log('받은 데이터:', data);
 
           // 이벤트 리스너 정리                                                                                                                                                                                                       
           window.removeEventListener('message', messageHandler);
