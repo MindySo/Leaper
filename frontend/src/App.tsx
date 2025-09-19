@@ -10,6 +10,8 @@ import YouTubeDashboard from './pages/dashboard/YouTubeDashboard'
 import BlogDashboard from './pages/dashboard/BlogDashboard'
 import ChatPage from './pages/dashboard/ChatPage'
 import { ProtectedRoute } from './components/common'
+import InfluencerSearchPage from './pages/InfluencerSearchPage'
+
 
 function App() {
   return (
@@ -49,6 +51,8 @@ function App() {
               <ChatPage />
             </ProtectedRoute>
           } />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path='/influencer/search' element={<InfluencerSearchPage/>}/>
         </Routes>
       </div>
     </Router>

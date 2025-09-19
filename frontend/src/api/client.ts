@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+
 // API 기본 URL 설정 (환경변수에서 가져오기)
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 
 // axios 인스턴스 생성
 export const apiClient = axios.create({
