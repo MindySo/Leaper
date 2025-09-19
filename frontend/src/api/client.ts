@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // API 기본 URL 설정 (환경에 따라 변경)
-const BASE_URL ='http://localhost:8080/api/v1';
+const BASE_URL ='https://3.36.111.119.nip.io/api/v1';
 
 // axios 인스턴스 생성
 export const apiClient = axios.create({
