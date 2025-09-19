@@ -4,6 +4,7 @@ import FilterChipsUI from "../components/auth/advertiser/FilterChipsUI";
 import InfluencerList from "../components/auth/advertiser/InfluencerList"
 import { useInfluencerSearch } from "../hooks/useInfluencerSearch";
 import { useSearchFilters } from "../hooks/useSearchFilters";
+import DashboardLayout from "../layout/advertiser/AdvertiserLayout";
 
 export default function InfluencerSearchPage(){
   const search = useInfluencerSearch();
@@ -33,6 +34,7 @@ export default function InfluencerSearchPage(){
   };
 
   return (
+    <DashboardLayout>
     <div style={{padding:'24px'}}>
       <SearchBarUI onSearch={handleSearch} />
       <FilterChipsUI
@@ -41,5 +43,6 @@ export default function InfluencerSearchPage(){
       />
       <InfluencerList search={search} />
     </div>
+    </DashboardLayout>
   );
 }
