@@ -17,6 +17,7 @@ const InfluencerSignupPage = () => {
     setIsModalOpen(true);
   };
 
+
   const handleCloseModal = () => {
     setIsModalOpen(false);
     // Dashboard로 이동

@@ -1,18 +1,49 @@
-import  { useEffect } from 'react';
+import  { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/pages/HomePage.css';
 
 const HomePage = () => {
   const navigate = useNavigate();
+  const [progressValue, setProgressValue] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
   
   useEffect(() => {
     window.scrollTo(0, 0);
+    
+    // 토큰이 있으면 대시보드로 리다이렉트
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [navigate]);
+
+  // 에너지바 애니메이션 효과
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsAnimating(true);
+      setProgressValue(95);
+    }, 1000); // 1초 후 애니메이션 시작
+
+    return () => clearTimeout(timer);
   }, []);
 
+  const handleProgressBarClick = () => {
+    setIsAnimating(false);
+    setProgressValue(0);
+    
+    // 클릭 시 다시 애니메이션 시작
+    setTimeout(() => {
+      setIsAnimating(true);
+      setProgressValue(95);
+    }, 100);
+  };
+
   const handleGoogleLogin = () => {
+    const oauthUrl = import.meta.env.VITE_GOOGLE_OAUTH_URL;
+    
     // 팝업 창으로 구글 로그인 페이지 열기
     const popup = window.open(
-      'http://localhost:8080/oauth2/authorization/google',
+      oauthUrl,
       'googleLogin',
       'width=500,height=600,scrollbars=yes,resizable=yes'
     );
@@ -101,9 +132,16 @@ const HomePage = () => {
             <div className="sentiment-visual">
               <div className="emoji-large">😊</div>
               <div className="score-display">
-                <div className="score-number">95점</div>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: '95%' }}></div>
+                <div className="score-number">{progressValue}점</div>
+                <div 
+                  className="progress-bar" 
+                  onClick={handleProgressBarClick}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <div 
+                    className={`progress-fill ${isAnimating ? 'animate' : ''}`}
+                    style={{ width: `${progressValue}%` }}
+                  ></div>
                 </div>
               </div>
             </div>

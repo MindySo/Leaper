@@ -1,4 +1,4 @@
-import { apiClient } from '../../client';
+import { apiClient, signupClient } from '../../client';
 import type { 
   InfluencerSignupRequest
 } from '../../../types/auth';
@@ -19,7 +19,7 @@ export const signupInfluencer = async (signupData: InfluencerSignupRequest, regi
 
 
   // Authorization 헤더 설정
-  const response = await apiClient.post('/influencer/signup', formData, {
+  const response = await signupClient.post('/influencer/signup', formData, {
     headers: {
       'Authorization': `Bearer ${registrationToken}`,
       'Content-Type': 'multipart/form-data'
@@ -33,6 +33,6 @@ export const signupInfluencer = async (signupData: InfluencerSignupRequest, regi
  * GET /api/v1/member/duplicate?nickname={nickname}
  */
 export const checkNicknameAvailability = async (nickname: string) => {
-  const response = await apiClient.get(`/member/duplicate?nickname=${encodeURIComponent(nickname)}`);
+  const response = await apiClient.get(`/influencer/duplicate?nickname=${encodeURIComponent(nickname)}`);
   return response; // 전체 response 객체 반환
 };
