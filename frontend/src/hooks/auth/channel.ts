@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { connectChannel } from '../../api/auth';
+import { connectChannel, registerPlatformAccounts } from '../../api/auth';
 import type { 
   ConnectedChannels, 
   PlatformAccountRequest,
@@ -36,8 +36,8 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
       const channelData = await connectChannel(platform);      
       console.log('채널 연결 성공:', channelData);
       
-      // 새로운 데이터 형식: 직접 ChannelAccount 객체를 받음
-      const channelAccount: ChannelAccount = channelData;
+      // 응답 데이터에서 실제 채널 정보 추출
+      const channelAccount: ChannelAccount = channelData.data;
       console.log('받은 채널 데이터:', channelAccount);
       
       // 플랫폼 타입에 따라 저장할 키 결정
@@ -76,9 +76,9 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
       const platformAccounts: PlatformAccountRequest[] = [];
       
       // 모든 플랫폼의 채널들을 처리
-      Object.entries(channels).forEach(([platformType, channelList]) => {
+      Object.values(channels).forEach((channelList) => {
         if (channelList && channelList.length > 0) {
-          channelList.forEach(channel => {
+          channelList.forEach((channel: ChannelAccount) => {
             platformAccounts.push({
               platformTypeId: channel.platformTypeId,
               accountNickname: channel.accountNickname,
