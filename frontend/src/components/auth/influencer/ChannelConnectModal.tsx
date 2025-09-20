@@ -1,8 +1,6 @@
 import { Button } from '../../common';
 import { useChannelConnect } from '../../../hooks/auth';
-import ChannelSelectionModal from './ChannelSelectionModal';
 import '../../../styles/features/ChannelConnectModal.css';
-import '../../../styles/features/ChannelSelectionModal.css';
 
 interface ChannelConnectModalProps {
   isOpen: boolean;
@@ -20,12 +18,7 @@ const ChannelConnectModal = ({
     registerChannels,
     isLoading,
     error,
-    connectedChannels,
-    showChannelSelection,
-    availableChannels,
-    currentPlatform,
-    selectChannel,
-    closeChannelSelection
+    connectedChannels
   } = useChannelConnect();
 
 
@@ -94,8 +87,8 @@ const ChannelConnectModal = ({
               disabled={isLoading}
             >
               {isLoading ? '연결 중...' : 
-                connectedChannels['google-connect'] && connectedChannels['google-connect'].length > 0
-                  ? `${connectedChannels['google-connect'][0].accountNickname} (연결됨)`
+                connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
+                  ? `${connectedChannels.YOUTUBE[0].accountNickname} (연결됨)`
                   : '계정 연결하기'
               }
             </Button>
@@ -159,15 +152,6 @@ const ChannelConnectModal = ({
           </Button>
         </div>
       </div>
-      
-      {/* 채널 선택 모달 */}
-      <ChannelSelectionModal
-        isOpen={showChannelSelection}
-        onClose={closeChannelSelection}
-        onSelect={selectChannel}
-        channels={availableChannels}
-        platform={currentPlatform}
-      />
     </div>
   );
 };

@@ -4,20 +4,22 @@ export interface ChannelAccount {
   accountNickname: string;
   accountUrl: string;
   accountProfileImageUrl: string;
+  externalAccountId: string;
+  platformTypeId: string;
 }
 
 export interface ChannelConnectResponse {
-  YOUTUBE?: ChannelAccount[];
-  INSTAGRAM?: ChannelAccount[];
-  NAVER?: ChannelAccount[];
+  accountNickname: string;
+  accountUrl: string;
+  accountProfileImageUrl: string;
   externalAccountId: string;
+  platformTypeId: string;
 }
 
 export interface ConnectedChannels {
-  'google-connect'?: ChannelAccount[];
+  YOUTUBE?: ChannelAccount[];
   INSTAGRAM?: ChannelAccount[];
   NAVER?: ChannelAccount[];
-  externalAccountId?: string;
 }
 
 // 플랫폼 계정 등록 요청 타입
