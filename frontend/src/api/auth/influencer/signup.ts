@@ -45,3 +45,4 @@ export const deleteInfluencerAccount = async (email: string) => {
   const response = await apiClient.delete(`/influencer/delete?email=${encodeURIComponent(email)}`);
   return response; // 전체 response 객체 반환
 };
+
