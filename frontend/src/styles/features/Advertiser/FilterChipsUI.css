@@ -124,13 +124,14 @@
   box-shadow: 0 3px 0 #DDE1FB inset; 
 }
 
-.fcu__panel { 
-  margin-top: 8px;          
-  background: #fff; 
-  border: 1px solid #E6E8EF; 
-  border-radius: 10px;      
-  box-shadow: 0 12px 30px rgba(2, 6, 23, .08); 
-  padding: 12px;          
+.fcu__panel {
+  margin-top: 8px;
+  background: #fff;
+  border: 1px solid #E6E8EF;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(2, 6, 23, .08);
+  padding: 12px;
+  position: relative;
 }
 
 .panel__stack { 
@@ -181,14 +182,67 @@
 }
 
 
-.fcu button, 
-.fcu .chip, 
-.fcu .pill, 
-.chipXL { 
-  display: inline-flex !important; 
-  width: auto !important; 
-  white-space: nowrap; 
-  align-items: center; 
-  justify-content: center; 
-  box-sizing: border-box; 
+.fcu button,
+.fcu .chip,
+.fcu .pill,
+.chipXL {
+  display: inline-flex !important;
+  width: auto !important;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.custom-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-input {
+  width: 80px;
+  padding: 6px 8px;
+  border: 1px solid #E6E8EF;
+  border-radius: 4px;
+  font-size: 12px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.custom-input:focus {
+  outline: none;
+  border-color: #7c8cf8;
+}
+
+.range-separator {
+  color: #667085;
+  font-size: 12px;
+}
+
+.custom-apply-btn {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.panel-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  color: #667085;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.panel-close-btn:hover {
+  background: #f3f4f6;
+  color: #374151;
 }
