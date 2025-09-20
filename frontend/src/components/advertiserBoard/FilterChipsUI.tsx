@@ -18,10 +18,6 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
   const [maxCustom, setMaxCustom] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const applyFilters = () => {
-    onFilterChange();
-    setOpen(null);
-  };
 
   const resetFilters = () => {
     filters.clearAllFilters();
@@ -68,6 +64,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
 
       {open && (
         <div className="fcu__panel" role="dialog" aria-modal="false">
+          <button className="panel-close-btn" onClick={() => setOpen(null)}>×</button>
           {open === 'platform' && (
             <div className="fcu__grid">
               {[
@@ -84,6 +81,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                     } else {
                       filters.updateFilter('platform', p.value);
                     }
+                    onFilterChange();
                   }}
                 >
                   {p.name}
@@ -144,6 +142,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                             const counts = followerCounts[v as keyof typeof followerCounts];
                             if (counts) {
                               filters.updateFilter('minFollowers', counts.min);
+                              onFilterChange();
                               setShowCustomInput(false);
                             }
                           }
@@ -159,28 +158,28 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
               {showCustomInput && (
                 <div className="panel__row">
                   <span className="muted">직접입력</span>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <div className="custom-input-group">
                     <input
                       type="number"
                       placeholder="최소값"
                       value={minCustom}
                       onChange={(e) => setMinCustom(e.target.value)}
-                      style={{ width: '80px', padding: '4px' }}
+                      className="custom-input"
                     />
-                    <span>~</span>
+                    <span className="range-separator">~</span>
                     <input
                       type="number"
                       placeholder="최대값"
                       value={maxCustom}
                       onChange={(e) => setMaxCustom(e.target.value)}
-                      style={{ width: '80px', padding: '4px' }}
+                      className="custom-input"
                     />
                     <button
-                      className="btn btn--primary"
-                      style={{ fontSize: '12px', padding: '4px 8px' }}
+                      className="btn btn--primary custom-apply-btn"
                       onClick={() => {
                         if (minCustom) filters.updateFilter('minFollowers', parseInt(minCustom));
                         if (maxCustom) filters.updateFilter('maxFollowers', parseInt(maxCustom));
+                        onFilterChange();
                       }}
                     >
                       적용
@@ -207,6 +206,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                     } else {
                       filters.updateFilter('contentType', ad.value);
                     }
+                    onFilterChange();
                   }}
                 >
                   {ad.name}
@@ -216,7 +216,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
           )}
 
           {open === 'category' && (
-            <div className="fcu__grid">
+            <div className="chipRow">
               {['생활','패션','뷰티','게임','여행','리뷰','교육','푸드'].map((c) => (
                 <button
                   key={c}
@@ -227,6 +227,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                     } else {
                       filters.updateFilter('category', c);
                     }
+                    onFilterChange();
                   }}
                 >
                   {c}
@@ -235,10 +236,6 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
             </div>
           )}
 
-          <div className="fcu__panelFooter">
-            <button className="btn btn--ghost" type="button" onClick={() => setOpen(null)}>닫기</button>
-            <button className="btn btn--primary" type="button" onClick={applyFilters}>적용</button>
-          </div>
         </div>
       )}
     </div>
