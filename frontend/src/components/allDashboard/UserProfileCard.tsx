@@ -1,58 +1,146 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useUserInfo } from '../../hooks/useUserInfo';
+import ChannelConnectModal from '../auth/influencer/ChannelConnectModal';
 import '../../styles/dashboard/UserProfileCard.css';
 
 const UserProfileCard: React.FC = () => {
+  const { userInfo, platformAccounts, isLoading, error, fetchUserInfo } = useUserInfo();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const platforms = [
+    { id: 'YOUTUBE', name: '유튜브', icon: '/images/youtube-logo.svg' },
+    { id: 'INSTAGRAM', name: '인스타그램', icon: '/images/instagram-logo.svg' },
+    { id: 'NAVER', name: '네이버', icon: '/images/naver-logo.svg' },
+  ];
+
+  useEffect(() => {
+    fetchUserInfo();
+  }, [fetchUserInfo]);
+
+  const getConnectedAccount = (platformId: string) => {
+    return platformAccounts.find(account => account.platformTypeId === platformId);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="user-profile-card">
+        <div className="loading">사용자 정보를 불러오는 중...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="user-profile-card">
+        <div className="error">{error}</div>
+      </div>
+    );
+  }
+
+  if (!userInfo) {
+    return (
+      <div className="user-profile-card">
+        <div className="error">사용자 정보가 없습니다.</div>
+      </div>
+    );
+  }
+
   return (
     <div className="user-profile-card">
       <div className="card-header">
-        <h3 className="card-title">환영합니다, 왕왕</h3>
-        <p className="card-subtitle">다른 사람들에게 보여지는 정보에요</p>
         <button className="edit-button">수정</button>
       </div>
       
       <div className="profile-content">
-        <div className="profile-image">
-          <img src="/images/avatar.png" alt="프로필" />
+        <div className="profile-top">
+          <div className="profile-image">
+            <img 
+              src={userInfo.influencerProfileImageUrl || "/images/avatar.png"} 
+              alt="프로필" 
+            />
+            <div className="camera-icon">📷</div>
+          </div>
+          <div className="profile-nickname">{userInfo.nickname}</div>
         </div>
         
-        <div className="profile-info">
-          <p className="bio">안녕하세요 저는 유튜브도 하고 인스타도하는 걍 백수왕이에요</p>
-          
-          <div className="info-grid">
+        <div className="profile-bio">
+          <textarea 
+            value={userInfo.bio}
+            readOnly
+            className="bio-textarea"
+          />
+        </div>
+        
+        <div className="profile-bottom">
+          <div className="personal-info">
+            <h5 className="section-title">기본정보</h5>
             <div className="info-item">
-              <span className="label">이메일</span>
-              <span className="value">wang@example.com</span>
+              <span className="label">EMAIL</span>
+              <span className="value">{userInfo.email}</span>
             </div>
             <div className="info-item">
-              <span className="label">전화번호</span>
-              <span className="value">010-1234-5678</span>
-            </div>
-            <div className="info-item">
-              <span className="label">광고 형태</span>
-              <span className="value">짧은 영상, 게시물</span>
-            </div>
-            <div className="info-item">
-              <span className="label">운영 채널</span>
-              <span className="value">유튜브, 인스타, 네이버</span>
+              <span className="label">birth</span>
+              <span className="value">{userInfo.birthday}</span>
             </div>
           </div>
           
           <div className="connected-accounts">
-            <h4>계정 연결 상태</h4>
-            <div className="account-icons">
-              <div className="account-icon connected">
-                <span>네이버</span>
-              </div>
-              <div className="account-icon connected">
-                <span>인스타</span>
-              </div>
-              <div className="account-icon disconnected">
-                <span>미연결</span>
-              </div>
+            <div className="accounts-header">
+              <button 
+                className="connect-accounts-button"
+                onClick={() => setIsModalOpen(true)}
+              >
+                채널 연동하기
+              </button>
+            </div>
+            <div className="account-list">
+              {platforms.map((platform) => {
+                const connectedAccount = getConnectedAccount(platform.id);
+                const isConnected = !!connectedAccount;
+
+                return (
+                  <div key={platform.id} className={`account-item ${isConnected ? 'connected' : 'disconnected'}`}>
+                    <div className="account-logo">
+                      <img 
+                        src={platform.icon} 
+                        alt={platform.name}
+                        className="platform-logo"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
+                          if (nextElement) {
+                            nextElement.style.display = 'block';
+                          }
+                        }}
+                      />
+                      <span className="platform-fallback" style={{ display: 'none' }}>
+                        {platform.id === 'YOUTUBE' ? '📺' : platform.id === 'INSTAGRAM' ? '📷' : '📝'}
+                      </span>
+                    </div>
+                    <div className="account-info">
+                      <span className="account-name">
+                        {isConnected ? `${connectedAccount.accountNickname} 계정 연결` : '계정 미연결'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
+
+      {isModalOpen && (
+        <ChannelConnectModal
+          isOpen={isModalOpen}
+          onClose={handleModalClose}
+          userName={userInfo.nickname}
+        />
+      )}
     </div>
   );
 };

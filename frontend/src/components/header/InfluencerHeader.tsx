@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import "../../styles/header/header.css";
 import { getHeaderInfo, clearHeaderInfo, getUserRole } from "../../utils/headerInfo";
+import { useUserStore } from "../../store/userStore";
 import { useNavigate } from "react-router-dom";
 
 const Header: React.FC = () => {
   const [info, setInfo] = useState(() => getHeaderInfo());
+  const { userInfo } = useUserStore();
   const isLoggedIn = !!info;
   const navigate = useNavigate();
 
@@ -13,9 +15,12 @@ const Header: React.FC = () => {
     setInfo(getHeaderInfo());
   }, [navigate]);
 
+  const { clearUserInfo } = useUserStore();
+  
   const handleLogout = () => {
     const role = getUserRole();
     clearHeaderInfo();
+    clearUserInfo();
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     if (role === "INFLUENCER") navigate("/influencer/login");
@@ -30,11 +35,11 @@ const Header: React.FC = () => {
 
       <div className="user-profile">
         <img
-          src={info?.avatarUrl ?? "/images/avatar.png"}
-          alt={info?.displayName ?? "사용자 아바타"}
+          src={userInfo?.influencerProfileImageUrl ?? "/images/avatar.png"}
+          alt={userInfo?.nickname ?? "사용자 아바타"}
           className="avatar"
         />
-        <span className="username">{info?.displayName ?? "게스트"}</span>
+        <span className="username">{userInfo?.nickname ?? "게스트"}</span>
         {isLoggedIn && (
           <button className="logout-btn" onClick={handleLogout}>
             로그아웃
