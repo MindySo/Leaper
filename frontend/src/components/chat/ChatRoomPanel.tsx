@@ -9,13 +9,27 @@ interface ChatRoomPanelProps {
   messages: Message[];
   currentUser: User;
   onSendMessage: (content: string, messageType?: 'TEXT' | 'FILE') => void;
+  onSendFile?: (file: File) => void;
+  onLoadMore?: () => void;
+  isLoadingMessages?: boolean;
+  hasMoreMessages?: boolean;
+  isAuthenticated?: boolean;
+  isConnected?: boolean;
+  isJoined?: boolean;
 }
 
 const ChatRoomPanel: React.FC<ChatRoomPanelProps> = ({
   chatRoom,
   messages,
   currentUser,
-  onSendMessage
+  onSendMessage,
+  onSendFile,
+  onLoadMore,
+  isLoadingMessages,
+  hasMoreMessages,
+  isAuthenticated,
+  isConnected,
+  isJoined
 }) => {
   if (!chatRoom) {
     return (

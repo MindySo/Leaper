@@ -1,88 +1,137 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import ChatListPanel from './ChatListPanel';
 import ChatRoomPanel from './ChatRoomPanel';
+import { useChat } from '../../hooks/useChat';
 import '../../styles/chat/ChatContainer.css';
 import type { Message, ChatRoom, User } from '../../types/chat';
+import type { ChatMessage } from '../../types/websocket';
 
-// 가짜 데이터
-const mockUser: User = {
-  id: 1,
-  role: 'ADVERTISER',
-  nickname: '광고주123',
-  profileImage: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face'
-};
+interface ChatContainerProps {
+  userId?: number;
+  userRole?: 'INFLUENCER' | 'ADVERTISER';
+  userEmail?: string;
+}
 
-const mockChatRoom: ChatRoom = {
-  id: 1,
-  partnerId: 2,
-  partnerNickname: '인플루언서456',
-  partnerProfileImage: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
-  isConnected: true
-};
+const ChatContainer: React.FC<ChatContainerProps> = ({
+  userId = 1,
+  userRole = 'ADVERTISER',
+  userEmail = 'test@example.com'
+}) => {
+  const location = useLocation();
+  const [selectedChatRoomId, setSelectedChatRoomId] = useState<string>('');
+  const [partnerId, setPartnerId] = useState<number>(2);
+  const [partnerInfo, setPartnerInfo] = useState<{
+    nickname: string;
+    profileImage: string;
+  } | null>(null);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
 
-const mockMessages: Message[] = [
-  {
-    id: 1,
-    senderId: 2,
-    userRole: 'INFLUENCER',
-    content: '안녕하세요! 광고 제안 관련해서 연락드렸습니다.',
-    messageType: 'TEXT',
-    createdAt: '2025-09-20T10:30:00',
-    isMyMessage: false
-  },
-  {
-    id: 2,
-    senderId: 1,
-    userRole: 'ADVERTISER',
-    content: '네 안녕하세요! 어떤 종류의 광고를 원하시나요?',
-    messageType: 'TEXT',
-    createdAt: '2025-09-20T10:32:00',
-    isMyMessage: true
-  },
-  {
-    id: 3,
-    senderId: 2,
-    userRole: 'INFLUENCER',
-    content: '인스타그램 피드 광고를 생각하고 있어요. 제품은 화장품입니다.',
-    messageType: 'TEXT',
-    createdAt: '2025-09-20T10:35:00',
-    isMyMessage: false
-  },
-  {
-    id: 4,
-    senderId: 1,
-    userRole: 'ADVERTISER',
-    content: '좋네요! 조건에 대해 자세히 이야기해볼까요?',
-    messageType: 'TEXT',
-    createdAt: '2025-09-20T10:37:00',
-    isMyMessage: true
-  }
-];
+  const {
+    messages,
+    chatRooms,
+    isAuthenticated,
+    isConnected,
+    isJoined,
+    currentChatRoomId,
+    isLoadingMessages,
+    hasMoreMessages,
+    authenticate,
+    connectToPartner,
+    loadMoreMessages,
+    loadChatRooms,
+    sendTextMessage,
+    sendFileMessage,
+    leaveChatRoom,
+    disconnect
+  } = useChat({ userId, userRole });
 
-const ChatContainer: React.FC = () => {
-  const [messages, setMessages] = useState<Message[]>(mockMessages);
-  const [currentUser] = useState<User>(mockUser);
-  const [chatRoom] = useState<ChatRoom>(mockChatRoom);
-  const [selectedChatRoomId, setSelectedChatRoomId] = useState<string>('1');
+  // URL state에서 파트너 정보 받기
+  useEffect(() => {
+    if (location.state) {
+      const { partnerId: urlPartnerId, partnerNickname, partnerProfileImage } = location.state as any;
 
-  const handleSendMessage = (content: string, messageType: 'TEXT' | 'FILE' = 'TEXT') => {
-    const newMessage: Message = {
-      id: messages.length + 1,
-      senderId: currentUser.id,
-      userRole: currentUser.role,
-      content,
-      messageType,
-      createdAt: new Date().toISOString(),
-      isMyMessage: true
-    };
+      if (urlPartnerId) {
+        setPartnerId(urlPartnerId);
+        setPartnerInfo({
+          nickname: partnerNickname || '상대방',
+          profileImage: partnerProfileImage || ''
+        });
+      }
+    }
+  }, [location.state]);
 
-    setMessages(prev => [...prev, newMessage]);
-    console.log('메시지 전송:', newMessage);
+  // 컴포넌트 마운트 시 자동 인증
+  useEffect(() => {
+    if (!isAuthenticated && !isAuthenticating) {
+      setIsAuthenticating(true);
+      authenticate(userEmail).finally(() => {
+        setIsAuthenticating(false);
+      });
+    }
+  }, [isAuthenticated, isAuthenticating, authenticate, userEmail]);
+
+  // 인증 완료 후 자동 연결
+  useEffect(() => {
+    if (isAuthenticated && partnerId && !currentChatRoomId && partnerInfo) {
+      connectToPartner(partnerId);
+      setSelectedChatRoomId('1'); // 임시 ID
+    }
+  }, [isAuthenticated, partnerId, currentChatRoomId, partnerInfo, connectToPartner]);
+
+  // 메시지를 기존 타입으로 변환
+  const convertedMessages: Message[] = messages?.map(msg => ({
+    id: msg.messageId,
+    senderId: msg.senderId,
+    userRole: msg.userRole,
+    content: msg.content,
+    messageType: msg.messageType,
+    createdAt: msg.createdAt,
+    isMyMessage: msg.isMyMessage || false,
+    fileName: msg.fileName,
+    fileSize: msg.fileSize
+  })) || [];
+
+  // 현재 사용자 정보
+  const currentUser: User = {
+    id: userId,
+    role: userRole,
+    nickname: userRole === 'ADVERTISER' ? '광고주' : '인플루언서',
+    profileImage: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face'
   };
 
-  const handleChatRoomSelect = (chatRoomId: string) => {
+  // 현재 채팅방 정보
+  const chatRoom: ChatRoom | null = currentChatRoomId ? {
+    id: currentChatRoomId,
+    partnerId: partnerId,
+    partnerNickname: partnerInfo?.nickname || (userRole === 'ADVERTISER' ? '인플루언서' : '광고주'),
+    partnerProfileImage: partnerInfo?.profileImage || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
+    isConnected: isConnected && isJoined
+  } : null;
+
+  const handleSendMessage = async (content: string, messageType: 'TEXT' | 'FILE' = 'TEXT') => {
+    if (messageType === 'TEXT') {
+      await sendTextMessage(content);
+    }
+  };
+
+  const handleSendFile = async (file: File) => {
+    const messageType = file.type.startsWith('image/') ? 'IMAGE' : 'FILE';
+    await sendFileMessage(file, messageType);
+  };
+
+  const handleChatRoomSelect = async (chatRoomId: string) => {
+    if (!isAuthenticated) {
+      console.log('인증이 필요합니다.');
+      return;
+    }
+
     setSelectedChatRoomId(chatRoomId);
-    console.log('채팅방 선택:', chatRoomId);
+
+    // 파트너와 연결 시도
+    if (!currentChatRoomId) {
+      await connectToPartner(partnerId);
+    }
   };
 
   return (
@@ -90,14 +139,29 @@ const ChatContainer: React.FC = () => {
       <ChatListPanel
         selectedChatRoomId={selectedChatRoomId}
         onChatRoomSelect={handleChatRoomSelect}
-        chatRooms={[]} // 기본값, 실제로는 props로 받거나 API에서 불러옴
+        chatRooms={chatRooms.map(room => ({
+          id: room.chatRoomId?.toString() || room.id?.toString(),
+          partnerName: room.partnerNickname || '상대방',
+          partnerAvatar: room.partnerProfileImage,
+          lastMessage: room.lastMessage || '새로운 채팅',
+          lastMessageTime: room.lastMessageTime || '방금 전',
+          unreadCount: room.unreadCount || 0,
+          isOnline: room.isOnline || false
+        }))}
       />
 
       <ChatRoomPanel
-        chatRoom={selectedChatRoomId ? chatRoom : null}
-        messages={messages}
+        chatRoom={chatRoom}
+        messages={convertedMessages}
         currentUser={currentUser}
         onSendMessage={handleSendMessage}
+        onSendFile={handleSendFile}
+        onLoadMore={loadMoreMessages}
+        isLoadingMessages={isLoadingMessages}
+        hasMoreMessages={hasMoreMessages}
+        isAuthenticated={isAuthenticated}
+        isConnected={isConnected}
+        isJoined={isJoined}
       />
     </div>
   );
