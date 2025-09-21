@@ -1,5 +1,5 @@
 .dashboard-container {
-  padding: 20px;
+  padding: 10px;
   min-height: calc(100vh - 80px);
 }
 
@@ -7,14 +7,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: auto auto;
-  gap: 30px;
-  max-width: 1400px;
+  gap: 24px;
+  max-width: 1300px;
   margin: 0 auto;
 }
 
 .grid-item {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
 }
 
 /* 사용자 프로필 카드 - 좌측 상단 */
@@ -45,6 +46,11 @@
 .keywords-card {
   grid-column: 3;
   grid-row: 2;
+}
+
+/* 채널별 리스트 섹션 */
+.channel-list-section {
+  margin-top: 20px;
 }
 
 /* 반응형 디자인 */
@@ -88,7 +94,7 @@
   .dashboard-grid {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(5, auto);
-    gap: 16px;
+    gap: 12px;
   }
   
   .profile-card,
@@ -98,5 +104,9 @@
   .keywords-card {
     grid-column: 1;
     grid-row: auto;
+  }
+  
+  .channel-list-section {
+    margin-top: 24px;
   }
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useUserInfo } from '../../hooks/useUserInfo';
-import ChannelConnectModal from '../auth/influencer/ChannelConnectModal';
-import '../../styles/dashboard/UserProfileCard.css';
+import { useUserInfo } from '../../../hooks/useUserInfo';
+import ChannelConnectModal from '../../auth/influencer/ChannelConnectModal';
+import '../../../styles/dashboard/UserProfileCard.css';
 
 const UserProfileCard: React.FC = () => {
   const { userInfo, platformAccounts, isLoading, error, fetchUserInfo } = useUserInfo();
