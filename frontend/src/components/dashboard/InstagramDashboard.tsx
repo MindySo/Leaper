@@ -1,5 +1,8 @@
 import React from 'react';
 import '../../styles/dashboard/InstagramDashboard.css';
+import MyPopularContent from './MyPopularContent';
+import InstagramTrends from './InstagramTrends';
+import AllContent from './AllContent';
 
 const InstagramDashboard: React.FC = () => {
   return (
@@ -7,31 +10,26 @@ const InstagramDashboard: React.FC = () => {
       <div className="insta-dash-layout">
         {/* 왼쪽: 4개 카드 2x2 그리드 */}
         <div className="insta-dash-left">
-          {/* 프로필 카드 */}
-          <div className="insta-card insta-profile-card">
-            <div className="insta-profile-left">
-              <img
-                src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face"
-                alt="Profile"
-                className="insta-profile-img"
-              />
-            </div>
-            <div className="insta-profile-right">
-              <h2 className="insta-profile-name">WWS_min</h2>
-              <p className="insta-profile-category">IT 크리에이터</p>
-              <div className="insta-stats">
-                <div className="insta-stat">
-                  <span className="insta-stat-label">팔로워</span>
-                  <span className="insta-stat-value">323</span>
-                </div>
-                <div className="insta-stat">
-                  <span className="insta-stat-label">팔로워</span>
-                  <span className="insta-stat-value">323</span>
-                </div>
-                <div className="insta-stat">
-                  <span className="insta-stat-label">팔로워</span>
-                  <span className="insta-stat-value">323</span>
-                </div>
+          {/* 프로필 이미지 카드 */}
+          <div className="insta-card insta-image-card">
+          </div>
+
+          {/* 프로필 정보 카드 */}
+          <div className="insta-card insta-info-card">
+            <h2 className="insta-profile-name">WWS_min</h2>
+            <p className="insta-profile-category">IT 크리에이터</p>
+            <div className="insta-stats">
+              <div className="insta-stat">
+                <span className="insta-stat-label">팔로워</span>
+                <span className="insta-stat-value">323</span>
+              </div>
+              <div className="insta-stat">
+                <span className="insta-stat-label">팔로잉</span>
+                <span className="insta-stat-value">323</span>
+              </div>
+              <div className="insta-stat">
+                <span className="insta-stat-label">게시물</span>
+                <span className="insta-stat-value">323</span>
               </div>
             </div>
           </div>
@@ -135,21 +133,9 @@ const InstagramDashboard: React.FC = () => {
                 {/* 차트 라인들 */}
                 <polyline
                   fill="none"
-                  stroke="#E91E63"
+                  stroke="#9CA3AF"
                   strokeWidth="2"
                   points="40,160 70,150 100,140 130,130 160,120 190,110 220,100 250,90 280,80 310,70 340,60 360,50"
-                />
-                <polyline
-                  fill="none"
-                  stroke="#FF9800"
-                  strokeWidth="2"
-                  points="40,170 70,165 100,155 130,145 160,135 190,125 220,115 250,105 280,95 310,85 340,75 360,65"
-                />
-                <polyline
-                  fill="none"
-                  stroke="#4CAF50"
-                  strokeWidth="2"
-                  points="40,180 70,175 100,170 130,165 160,160 190,155 220,150 250,145 280,140 310,135 340,130 360,125"
                 />
 
                 {/* X축 라벨 */}
@@ -169,22 +155,23 @@ const InstagramDashboard: React.FC = () => {
 
               <div className="insta-chart-legend">
                 <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#E91E63' }}></span>
+                  <span className="insta-legend-dot" style={{ backgroundColor: '#9CA3AF' }}></span>
                   <span className="insta-legend-text">인스타</span>
-                </div>
-                <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#FF9800' }}></span>
-                  <span className="insta-legend-text">유튜브</span>
-                </div>
-                <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#4CAF50' }}></span>
-                  <span className="insta-legend-text">블로그</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* 하단 섹션 */}
+      <div className="insta-bottom-section">
+        <MyPopularContent />
+        <InstagramTrends />
+      </div>
+
+      {/* 모든 컨텐츠 섹션 */}
+      <AllContent />
     </div>
   );
 };
