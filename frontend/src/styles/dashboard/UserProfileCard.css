@@ -3,7 +3,8 @@
   border-radius: 12px;
   padding: 30px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  height: fit-content;
 }
 
 .card-header {
@@ -44,30 +45,77 @@
 
 .profile-content {
   display: flex;
-  gap: 50px;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
 
 .profile-image {
-  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .profile-image img {
-  width: 80px;
-  height: 80px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
+  border: 3px solid #e9ecef;
+}
+
+.camera-icon {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  border: 2px solid #e9ecef;
 }
 
 .profile-nickname {
   text-align: center;
-  margin-top: 8px;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: #273240;
 }
 
-.profile-info {
-  flex: 1;
+.profile-bio {
+  width: 100%;
+}
+
+.bio-textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 12px;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #273240;
+  background: #f8f9fa;
+  resize: none;
+  font-family: inherit;
+}
+
+.profile-bottom {
+  display: flex;
+  gap: 40px;
+  align-items: stretch;
+  min-height: 120px;
 }
 
 .bio {
@@ -77,11 +125,20 @@
   line-height: 1.5;
 }
 
-.info-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+.personal-info {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  margin-bottom: 30px;
+  flex: 1;
+  justify-content: flex-start;
+  min-height: 120px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #273240;
+  margin: 0 0 8px 0;
 }
 
 .info-item {
@@ -94,6 +151,7 @@
   font-size: 12px;
   color: #6c757d;
   font-weight: 500;
+  text-transform: uppercase;
 }
 
 .info-item .value {
@@ -102,37 +160,82 @@
   font-weight: 500;
 }
 
-.info-item.full-width {
-  grid-column: 1 / -1;
+.connected-accounts {
+  flex: 1;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .connected-accounts h4 {
   font-size: 14px;
   color: #273240;
-  margin: 0 0 12px 0;
+  margin: 0;
   font-weight: 600;
 }
 
-.account-icons {
+.accounts-header {
   display: flex;
-  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 16px;
 }
 
-.account-icon {
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
+.connect-accounts-button {
+  background: #f3f4f6;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 10px;
   font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.account-icon.connected {
-  background: #e3f2fd;
-  color: #1976d2;
+.connect-accounts-button:hover {
+  background: #e5e7eb;
+  color: #374151;
 }
 
-.account-icon.disconnected {
-  background: #f5f5f5;
-  color: #6c757d;
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.account-item.connected {
+  opacity: 1;
+}
+
+.account-item.disconnected {
+  opacity: 0.6;
+}
+
+.account-logo {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-info {
+  flex: 1;
+}
+
+.account-name {
+  font-size: 11px;
+  color: #273240;
+  font-weight: 500;
 }
 
 /* 플랫폼 뱃지 스타일 */
@@ -150,6 +253,16 @@
   opacity: 0.8;
 }
 
+.platform-logo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.platform-fallback {
+  font-size: 12px;
+}
+
 .channel-name {
   font-size: 11px;
   font-weight: 500;
@@ -158,6 +271,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 
 /* 로딩 및 에러 상태 스타일 */
 .loading, .error {
@@ -170,3 +284,4 @@
 .error {
   color: #dc3545;
 }
+

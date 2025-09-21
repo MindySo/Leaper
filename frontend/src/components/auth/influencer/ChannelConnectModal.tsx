@@ -57,11 +57,19 @@ const ChannelConnectModal = ({
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>안녕하세요 {userName}님</h2>
-          <p>현재 운영하고 있는 채널들을 미리 연결해보아요</p>
+          <div className="modal-title-section">
+            <h2>안녕하세요 {userName}님</h2>
+            <p>현재 운영하고 있는 채널들을 미리 연결해보아요</p>
+          </div>
+          <button className="modal-close-button" onClick={onClose}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
           {error && (
             <div className="error-message" style={{ color: 'red', marginTop: '10px' }}>
               {error}

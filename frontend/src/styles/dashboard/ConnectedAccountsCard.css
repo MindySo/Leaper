@@ -3,7 +3,8 @@
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  margin-top: 0;
   height: 250px;
   display: flex;
   flex-direction: column;
