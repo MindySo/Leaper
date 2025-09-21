@@ -1,24 +1,12 @@
 import DashboardLayout from '../../components/layout/InfluencerLayout';
+import InstagramDashboard from '../../components/dashboard/InstagramDashboard';
 
-const InstagramDashboard = () => {
+const InstagramDashboardPage = () => {
   return (
     <DashboardLayout>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100%'
-      }}>
-        <h1 style={{ 
-          color: '#333',
-          fontSize: '2rem',
-          textAlign: 'center'
-        }}>
-          인스타그램 대시보드
-        </h1>
-      </div>
+      <InstagramDashboard />
     </DashboardLayout>
   );
 };
 
-export default InstagramDashboard;
+export default InstagramDashboardPage;
