@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/dashboard/ConnectedAccountsCard.css';
+import '../../../styles/dashboard/ConnectedAccountsCard.css';
 
 interface AccountData {
   name: string;

@@ -1,0 +1,100 @@
+.channel-list {
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.channel-list-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 24px 0;
+  text-align: center;
+}
+
+.channel-section {
+  margin-bottom: 40px;
+}
+
+.channel-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.channel-basic-info-wrapper {
+  flex: 0 0 300px; /* 고정 너비 */
+}
+
+.channel-posts-wrapper {
+  flex: 1; /* 나머지 공간 차지 */
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.error {
+  color: #ef4444;
+}
+
+.no-channels {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.no-channels h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 8px 0;
+}
+
+.no-channels p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .channel-list {
+    padding: 0 16px;
+  }
+  
+  .channel-list-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .channel-section {
+    margin-bottom: 32px;
+  }
+  
+  .channel-layout {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .channel-basic-info-wrapper {
+    flex: none;
+  }
+  
+  .channel-posts-wrapper {
+    flex: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .channel-list {
+    /* max-width와 margin은 이미 .channel-list에 설정됨 */
+  }
+}

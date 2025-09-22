@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/dashboard/ChannelViewsChart.css';
+import '../../../styles/dashboard/ChannelViewsChart.css';
 
 interface ChartData {
   month: string;
@@ -40,49 +40,83 @@ const ChannelViewsChart: React.FC = () => {
           </div>
           
           <div className="chart-content">
-            <svg width="100%" height="200" viewBox="0 0 400 200">
+            <svg width="100%" height="120" viewBox="0 0 400 200">
               {/* 그리드 라인 */}
               {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
                 <line
                   key={index}
-                  x1="0"
-                  y1={200 * ratio}
-                  x2="400"
-                  y2={200 * ratio}
+                  x1="20"
+                  y1={20 + (160 * ratio)}
+                  x2="380"
+                  y2={20 + (160 * ratio)}
                   stroke="#e9ecef"
                   strokeWidth="1"
+                  strokeDasharray="2,2"
                 />
               ))}
               
               {/* 인스타그램 라인 */}
               <polyline
                 points={chartData.map((d, i) => 
-                  `${(i / (chartData.length - 1)) * 380 + 20},${200 - (d.instagram / maxValue) * 180}`
+                  `${20 + (i / (chartData.length - 1)) * 360},${180 - (d.instagram / maxValue) * 160}`
                 ).join(' ')}
                 fill="none"
                 stroke="#FF6B9D"
-                strokeWidth="3"
+                strokeWidth="2"
               />
+              
+              {/* 인스타그램 데이터 포인트 */}
+              {chartData.map((d, i) => (
+                <circle
+                  key={`instagram-${i}`}
+                  cx={20 + (i / (chartData.length - 1)) * 360}
+                  cy={180 - (d.instagram / maxValue) * 160}
+                  r="3"
+                  fill="#FF6B9D"
+                />
+              ))}
               
               {/* 유튜브 라인 */}
               <polyline
                 points={chartData.map((d, i) => 
-                  `${(i / (chartData.length - 1)) * 380 + 20},${200 - (d.youtube / maxValue) * 180}`
+                  `${20 + (i / (chartData.length - 1)) * 360},${180 - (d.youtube / maxValue) * 160}`
                 ).join(' ')}
                 fill="none"
                 stroke="#FF8C42"
-                strokeWidth="3"
+                strokeWidth="2"
               />
+              
+              {/* 유튜브 데이터 포인트 */}
+              {chartData.map((d, i) => (
+                <circle
+                  key={`youtube-${i}`}
+                  cx={20 + (i / (chartData.length - 1)) * 360}
+                  cy={180 - (d.youtube / maxValue) * 160}
+                  r="3"
+                  fill="#FF8C42"
+                />
+              ))}
               
               {/* 블로그 라인 */}
               <polyline
                 points={chartData.map((d, i) => 
-                  `${(i / (chartData.length - 1)) * 380 + 20},${200 - (d.blog / maxValue) * 180}`
+                  `${20 + (i / (chartData.length - 1)) * 360},${180 - (d.blog / maxValue) * 160}`
                 ).join(' ')}
                 fill="none"
                 stroke="#4ECDC4"
-                strokeWidth="3"
+                strokeWidth="2"
               />
+              
+              {/* 블로그 데이터 포인트 */}
+              {chartData.map((d, i) => (
+                <circle
+                  key={`blog-${i}`}
+                  cx={20 + (i / (chartData.length - 1)) * 360}
+                  cy={180 - (d.blog / maxValue) * 160}
+                  r="3"
+                  fill="#4ECDC4"
+                />
+              ))}
             </svg>
             
             <div className="x-axis">

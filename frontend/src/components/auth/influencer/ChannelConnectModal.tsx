@@ -77,7 +77,7 @@ const ChannelConnectModal = ({
           )}
         </div>
 
-        <div className="channel-list">
+        <div style={{ padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* YouTube */}
           <div className="channel-item">
             <div className="channel-info">

@@ -1,0 +1,65 @@
+// 플랫폼 타입 (기존 signup.ts에서 재사용)
+export type PlatformType = 'YOUTUBE' | 'INSTAGRAM' | 'NAVER';
+
+// 컨텐츠 타입
+export type ContentType = 'VIDEO_SHORT' | 'VIDEO_LONG' | 'POST' | 'BLOG';
+
+// 게시물 인터페이스
+export interface Post {
+  contentId: number;
+  contentType: ContentType;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  contentUrl: string;
+  durationSeconds: number;
+  publishedAt: string;
+  tags: string[];
+}
+
+// 채널 통계 인터페이스
+export interface ChannelStats {
+  totalViews?: number;
+  totalSubscribers?: number;
+  totalPosts?: number;
+  totalFollowers?: number;
+  totalNeighbors?: number;
+}
+
+// 채널 데이터 인터페이스
+export interface ChannelData {
+  platformType: PlatformType;
+  accountNickname: string;
+  accountUrl: string;
+  accountProfileImageUrl: string;
+  stats: ChannelStats;
+  recentPosts: Post[];
+}
+
+// API Response 인터페이스들
+export interface ChannelPostsResponse {
+  status: string;
+  data: {
+    contents: Post[];
+  };
+}
+
+export interface ChannelStatsResponse {
+  status: string;
+  data: {
+    platformTypeId: PlatformType;
+    stats: ChannelStats;
+  };
+}
+
+// 컴포넌트 Props 인터페이스들
+export interface ChannelBasicInfoProps {
+  platformType: PlatformType;
+  accountNickname: string;
+  stats: ChannelStats;
+}
+
+export interface RecentPostsProps {
+  platformType: PlatformType;
+  posts: Post[];
+}
