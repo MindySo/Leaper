@@ -38,13 +38,6 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
     setError('');
 
     try {
-      // 임시로 성공 처리 (테스트용)
-      console.log('회원가입 데이터:', signupData);
-      console.log('등록 토큰:', registrationToken);
-      
-      // 테스트용 토큰과 influencerId 저장
-      localStorage.setItem('accessToken', 'test_access_token_123');
-      localStorage.setItem('influencerId', '1');
       
       // return true;
       

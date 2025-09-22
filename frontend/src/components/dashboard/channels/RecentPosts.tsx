@@ -46,7 +46,7 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
                   alt={post.title}
                   className="thumbnail-image"
                   onError={(e) => {
-                    e.currentTarget.src = '/images/placeholder-thumbnail.png';
+                    e.currentTarget.style.display = 'none';
                   }}
                 />
                 <div className="overlay-text">{getOverlayText(post.contentType)}</div>

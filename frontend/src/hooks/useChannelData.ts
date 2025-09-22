@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getChannelPosts } from '../api/channel';
+import { getChannelPosts, getDailyAccountInsight } from '../api/channel';
 import type { ChannelData, PlatformAccount } from '../types';
 
 interface UseChannelDataReturn {
@@ -27,16 +27,28 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
 
       console.log('🔍 연결된 계정 목록:', platformAccounts);
       
+      // influencerId 가져오기
+      const influencerId = localStorage.getItem('influencerId');
+      if (!influencerId) {
+        throw new Error('인플루언서 ID가 없습니다.');
+      }
+
+      // 일일 계정 인사이트 데이터 가져오기
+      const insightResponse = await getDailyAccountInsight(parseInt(influencerId));
+      const insightData = insightResponse.data;
+      
+      console.log('📊 인사이트 데이터:', insightData);
+      
       const channelsData = await Promise.all(
         platformAccounts.map(async (account) => {
           console.log(`📡 채널 ${account.platformAccountId} (${account.platformTypeId}) API 호출 시작`);
           
           try {
-            // 컨텐츠만 실제 API에서 가져오기
-            const postsResponse = await getChannelPosts(account.platformAccountId);
+            // 컨텐츠 API 호출 (백엔드에서 limit 처리 안함)
+            const postsResponse = await getChannelPosts(account.platformAccountId, 3);
             console.log(`✅ 채널 ${account.platformAccountId} API 응답:`, postsResponse);
 
-            // 최신 3개 컨텐츠만 가져오기
+            // 프론트엔드에서 최신 3개만 가져오기
             const recentPosts = postsResponse.data.contents.slice(0, 3).map((content) => ({
               contentId: content.contentId,
               contentType: content.contentType,
@@ -51,18 +63,25 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
 
             console.log(`📝 채널 ${account.platformAccountId} 처리된 게시물:`, recentPosts);
 
+            // 해당 계정의 인사이트 데이터 찾기
+            const accountInsight = insightData.find(
+              (insight: any) => insight.platformAccountId === account.platformAccountId
+            );
+
+            console.log(`📈 계정 ${account.platformAccountId} 인사이트:`, accountInsight);
+
             return {
               platformType: account.platformTypeId,
               accountNickname: account.accountNickname,
               accountUrl: account.accountUrl,
               accountProfileImageUrl: account.accountProfileImageUrl,
-              // 통계는 더미 데이터 사용
+              // 실제 API 데이터 사용
               stats: {
-                totalViews: 15020,
-                totalSubscribers: account.platformTypeId === 'YOUTUBE' ? 323 : undefined,
-                totalFollowers: account.platformTypeId === 'INSTAGRAM' ? 323 : undefined,
-                totalNeighbors: account.platformTypeId === 'NAVER' ? 323 : undefined,
-                totalPosts: 12
+                totalViews: accountInsight?.totalViews || 0,
+                totalSubscribers: accountInsight?.platformTypeId === 'YOUTUBE' ? accountInsight?.totalFollowers : undefined,
+                totalFollowers: accountInsight?.platformTypeId === 'INSTAGRAM' ? accountInsight?.totalFollowers : undefined,
+                totalNeighbors: accountInsight?.platformTypeId === 'NAVER' ? accountInsight?.totalFollowers : undefined,
+                totalPosts: accountInsight?.totalContents || 0
               },
               recentPosts
             };
@@ -75,11 +94,11 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
               accountUrl: account.accountUrl,
               accountProfileImageUrl: account.accountProfileImageUrl,
               stats: {
-                totalViews: 15020,
-                totalSubscribers: account.platformTypeId === 'YOUTUBE' ? 323 : undefined,
-                totalFollowers: account.platformTypeId === 'INSTAGRAM' ? 323 : undefined,
-                totalNeighbors: account.platformTypeId === 'NAVER' ? 323 : undefined,
-                totalPosts: 12
+                totalViews: 0,
+                totalSubscribers: undefined,
+                totalFollowers: undefined,
+                totalNeighbors: undefined,
+                totalPosts: 0
               },
               recentPosts: []
             };
