@@ -1,1 +1,1 @@
-export { getChannelPosts, getChannelStats } from './channel';
+export { getChannelPosts, getChannelStats, getDailyAccountInsight } from './channel';

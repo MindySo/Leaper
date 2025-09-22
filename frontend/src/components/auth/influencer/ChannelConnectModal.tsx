@@ -115,7 +115,7 @@ const ChannelConnectModal = ({
             <Button
               variant="outline"
               size="small"
-              onClick={() => handleChannelConnect('INSTAGRAM')}
+              onClick={() => handleChannelConnect('instagram-connect')}
               disabled={isLoading}
             >
               {isLoading ? '연결 중...' : 

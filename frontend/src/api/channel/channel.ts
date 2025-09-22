@@ -14,3 +14,11 @@ export const getChannelStats = async (platformAccountId: number): Promise<Channe
   const response = await apiClient.get(`/channel/${platformAccountId}/stats`);
   return response.data;
 };
+
+// 인플루언서 일일 계정 인사이트 조회
+export const getDailyAccountInsight = async (influencerId: number) => {
+  console.log(`🌐 API 호출: GET /insight/dailyAccountInsight/influencer/${influencerId}/today`);
+  const response = await apiClient.get(`/insight/dailyAccountInsight/influencer/${influencerId}/today`);
+  console.log(`📥 API 응답 (인사이트):`, response.data);
+  return response.data;
+};
