@@ -1,4 +1,5 @@
 import React from 'react';
+import { useUserInfo, useChannelData } from '../../../hooks';
 import '../../../styles/dashboard/ConnectedAccountsCard.css';
 
 interface AccountData {
@@ -9,13 +10,42 @@ interface AccountData {
 }
 
 const ConnectedAccountsCard: React.FC = () => {
-  const accountData: AccountData[] = [
-    { name: '네이버', value: 2008448, percentage: 40, color: '#4A90E2' },
-    { name: '인스타', value: 1606759, percentage: 32, color: '#B19CD9' },
-    { name: '유튜브', value: 1405914, percentage: 28, color: '#D4A5D4' },
-  ];
+  const { platformAccounts } = useUserInfo();
+  const { channelsData, isLoading } = useChannelData(platformAccounts);
+
+  // 실제 연결된 계정 데이터로 변환
+  const accountData: AccountData[] = React.useMemo(() => {
+    if (!channelsData || channelsData.length === 0) {
+      return [];
+    }
+
+    const platformColors = {
+      'YOUTUBE': '#D4A5D4',
+      'INSTAGRAM': '#B19CD9', 
+      'NAVER': '#4A90E2'
+    };
+
+    const platformNames = {
+      'YOUTUBE': '유튜브',
+      'INSTAGRAM': '인스타',
+      'NAVER': '네이버'
+    };
+
+    return channelsData.map((channel) => ({
+      name: platformNames[channel.platformType as keyof typeof platformNames] || channel.platformType,
+      value: channel.stats.totalViews || 0,
+      percentage: 0, // 아래에서 계산
+      color: platformColors[channel.platformType as keyof typeof platformColors] || '#999999'
+    }));
+  }, [channelsData]);
 
   const totalValue = accountData.reduce((sum, account) => sum + account.value, 0);
+
+  // 백분율 계산
+  const accountDataWithPercentage = accountData.map(account => ({
+    ...account,
+    percentage: totalValue > 0 ? Math.round((account.value / totalValue) * 100) : 0
+  }));
 
   // 도넛 차트를 위한 SVG 경로 계산
   const radius = 60;
@@ -23,7 +53,7 @@ const ConnectedAccountsCard: React.FC = () => {
   const circumference = 2 * Math.PI * radius;
   
   let cumulativePercentage = 0;
-  const paths = accountData.map((account) => {
+  const paths = accountDataWithPercentage.map((account) => {
     const strokeDasharray = `${(account.percentage / 100) * circumference} ${circumference}`;
     const strokeDashoffset = -((cumulativePercentage / 100) * circumference);
     cumulativePercentage += account.percentage;
@@ -34,6 +64,32 @@ const ConnectedAccountsCard: React.FC = () => {
       strokeDashoffset,
     };
   });
+
+  // 로딩 상태 처리
+  if (isLoading) {
+    return (
+      <div className="connected-accounts-card">
+        <div className="card-header">
+          <h3 className="card-title">현재 연결된 계정</h3>
+          <p className="card-subtitle">계정 규모에 따라 시각적으로 다르게 보이요 :)</p>
+        </div>
+        <div className="loading">데이터를 불러오는 중...</div>
+      </div>
+    );
+  }
+
+  // 연결된 계정이 없는 경우
+  if (accountDataWithPercentage.length === 0) {
+    return (
+      <div className="connected-accounts-card">
+        <div className="card-header">
+          <h3 className="card-title">현재 연결된 계정</h3>
+          <p className="card-subtitle">계정 규모에 따라 시각적으로 다르게 보이요 :)</p>
+        </div>
+        <div className="no-accounts">연결된 계정이 없습니다</div>
+      </div>
+    );
+  }
 
   return (
     <div className="connected-accounts-card">
@@ -67,7 +123,7 @@ const ConnectedAccountsCard: React.FC = () => {
         </div>
         
         <div className="legend">
-          {accountData.map((account, index) => (
+          {accountDataWithPercentage.map((account, index) => (
             <div key={index} className="legend-item">
               <div className="legend-color" style={{ backgroundColor: account.color }}></div>
               <div className="legend-info">

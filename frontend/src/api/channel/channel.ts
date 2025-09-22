@@ -2,10 +2,10 @@ import { apiClient } from '../client';
 import type { ChannelPostsResponse, ChannelStatsResponse } from '../../types';
 
 // 채널 게시물 조회
-export const getChannelPosts = async (platformAccountId: number): Promise<ChannelPostsResponse> => {
-  console.log(`🌐 API 호출: GET /content/platformAccount/${platformAccountId}`);
-  const response = await apiClient.get(`/content/platformAccount/${platformAccountId}`);
-  console.log(`📥 API 응답 (${platformAccountId}):`, response.data);
+export const getChannelPosts = async (platformAccountId: number, limit: number = 3): Promise<ChannelPostsResponse> => {
+  console.log(`🌐 API 호출: GET /content/platformAccount/${platformAccountId}?limit=${limit}`);
+  const response = await apiClient.get(`/content/platformAccount/${platformAccountId}?limit=${limit}`);
+  console.log(`📥 API 응답 (${platformAccountId}, limit=${limit}):`, response.data);
   return response.data;
 };
 

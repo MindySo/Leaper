@@ -44,11 +44,11 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
           console.log(`📡 채널 ${account.platformAccountId} (${account.platformTypeId}) API 호출 시작`);
           
           try {
-            // 컨텐츠만 실제 API에서 가져오기
-            const postsResponse = await getChannelPosts(account.platformAccountId);
+            // 컨텐츠 API 호출 (백엔드에서 limit 처리 안함)
+            const postsResponse = await getChannelPosts(account.platformAccountId, 3);
             console.log(`✅ 채널 ${account.platformAccountId} API 응답:`, postsResponse);
 
-            // 최신 3개 컨텐츠만 가져오기
+            // 프론트엔드에서 최신 3개만 가져오기
             const recentPosts = postsResponse.data.contents.slice(0, 3).map((content) => ({
               contentId: content.contentId,
               contentType: content.contentType,
