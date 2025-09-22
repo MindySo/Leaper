@@ -52,7 +52,6 @@ function App() {
               <ChatPage />
             </ProtectedRoute>
           } />
-          <Route path="/dashboard" element={<Dashboard />} />
           <Route path='/influencer/search' element={<InfluencerSearchPage/>}/>
           <Route path='/advertiser/chat' element={
             <ProtectedRoute>
