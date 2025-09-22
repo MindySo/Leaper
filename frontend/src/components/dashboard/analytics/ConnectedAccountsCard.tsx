@@ -19,11 +19,11 @@ const ConnectedAccountsCard: React.FC = () => {
       return [];
     }
 
-    const platformColors = {
-      'YOUTUBE': '#D4A5D4',
-      'INSTAGRAM': '#B19CD9', 
-      'NAVER': '#4A90E2'
-    };
+          const platformColors = {
+            'YOUTUBE': '#EE3E37',
+            'INSTAGRAM': '#6C4FE5',
+            'NAVER': '#03C75A'
+          };
 
     const platformNames = {
       'YOUTUBE': '유튜브',
@@ -117,9 +117,12 @@ const ConnectedAccountsCard: React.FC = () => {
               />
             ))}
           </svg>
-          <div className="donut-center">
-            <div className="total-value">{totalValue.toLocaleString()}회</div>
-          </div>
+                <div className="donut-center">
+                  <div>
+                    <div className="total-value">{totalValue.toLocaleString()}</div>
+                    <div className="total-label">총 조회수</div>
+                  </div>
+                </div>
         </div>
         
         <div className="legend">
