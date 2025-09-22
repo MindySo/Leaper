@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../../styles/features/Advertiser/InfluencerCard.css';
 
 export type Platform = 'INSTAGRAM' | 'YOUTUBE' | 'NAVER_BLOG';
@@ -18,6 +19,7 @@ export interface InfluencerCardProps {
   influencerProfileImageUrl: string;
   nickname: string;
   platformAccounts: PlatformAccount[];
+  onConnect?: (influencerId: number, nickname: string) => void;
 }
 
 const PlatformIcon = ({ platform }: { platform: Platform }) => {
@@ -51,7 +53,23 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
   influencerProfileImageUrl,
   nickname,
   platformAccounts,
+  onConnect
 }) => {
+  const navigate = useNavigate();
+
+  const handleConnect = () => {
+    // 연결 콜백이 있으면 실행
+    onConnect?.(influencerId, nickname);
+
+    // 채팅 페이지로 이동하면서 인플루언서 정보 전달
+    navigate('/advertiser/chat', {
+      state: {
+        partnerId: influencerId,
+        partnerNickname: nickname,
+        partnerProfileImage: influencerProfileImageUrl
+      }
+    });
+  };
   return (
     <div className="ic-card">
       <div className="ic-left">
@@ -80,7 +98,7 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
         ))}
       </div>
 
-      <button className="ic-connect">연결</button>
+      <button className="ic-connect" onClick={handleConnect}>채팅</button>
     </div>
   );
 };

@@ -6,7 +6,7 @@ type MenuItem = { id: string; label: string; path: string };
 
 const ALLOWED_MENU: MenuItem[] = [
   { id: "search", label: "검색 대시보드", path: "/influencer/search" },
-  { id: "chat", label: "채팅", path: "/influencer/chat" },
+  { id: "chat", label: "채팅", path: "/advertiser/chat" },
 ];
 
 const AdvertiserSidebar: React.FC = () => {

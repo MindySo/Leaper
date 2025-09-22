@@ -1,0 +1,367 @@
+
+.insta-dash-container {
+  padding: 20px;
+  min-height: calc(100vh - 80px);
+  background-color: #f9f9fb;
+}
+
+.insta-dash-layout {
+  display: flex;
+  gap: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+  height: 550px;
+}
+
+/* 왼쪽 영역: 4개 카드 2x2 그리드 */
+.insta-dash-left {
+  flex: 0 0 650px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* 오른쪽 영역: 큰 차트 영역 */
+.insta-dash-right {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+/* 공통 카드 스타일 */
+.insta-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
+}
+
+.insta-card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 20px 0;
+}
+
+.insta-chart-card .insta-card-title {
+  margin: 12px 0 4px 0;
+  padding-left: 40px;
+}
+
+/* 프로필 이미지 카드 - 왼쪽 상단 */
+.insta-image-card {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.insta-profile-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* 프로필 정보 카드 - 오른쪽 상단 */
+.insta-info-card {
+  grid-column: 2;
+  grid-row: 1;
+  background: #2d2d2d;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.insta-profile-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 8px 0;
+}
+
+.insta-profile-category {
+  font-size: 14px;
+  color: #b0b0b0;
+  margin: 0 0 20px 0;
+}
+
+.insta-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insta-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.insta-stat-label {
+  font-size: 14px;
+  color: #b0b0b0;
+  min-width: 50px;
+}
+
+.insta-stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+/* 호감도 수준 카드 - 왼쪽 하단 */
+.insta-favorability-card {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.insta-dash-left .insta-favorability-card .insta-card-title {
+  text-align: left !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+.insta-score-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.insta-score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.insta-score-number {
+  font-size: 48px;
+  font-weight: 700;
+  color: #8b5fbf;
+}
+
+.insta-score-unit {
+  font-size: 20px;
+  color: #6b7280;
+}
+
+.insta-score-bar {
+  width: 16px;
+  height: 120px;
+  background-color: #f3f4f6;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.insta-score-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to top, #8b5fbf, #a78bfa);
+  border-radius: 6px;
+  transition: height 0.3s ease;
+}
+
+.insta-score-desc {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* 컨텐츠 유형 분석 카드 - 오른쪽 하단 */
+.insta-content-card {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.insta-content-card .insta-chart-legend {
+  padding-left: 0;
+}
+
+.insta-chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.insta-donut-chart {
+  width: 140px;
+  height: 140px;
+}
+
+.insta-pie-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.insta-chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding-left: 40px;
+}
+
+.insta-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.insta-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.insta-legend-text {
+  flex: 1;
+  color: #374151;
+}
+
+.insta-legend-percent {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* 차트 카드 - 오른쪽 전체 */
+.insta-chart-card {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+}
+
+.insta-line-chart {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  min-height: 400px;
+}
+
+.insta-chart-svg {
+  width: 100%;
+  height: calc(100% - 60px);
+  min-height: 340px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 1200px) {
+  .insta-dash-layout {
+    flex-direction: column;
+  }
+
+  .insta-dash-left {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .insta-dash-right {
+    flex: none;
+    min-height: 400px;
+  }
+
+  .insta-line-chart {
+    min-height: 350px;
+  }
+
+  .insta-chart-svg {
+    min-height: 300px;
+  }
+}
+
+/* 하단 섹션 레이아웃 */
+.insta-bottom-section {
+  display: flex;
+  gap: 40px;
+  max-width: 1600px;
+  margin: 40px auto 0 auto;
+}
+
+.insta-bottom-section .my-popular-content {
+  flex: 0 0 650px;
+  margin: 0;
+  padding: 0 0;
+  height: 500px;
+}
+
+.insta-bottom-section .instagram-trends {
+  flex: 1;
+  margin: 0;
+  padding: 0 0;
+  height: 500px;
+}
+
+@media (max-width: 1200px) {
+  .insta-bottom-section {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .insta-dash-container {
+    padding: 16px;
+  }
+
+  .insta-dash-layout {
+    gap: 16px;
+  }
+
+  .insta-dash-left {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 16px;
+  }
+
+  .insta-profile-card {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .insta-favorability-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .insta-content-card {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .insta-stats {
+    justify-content: center;
+  }
+
+  .insta-score-section {
+    justify-content: center;
+  }
+
+  .insta-line-chart {
+    min-height: 250px;
+  }
+
+  .insta-chart-svg {
+    min-height: 200px;
+  }
+}

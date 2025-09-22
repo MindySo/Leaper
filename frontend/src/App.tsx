@@ -9,6 +9,7 @@ import InstagramDashboard from './pages/influencer/InstagramDashboard'
 import YouTubeDashboard from './pages/influencer/YouTubeDashboard'
 import BlogDashboard from './pages/influencer/BlogDashboard'
 import ChatPage from './pages/influencer/ChatPage'
+import AdvertiserChatPage from './pages/advertiser/ChatPage'
 import { ProtectedRoute } from './components/common'
 import InfluencerSearchPage from './pages/advertiser/InfluencerSearchPage'
 
@@ -53,7 +54,12 @@ function App() {
           } />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path='/influencer/search' element={<InfluencerSearchPage/>}/>
-        </Routes>
+          <Route path='/advertiser/chat' element={
+            <ProtectedRoute>
+              <AdvertiserChatPage />
+            </ProtectedRoute>
+          }/>
+        </Routes>아진
       </div>
     </Router>
   )

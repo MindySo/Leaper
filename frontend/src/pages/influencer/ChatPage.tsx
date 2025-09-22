@@ -1,21 +1,17 @@
 import DashboardLayout from '../../components/layout/InfluencerLayout';
+import InfluencerChat from '../../components/chat/InfluencerChat';
 
-const ChatPage = () => {
+const ChatPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div style={{
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100%'
+        width: '100%',
+        height: '100%',
+        padding: '20px',
+        overflow: 'hidden'
       }}>
-        <h1 style={{ 
-          color: '#333',
-          fontSize: '2rem',
-          textAlign: 'center'
-        }}>
-          채팅
-        </h1>
+        <InfluencerChat />
       </div>
     </DashboardLayout>
   );
