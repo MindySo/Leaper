@@ -1,10 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import '../../styles/dashboard/InstagramDashboard.css';
 import MyPopularContent from './MyPopularContent';
 import InstagramTrends from './InstagramTrends';
 import AllContent from './AllContent';
+import { getInfluencerInfo } from '../../api/user/influencerMe';
+import type { InfluencerInfo, PlatformAccount } from '../../types/auth';
 
 const InstagramDashboard: React.FC = () => {
+  const [influencerData, setInfluencerData] = useState<InfluencerInfo | null>(null);
+  const [instagramAccount, setInstagramAccount] = useState<PlatformAccount | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchInfluencerData = async () => {
+      try {
+        const response = await getInfluencerInfo();
+        const data = response.data.data;
+        setInfluencerData(data);
+
+        // 인스타그램 계정 찾기
+        const instagramAcc = data.platformAccounts?.find(
+          (account: PlatformAccount) => account.platformTypeId === 'INSTAGRAM'
+        );
+        setInstagramAccount(instagramAcc || null);
+      } catch (error) {
+        console.error('인플루언서 정보 로드 실패:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInfluencerData();
+  }, []);
+
+  if (loading) {
+    return <div className="insta-dash-container">로딩 중...</div>;
+  }
+
   return (
     <div className="insta-dash-container">
       <div className="insta-dash-layout">
@@ -12,12 +44,25 @@ const InstagramDashboard: React.FC = () => {
         <div className="insta-dash-left">
           {/* 프로필 이미지 카드 */}
           <div className="insta-card insta-image-card">
+            {instagramAccount?.accountProfileImageUrl || influencerData?.influencerProfileImageUrl ? (
+              <img
+                src={instagramAccount?.accountProfileImageUrl || influencerData?.influencerProfileImageUrl}
+                alt="프로필 이미지"
+                className="insta-profile-img"
+              />
+            ) : (
+              <div className="insta-no-image">
+                이미지 없음
+              </div>
+            )}
           </div>
 
           {/* 프로필 정보 카드 */}
           <div className="insta-card insta-info-card">
-            <h2 className="insta-profile-name">WWS_min</h2>
-            <p className="insta-profile-category">IT 크리에이터</p>
+            <h2 className="insta-profile-name">
+              {instagramAccount?.externalAccountId || influencerData?.nickname || 'Unknown'}
+            </h2>
+            <p className="insta-profile-category">{influencerData?.bio || 'IT 크리에이터'}</p>
             <div className="insta-stats">
               <div className="insta-stat">
                 <span className="insta-stat-label">팔로워</span>
