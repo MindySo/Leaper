@@ -80,6 +80,7 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
                 totalViews: accountInsight?.totalViews || 0,
                 totalSubscribers: accountInsight?.platformTypeId === 'YOUTUBE' ? accountInsight?.totalFollowers : undefined,
                 totalFollowers: accountInsight?.platformTypeId === 'INSTAGRAM' ? accountInsight?.totalFollowers : undefined,
+                totalFollowing: accountInsight?.totalFollowing || 0,
                 totalNeighbors: accountInsight?.platformTypeId === 'NAVER' ? accountInsight?.totalFollowers : undefined,
                 totalPosts: accountInsight?.totalContents || 0
               },

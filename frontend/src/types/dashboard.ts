@@ -23,6 +23,7 @@ export interface ChannelStats {
   totalSubscribers?: number;
   totalPosts?: number;
   totalFollowers?: number;
+  totalFollowing?: number;
   totalNeighbors?: number;
 }
 
