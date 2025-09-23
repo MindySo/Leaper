@@ -1,271 +1,202 @@
-import type {
-  AuthResponse,
-  ChatRoomResponse,
-  MessagesResponse,
-  SendMessageRequest
-} from '../types/websocket';
+import apiClient from '../api/client';
 
-const API_BASE_URL = 'http://localhost:8080';
+// 필요 시 프로젝트 공통 타입으로 대체/수정하세요
+export type UserRole = 'INFLUENCER' | 'ADVERTISER';
 
-class ChatApiService {
-  private jwtToken: string | null = null;
+export interface SendMessageRequest {
+  senderId: number;
+  userRole: UserRole;
+  content: string;
+  messageType: 'TEXT';
+}
 
-  // JWT 토큰 생성
-  async generateJwtToken(userId: number, userRole: 'INFLUENCER' | 'ADVERTISER', email: string): Promise<AuthResponse> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/test/jwt/generate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({
-          userId: userId.toString(),
-          role: userRole,
-          email: email
-        })
-      });
+export interface MessagesResponse {
+  status: 'SUCCESS' | 'ERROR';
+  data: {
+    messages: Array<{
+      messageId: string;
+      senderId: number;
+      userRole: UserRole;
+      content: string | null;
+      messageType: 'TEXT' | 'IMAGE' | 'FILE' | 'JOIN' | 'LEAVE';
+      createdAt: string;
+      fileName?: string | null;
+      fileSize?: number | null;
+    }>;
+    hasMore: boolean;
+  };
+  message?: string;
+}
 
-      const data: AuthResponse = await response.json();
+export interface ChatRoomResponse {
+  status: 'SUCCESS' | 'ERROR';
+  data: {
+    chatRoomId: number;
+  };
+  message?: string;
+}
 
-      if (data.status === 'SUCCESS' && data.token) {
-        this.jwtToken = data.token;
-      }
+export interface ChatRoomListItem {
+  chatRoomId: number;
+  partner: {
+    id: number;
+    name: string;
+    profileImageUrl: string;
+  };
+  hasUnreadMessages: boolean;
+  lastMessageTime: string;
+}
 
-      return data;
-    } catch (error) {
-      console.error('JWT 토큰 생성 오류:', error);
-      return {
-        status: 'ERROR',
-        message: '인증 중 오류가 발생했습니다.'
-      };
-    }
-  }
+export interface ChatRoomListResponse {
+  status: 'SUCCESS' | 'ERROR';
+  data: {
+    chatRooms: ChatRoomListItem[];
+  };
+  message?: string;
+}
 
-  // 채팅방 생성
+export const chatApiService = {
+  /**
+   * 채팅방 생성
+   * 서버 명세(가정): POST /api/v1/chatRoom?influencer={id}&advertiser={id}
+   * - body 없음, Authorization 헤더는 apiClient 인터셉터가 자동 부착
+   */
   async createChatRoom(
     userId: number,
     partnerId: number,
-    userRole: 'INFLUENCER' | 'ADVERTISER'
+    userRole: UserRole
   ): Promise<{ success: boolean; chatRoomId?: number; error?: string }> {
-    if (!this.jwtToken) {
-      return { success: false, error: 'JWT 토큰이 없습니다.' };
-    }
-
     try {
       const influencerId = userRole === 'INFLUENCER' ? userId : partnerId;
       const advertiserId = userRole === 'INFLUENCER' ? partnerId : userId;
 
-      const url = `${API_BASE_URL}/api/v1/chatRoom?influencer=${influencerId}&advertiser=${advertiserId}`;
+      const res = await apiClient.post<ChatRoomResponse>(
+        `/chatRoom?influencer=${influencerId}&advertiser=${advertiserId}`
+      );
 
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.jwtToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      if (res.data.status === 'SUCCESS') {
+        return { success: true, chatRoomId: res.data.data.chatRoomId };
       }
-
-      const data: ChatRoomResponse = await response.json();
-
-      if (data.status === 'SUCCESS') {
-        return {
-          success: true,
-          chatRoomId: data.data.chatRoomId
-        };
-      } else {
-        return {
-          success: false,
-          error: data.data?.errorCode || 'UNKNOWN_ERROR'
-        };
-      }
-    } catch (error) {
-      console.error('채팅방 생성 API 오류:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      };
+      return { success: false, error: res.data.message ?? 'UNKNOWN_ERROR' };
+    } catch (e: any) {
+      console.error('채팅방 생성 API 오류:', e);
+      return { success: false, error: e?.message ?? 'Unknown error' };
     }
-  }
+  },
 
-  // 채팅 메시지 로드
+  /**
+   * 채팅방 목록
+   * GET /api/v1/chatRoom
+   * 응답: { status: 'SUCCESS', data: { chatRooms: [...] } }
+   */
+  async getChatRooms(): Promise<ChatRoomListItem[]> {
+    try {
+      const res = await apiClient.get<ChatRoomListResponse>('/chatRoom');
+      if (res.data?.status === 'SUCCESS') {
+        return res.data.data.chatRooms;
+      }
+      console.error('채팅방 목록 조회 실패:', res.data);
+      return [];
+    } catch (e) {
+      console.error('채팅방 목록 조회 오류:', e);
+      return [];
+    }
+  },
+
+  /**
+   * 채팅 메시지 조회
+   * 최초:   GET /api/v1/chatRoom/{chatRoomId}/message
+   * 이전:   GET /api/v1/chatRoom/{chatRoomId}/message?before={cursor}&size=50
+   * 복구:   GET /api/v1/chatRoom/{chatRoomId}/message?after={cursor}&size=50
+   * 커서: 문자열(messageId)
+   */
   async loadChatMessages(
     chatRoomId: number,
-    before?: number,
-    size: number = 150
+    opts?: { before?: string; after?: string; size?: number }
   ): Promise<MessagesResponse> {
-    if (!this.jwtToken) {
-      return {
-        status: 'ERROR',
-        data: { messages: [], hasMore: false }
-      };
-    }
-
     try {
-      let url = `${API_BASE_URL}/api/v1/chatRoom/${chatRoomId}/message?size=${size}`;
-      if (before) {
-        url += `&before=${before}`;
-      }
+      const size = opts?.size ?? 50;
+      const params: Record<string, string | number> = { size };
+      if (opts?.before) params.before = opts.before;
+      if (opts?.after) params.after = opts.after;
 
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${this.jwtToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      const data: MessagesResponse = await response.json();
-      return data;
-    } catch (error) {
-      console.error('메시지 로드 실패:', error);
-      return {
-        status: 'ERROR',
-        data: { messages: [], hasMore: false }
-      };
+      const res = await apiClient.get<MessagesResponse>(
+        `/chatRoom/${chatRoomId}/message`,
+        { params }
+      );
+      return res.data;
+    } catch (e) {
+      console.error('메시지 로드 실패:', e);
+      return { status: 'ERROR', data: { messages: [], hasMore: false } };
     }
-  }
+  },
 
-  // 텍스트 메시지 전송
-  async sendTextMessage(chatRoomId: number, request: SendMessageRequest): Promise<boolean> {
-    if (!this.jwtToken) {
-      console.error('JWT 토큰이 없습니다.');
+  /**
+   * 텍스트 메시지 전송
+   * POST /api/v1/chatRoom/{chatRoomId}/message
+   * Headers: Authorization, Content-Type: application/json
+   */
+  async sendTextMessage(
+    chatRoomId: number,
+    body: SendMessageRequest
+  ): Promise<boolean> {
+    try {
+      const res = await apiClient.post<any>(
+        `/chatRoom/${chatRoomId}/message`,
+        body
+      );
+      return res.data?.status === 'SUCCESS';
+    } catch (e) {
+      console.error('메시지 전송 실패:', e);
       return false;
     }
+  },
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/chatRoom/${chatRoomId}/message`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.jwtToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(request)
-      });
-
-      if (!response.ok) {
-        console.error('메시지 전송에 실패했습니다.');
-        return false;
-      }
-
-      const result = await response.json();
-      return result.status === 'SUCCESS';
-    } catch (error) {
-      console.error('메시지 전송 실패:', error);
-      return false;
-    }
-  }
-
-  // 파일 메시지 전송
+  /**
+   * 파일/이미지 메시지 전송
+   * POST /api/v1/chatRoom/{chatRoomId}/message  (multipart/form-data)
+   * form-data: file, senderId, userRole, messageType
+   */
   async sendFileMessage(
     chatRoomId: number,
     file: File,
     senderId: number,
-    userRole: 'INFLUENCER' | 'ADVERTISER',
+    userRole: UserRole,
     messageType: 'IMAGE' | 'FILE'
   ): Promise<boolean> {
-    if (!this.jwtToken) {
-      console.error('JWT 토큰이 없습니다.');
-      return false;
-    }
-
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('senderId', senderId.toString());
+      formData.append('senderId', String(senderId));
       formData.append('userRole', userRole);
       formData.append('messageType', messageType);
 
-      const response = await fetch(`${API_BASE_URL}/api/v1/chatRoom/${chatRoomId}/message`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.jwtToken}`
-        },
-        body: formData
-      });
-
-      const result = await response.json();
-      return result.status === 'SUCCESS';
-    } catch (error) {
-      console.error('파일 업로드 실패:', error);
+      const res = await apiClient.post<any>(
+        `/chatRoom/${chatRoomId}/message`,
+        formData,
+        {
+          // Content-Type은 브라우저가 자동 설정 (boundary)
+          headers: { /* empty on purpose */ },
+        }
+      );
+      return res.data?.status === 'SUCCESS';
+    } catch (e) {
+      console.error('파일 업로드 실패:', e);
       return false;
     }
-  }
+  },
 
-  // 채팅방 나가기
+  /**
+   * 채팅방 나가기
+   * DELETE /api/v1/chatRoom/{chatRoomId}
+   */
   async leaveChatRoom(chatRoomId: number): Promise<boolean> {
-    if (!this.jwtToken) {
-      console.error('JWT 토큰이 없습니다.');
+    try {
+      const res = await apiClient.delete<any>(`/chatRoom/${chatRoomId}`);
+      return res.data?.status === 'SUCCESS';
+    } catch (e) {
+      console.error('채팅방 나가기 실패:', e);
       return false;
     }
-
-    try {
-      const url = `${API_BASE_URL}/api/v1/chatRoom/${chatRoomId}`;
-      const response = await fetch(url, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${this.jwtToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      return data.status === 'SUCCESS';
-    } catch (error) {
-      console.error('채팅방 나가기 실패:', error);
-      return false;
-    }
-  }
-
-  // JWT 토큰 getter
-  getJwtToken(): string | null {
-    return this.jwtToken;
-  }
-
-  // JWT 토큰 setter
-  setJwtToken(token: string): void {
-    this.jwtToken = token;
-  }
-
-  // 채팅방 목록 가져오기
-  async getChatRooms(): Promise<any[]> {
-    if (!this.jwtToken) {
-      console.error('JWT 토큰이 없습니다.');
-      return [];
-    }
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/chatRoom`, {
-        headers: {
-          'Authorization': `Bearer ${this.jwtToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-
-      if (data.status === 'SUCCESS') {
-        return data.data || [];
-      } else {
-        console.error('채팅방 목록 조회 실패:', data);
-        return [];
-      }
-    } catch (error) {
-      console.error('채팅방 목록 조회 오류:', error);
-      return [];
-    }
-  }
-}
-
-// 싱글톤 인스턴스
-export const chatApiService = new ChatApiService();
+  },
+};
