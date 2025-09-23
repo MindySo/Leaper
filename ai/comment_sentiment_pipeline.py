@@ -10,13 +10,15 @@ from datetime import datetime, date
 from dotenv import load_dotenv
 from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
 from s3_spark_connector import S3SparkConnector
+from s3_connector import S3Connector
 
 # .env 파일 로드
 load_dotenv()
 
 class CommentSentimentPipeline:
     def __init__(self):
-        self.s3_connector = S3SparkConnector(region='ap-northeast-2')
+        self.s3_spark_connector = S3SparkConnector(region='ap-northeast-2')
+        self.s3_connector = S3Connector()
         self.sentiment_model = None
         self.db_connection = None
 
@@ -90,6 +92,51 @@ class CommentSentimentPipeline:
             print(f"ERROR: SQLite setup - {e}")
             return False
 
+    def get_content_info(self, content_id):
+        """
+    특정 컨텐츠 ID로 published_at과 platform_type_id를 조회
+    
+    Args:
+        content_id (int): 조회할 컨텐츠 ID
+        
+    Returns:
+        dict: {'published_at': datetime, 'platform_type_id': str} 또는 None
+    """
+    try:
+        cursor = self.db_connection.cursor(dictionary=True)
+        
+        query = """
+        SELECT published_at, platform_type_id 
+        FROM content 
+        WHERE content_id = %s
+        """
+        
+        cursor.execute(query, (content_id,))
+        result = cursor.fetchone()
+        
+        if result:
+            print(f"Content ID {content_id} found:")
+            print(f"  - Published at: {result['published_at']}")
+            print(f"  - Platform type: {result['platform_type_id']}")
+            return result
+        else:
+            print(f"Content ID {content_id} not found")
+            return None
+            
+    except Exception as e:
+        print(f"ERROR: Failed to query content - {e}")
+        return None
+    finally:
+        if cursor:
+            cursor.close()
+
+    def load_s3_comment_data(self, contentId, contentStartDate) :
+        # 영상 최초 업로드 일 구하기
+        data = []
+        # 영상 최초 업로드 날짜부터 모든 날의 댓글 구하기
+        # 댓글을 영상별로 긁어올 걸 그랬나
+        return data
+ 
     def load_sample_comment_data(self):
         """S3 댓글 데이터 형식의 샘플 데이터"""
         print("Loading sample comment data...")
@@ -386,6 +433,10 @@ class CommentSentimentPipeline:
                     print(f"  {i}. {comment['text']} (likes: {comment['likesCount']})")
 
             print("-" * 70)
+
+    def analyze_specific_content(self, contentId) :
+        load_s3_comment_data(contentId)
+        
 
     def run_pipeline(self):
         """전체 파이프라인 실행"""
