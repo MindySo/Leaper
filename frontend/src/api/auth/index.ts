@@ -1,2 +1,2 @@
 export { signupInfluencer, checkNicknameAvailability, deleteInfluencerAccount } from './influencer/signup'
-export { connectChannel, registerPlatformAccounts } from './influencer/channel'
+export { connectChannel, registerPlatformAccounts, deletePlatformAccount } from './influencer/channel'

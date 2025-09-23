@@ -1,11 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useUserInfo } from '../../../hooks/useUserInfo';
+import { useInfluencerAuth } from '../../../hooks/auth/influencer';
 import ChannelConnectModal from '../../auth/influencer/ChannelConnectModal';
 import '../../../styles/dashboard/UserProfileCard.css';
 
 const UserProfileCard: React.FC = () => {
   const { userInfo, platformAccounts, isLoading, error, fetchUserInfo } = useUserInfo();
+  const { updateProfile, isUpdating, updateError } = useInfluencerAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // 수정 모드 상태
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    nickname: '',
+    email: '',
+    bio: '',
+    birthDate: '',
+    gender: 'MALE' as 'MALE' | 'FEMALE',
+    profileImage: null as File | null
+  });
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const platforms = [
     { id: 'YOUTUBE', name: '유튜브', icon: '/images/youtube-logo.svg' },
@@ -23,6 +38,57 @@ const UserProfileCard: React.FC = () => {
 
   const handleModalClose = () => {
     setIsModalOpen(false);
+  };
+
+  // 수정 모드 시작
+  const handleEditStart = () => {
+    if (userInfo) {
+      setEditData({
+        nickname: userInfo.nickname || '',
+        email: userInfo.email || '',
+        bio: userInfo.bio || '',
+        birthDate: userInfo.birthday || '',
+        gender: (userInfo.gender as 'MALE' | 'FEMALE') || 'MALE',
+        profileImage: null
+      });
+      setIsEditing(true);
+    }
+  };
+
+  // 수정 취소
+  const handleEditCancel = () => {
+    setIsEditing(false);
+    setEditData({
+      nickname: '',
+      email: '',
+      bio: '',
+      birthDate: '',
+      gender: 'MALE',
+      profileImage: null
+    });
+  };
+
+  // 수정 저장
+  const handleEditSave = async () => {
+    const success = await updateProfile(editData);
+    if (success) {
+      setIsEditing(false);
+    }
+  };
+
+  // 파일 선택
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setEditData(prev => ({ ...prev, profileImage: file }));
+    }
+  };
+
+  // 프로필 이미지 클릭
+  const handleProfileImageClick = () => {
+    if (isEditing && fileInputRef.current) {
+      fileInputRef.current.click();
+    }
   };
 
   if (isLoading) {
@@ -50,42 +116,111 @@ const UserProfileCard: React.FC = () => {
   }
 
   return (
-    <div className="user-profile-card">
+    <div className={`user-profile-card ${isEditing ? 'editing' : ''}`}>
       <div className="card-header">
-        <button className="edit-button">수정</button>
+        {isEditing ? (
+          <div className="edit-buttons">
+            <button 
+              className="cancel-button" 
+              onClick={handleEditCancel}
+              disabled={isUpdating}
+            >
+              취소
+            </button>
+            <button 
+              className="save-button" 
+              onClick={handleEditSave}
+              disabled={isUpdating}
+            >
+              {isUpdating ? '저장 중...' : '저장'}
+            </button>
+          </div>
+        ) : (
+          <button className="edit-button" onClick={handleEditStart}>
+            수정
+          </button>
+        )}
       </div>
       
       <div className="profile-content">
         <div className="profile-top">
-          <div className="profile-image">
+          <div className="profile-image" onClick={handleProfileImageClick}>
             <img 
-              src={userInfo.influencerProfileImageUrl || "/images/avatar.png"} 
+              src={
+                editData.profileImage 
+                  ? URL.createObjectURL(editData.profileImage)
+                  : userInfo.influencerProfileImageUrl || "/images/avatar.png"
+              } 
               alt="프로필" 
             />
-            <div className="camera-icon">📷</div>
+            {isEditing && <div className="camera-icon">📷</div>}
           </div>
-          <div className="profile-nickname">{userInfo.nickname}</div>
+          <div className="profile-nickname">
+            {isEditing ? (
+              <input
+                type="text"
+                value={editData.nickname}
+                onChange={(e) => setEditData(prev => ({ ...prev, nickname: e.target.value }))}
+                className="edit-input"
+              />
+            ) : (
+              userInfo.nickname
+            )}
+          </div>
         </div>
         
         <div className="profile-bio">
           <textarea 
-            value={userInfo.bio}
-            readOnly
+            value={isEditing ? editData.bio : userInfo.bio}
+            readOnly={!isEditing}
+            onChange={isEditing ? (e) => setEditData(prev => ({ ...prev, bio: e.target.value })) : undefined}
             className="bio-textarea"
+            placeholder={isEditing ? "한 줄 소개를 입력하세요" : ""}
           />
         </div>
         
         <div className="profile-bottom">
           <div className="personal-info">
-            <h5 className="section-title">기본정보</h5>
+            <h5 className={`section-title ${isEditing ? 'editing' : ''}`}>기본정보</h5>
             <div className="info-item">
               <span className="label">EMAIL</span>
-              <span className="value">{userInfo.email}</span>
+              {isEditing ? (
+                <input
+                  type="email"
+                  value={editData.email}
+                  onChange={(e) => setEditData(prev => ({ ...prev, email: e.target.value }))}
+                  className="edit-input"
+                />
+              ) : (
+                <span className="value">{userInfo.email}</span>
+              )}
             </div>
             <div className="info-item">
               <span className="label">birth</span>
-              <span className="value">{userInfo.birthday}</span>
+              {isEditing ? (
+                <input
+                  type="date"
+                  value={editData.birthDate}
+                  onChange={(e) => setEditData(prev => ({ ...prev, birthDate: e.target.value }))}
+                  className="edit-input"
+                />
+              ) : (
+                <span className="value">{userInfo.birthday}</span>
+              )}
             </div>
+            {isEditing && (
+              <div className="info-item">
+                <span className="label">gender</span>
+                <select
+                  value={editData.gender}
+                  onChange={(e) => setEditData(prev => ({ ...prev, gender: e.target.value as 'MALE' | 'FEMALE' }))}
+                  className="edit-input"
+                >
+                  <option value="MALE">남성</option>
+                  <option value="FEMALE">여성</option>
+                </select>
+              </div>
+            )}
           </div>
           
           <div className="connected-accounts">
@@ -133,6 +268,22 @@ const UserProfileCard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 숨겨진 파일 입력 */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileSelect}
+        style={{ display: 'none' }}
+      />
+
+      {/* 에러 메시지 */}
+      {updateError && (
+        <div className="error-message">
+          {updateError}
+        </div>
+      )}
 
       {isModalOpen && (
         <ChannelConnectModal
