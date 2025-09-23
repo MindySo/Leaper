@@ -35,7 +35,6 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
 
   return (
     <div className="recent-posts">
-      <h3 className="posts-title">최신 게시물</h3>
       <div className="posts-grid">
         {posts.length > 0 ? (
           posts.map((post) => (
@@ -51,18 +50,20 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
                 />
                 <div className="overlay-text">{getOverlayText(post.contentType)}</div>
                 <div className="duration-badge">{formatDuration(post.durationSeconds)}</div>
-                <div className="post-date">{formatDate(post.publishedAt)}</div>
               </div>
               <div className="post-content">
                 <h4 className="post-title">{post.title}</h4>
                 <p className="post-description">{post.description}</p>
-                {post.tags.length > 0 && (
-                  <div className="post-tags">
-                    {post.tags.slice(0, 3).map((tag, index) => (
-                      <span key={index} className="tag">#{tag}</span>
-                    ))}
-                  </div>
-                )}
+                <div className="post-meta">
+                  <div className="post-date">{formatDate(post.publishedAt)}</div>
+                  {post.tags.length > 0 && (
+                    <div className="post-tags">
+                      {post.tags.slice(0, 3).map((tag, index) => (
+                        <span key={index} className="tag">#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ))
