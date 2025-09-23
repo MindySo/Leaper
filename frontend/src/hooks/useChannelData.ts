@@ -80,9 +80,9 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
                 totalViews: accountInsight?.totalViews || 0,
                 totalSubscribers: accountInsight?.platformTypeId === 'YOUTUBE' ? accountInsight?.totalFollowers : undefined,
                 totalFollowers: accountInsight?.platformTypeId === 'INSTAGRAM' ? accountInsight?.totalFollowers : undefined,
-                totalFollowing: accountInsight?.totalFollowing || 0,
                 totalNeighbors: accountInsight?.platformTypeId === 'NAVER' ? accountInsight?.totalFollowers : undefined,
-                totalPosts: accountInsight?.totalContents || 0
+                totalPosts: accountInsight?.totalContents || 0,
+                likeScore: accountInsight?.likeScore || 0
               },
               recentPosts
             };
@@ -99,7 +99,8 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
                 totalSubscribers: undefined,
                 totalFollowers: undefined,
                 totalNeighbors: undefined,
-                totalPosts: 0
+                totalPosts: 0,
+                likeScore: 0
               },
               recentPosts: []
             };

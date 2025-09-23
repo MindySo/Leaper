@@ -25,6 +25,7 @@ export interface ChannelStats {
   totalFollowers?: number;
   totalFollowing?: number;
   totalNeighbors?: number;
+  likeScore?: number;
 }
 
 // 채널 데이터 인터페이스
