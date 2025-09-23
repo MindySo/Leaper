@@ -5,7 +5,6 @@ import '../../styles/dashboard/InstagramDashboard.css';
 import MyPopularContent from './MyPopularContent';
 import InstagramTrends from './InstagramTrends';
 import AllContent from './AllContent';
-
 const InstagramDashboard: React.FC = () => {
   const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
   const { channelsData } = useChannelData(platformAccounts);
@@ -80,18 +79,28 @@ const InstagramDashboard: React.FC = () => {
             <h3 className="insta-card-title">호감도 수준</h3>
             <div className="insta-score-section">
               <div className="insta-score-display">
-                <span className="insta-score-number">95</span>
+                <span className="insta-score-number">
+                  {instagramData?.stats?.likeScore || 0}
+                </span>
                 <span className="insta-score-unit">점</span>
               </div>
               <div className="insta-score-bar">
                 <div
                   className="insta-score-fill"
-                  style={{ height: '95%' }}
+                  style={{ 
+                    height: `${Math.min((instagramData?.stats?.likeScore || 0), 100)}%` 
+                  }}
                 ></div>
               </div>
             </div>
             <p className="insta-score-desc">
-              내 게시물 대비 호감도가 높지 않은 편
+              {(() => {
+                const score = instagramData?.stats?.likeScore || 0;
+                if (score >= 80) return '내 게시물의 호감도가 매우 높습니다';
+                if (score >= 60) return '내 게시물의 호감도가 높은 편입니다';
+                if (score >= 40) return '내 게시물의 호감도가 보통입니다';
+                return '내 게시물의 호감도를 높여보세요';
+              })()}
             </p>
           </div>
 
@@ -135,6 +144,7 @@ const InstagramDashboard: React.FC = () => {
                     transform="rotate(-90 50 50)"
                   />
                 </svg>
+            
               </div>
               <div className="insta-chart-legend">
                 <div className="insta-legend-item">
@@ -172,6 +182,7 @@ const InstagramDashboard: React.FC = () => {
             <h3 className="insta-card-title">인스타그램 조회수 차트</h3>
             <div className="insta-line-chart">
               <svg viewBox="0 0 400 200" className="insta-chart-svg">
+                {/* 그리드 라인 */}
                 {[0, 1, 2, 3, 4].map(i => (
                   <line
                     key={i}
