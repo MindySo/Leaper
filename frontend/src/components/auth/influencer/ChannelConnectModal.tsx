@@ -25,7 +25,7 @@ const ChannelConnectModal = ({
     connectedChannels
   } = useChannelConnect();
 
-  const { platformAccounts } = useUserInfo();
+  const { platformAccounts, fetchUserInfo } = useUserInfo();
 
   // 카테고리 선택 상태 관리
   const [selectedCategories, setSelectedCategories] = useState<{[key: string]: CategoryId}>({});
@@ -117,6 +117,10 @@ const ChannelConnectModal = ({
         alert('채널 등록 중 오류가 발생했습니다.');
         return;
       }
+      
+      // 계정 등록 성공 후 사용자 정보 새로고침
+      console.log('계정 등록 완료, 사용자 정보 새로고침 중...');
+      await fetchUserInfo(true); // 강제 새로고침
     }
     
     onClose();
