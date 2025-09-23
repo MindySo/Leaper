@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useUserInfo, useChannelData } from '../../../hooks';
 import '../../../styles/dashboard/ConnectedAccountsCard.css';
 
@@ -12,6 +12,18 @@ interface AccountData {
 const ConnectedAccountsCard: React.FC = () => {
   const { platformAccounts } = useUserInfo();
   const { channelsData, isLoading } = useChannelData(platformAccounts);
+  const [isAnimated, setIsAnimated] = useState(false);
+
+  // 애니메이션 트리거
+  useEffect(() => {
+    if (channelsData && channelsData.length > 0 && !isLoading) {
+      const timer = setTimeout(() => {
+        setIsAnimated(true);
+      }, 300); // 컴포넌트 마운트 후 300ms 후 애니메이션 시작
+      
+      return () => clearTimeout(timer);
+    }
+  }, [channelsData, isLoading]);
 
   // 실제 연결된 계정 데이터로 변환
   const accountData: AccountData[] = React.useMemo(() => {
@@ -68,7 +80,7 @@ const ConnectedAccountsCard: React.FC = () => {
   const circumference = 2 * Math.PI * radius;
   
   let cumulativePercentage = 0;
-  const paths = accountDataWithPercentage.map((account) => {
+  const paths = accountDataWithPercentage.map((account, index) => {
     const strokeDasharray = `${(account.percentage / 100) * circumference} ${circumference}`;
     const strokeDashoffset = -((cumulativePercentage / 100) * circumference);
     cumulativePercentage += account.percentage;
@@ -77,6 +89,7 @@ const ConnectedAccountsCard: React.FC = () => {
       ...account,
       strokeDasharray,
       strokeDashoffset,
+      animationDelay: index * 0.2, // 각 섹션마다 0.2초씩 지연
     };
   });
 
@@ -125,10 +138,17 @@ const ConnectedAccountsCard: React.FC = () => {
                 fill="none"
                 stroke={path.color}
                 strokeWidth={strokeWidth}
-                strokeDasharray={path.strokeDasharray}
-                strokeDashoffset={path.strokeDashoffset}
-                strokeLinecap="round"
+                strokeDasharray={isAnimated ? path.strokeDasharray : `0 ${circumference}`}
+                strokeDashoffset={isAnimated ? path.strokeDashoffset : -circumference}
+                strokeLinecap="butt"
                 transform="rotate(-90 70 70)"
+                className="donut-segment"
+                style={{
+                  '--target-dasharray': path.strokeDasharray,
+                  '--target-dashoffset': path.strokeDashoffset,
+                  animationDelay: `${path.animationDelay}s`,
+                  animationPlayState: isAnimated ? 'running' : 'paused'
+                } as React.CSSProperties}
               />
             ))}
           </svg>

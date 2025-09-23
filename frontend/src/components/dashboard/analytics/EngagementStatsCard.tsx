@@ -1,10 +1,22 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useUserInfo, useChannelData } from '../../../hooks';
 import '../../../styles/dashboard/EngagementStatsCard.css';
 
 const EngagementStatsCard: React.FC = () => {
   const { platformAccounts } = useUserInfo();
   const { channelsData, isLoading } = useChannelData(platformAccounts);
+  const [isAnimated, setIsAnimated] = useState(false);
+
+  // 애니메이션 트리거
+  useEffect(() => {
+    if (channelsData && channelsData.length > 0 && !isLoading) {
+      const timer = setTimeout(() => {
+        setIsAnimated(true);
+      }, 500); // 컴포넌트 마운트 후 500ms 후 애니메이션 시작
+      
+      return () => clearTimeout(timer);
+    }
+  }, [channelsData, isLoading]);
 
   // 실제 연결된 계정의 호감도 데이터 가져오기
   const engagementData = React.useMemo(() => {
@@ -75,10 +87,11 @@ const EngagementStatsCard: React.FC = () => {
               <div className="platform-label">{item.platformName}</div>
               <div className="bar-container">
                 <div 
-                  className="engagement-bar" 
+                  className={`engagement-bar ${isAnimated ? 'animated' : ''}`}
                   style={{ 
-                    width: `${item.likeScore}%`,
-                    backgroundColor: getBarColor(item.platformType)
+                    width: isAnimated ? `${item.likeScore}%` : '0%',
+                    backgroundColor: getBarColor(item.platformType),
+                    animationDelay: `${index * 0.2}s`
                   }} 
                 />
               </div>
