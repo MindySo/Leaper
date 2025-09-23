@@ -22,3 +22,11 @@ export const getDailyAccountInsight = async (influencerId: number) => {
   console.log(`📥 API 응답 (인사이트):`, response.data);
   return response.data;
 };
+
+// 나의 인기 게시물 조회
+export const getDailyMyPopularContent = async (platformAccountId: number) => {
+  console.log(`🌐 API 호출: GET /insight/dailyMyPopularContent/platformAccount/${platformAccountId}`);
+  const response = await apiClient.get(`/insight/dailyMyPopularContent/platformAccount/${platformAccountId}`);
+  console.log(`📥 API 응답 (인기 게시물):`, response.data);
+  return response.data;
+};

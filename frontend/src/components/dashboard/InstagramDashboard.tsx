@@ -1,10 +1,27 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useUserInfo } from '../../hooks/useUserInfo';
+import { useChannelData } from '../../hooks/useChannelData';
 import '../../styles/dashboard/InstagramDashboard.css';
 import MyPopularContent from './MyPopularContent';
 import InstagramTrends from './InstagramTrends';
 import AllContent from './AllContent';
 
 const InstagramDashboard: React.FC = () => {
+  const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
+  const { channelsData } = useChannelData(platformAccounts);
+
+  useEffect(() => {
+    fetchUserInfo();
+  }, [fetchUserInfo]);
+
+  // 인스타그램 계정 및 데이터
+  const instagramAccount = platformAccounts.find(
+    account => account.platformTypeId === 'INSTAGRAM'
+  );
+  const instagramData = channelsData.find(
+    channel => channel.platformType === 'INSTAGRAM'
+  );
+
   return (
     <div className="insta-dash-container">
       <div className="insta-dash-layout">
@@ -12,24 +29,48 @@ const InstagramDashboard: React.FC = () => {
         <div className="insta-dash-left">
           {/* 프로필 이미지 카드 */}
           <div className="insta-card insta-image-card">
+            {instagramAccount?.accountProfileImageUrl || userInfo?.influencerProfileImageUrl ? (
+              <img
+                src={
+                  instagramAccount?.accountProfileImageUrl ||
+                  userInfo?.influencerProfileImageUrl
+                }
+                alt="프로필 이미지"
+                className="insta-profile-img"
+              />
+            ) : (
+              <div className="insta-no-image">이미지 없음</div>
+            )}
           </div>
 
           {/* 프로필 정보 카드 */}
           <div className="insta-card insta-info-card">
-            <h2 className="insta-profile-name">WWS_min</h2>
-            <p className="insta-profile-category">IT 크리에이터</p>
+            <h2 className="insta-profile-name">
+              {instagramAccount?.accountNickname ||
+                userInfo?.nickname ||
+                'Unknown'}
+            </h2>
+            <p className="insta-profile-category">
+              {userInfo?.bio || 'IT 크리에이터'}
+            </p>
             <div className="insta-stats">
               <div className="insta-stat">
                 <span className="insta-stat-label">팔로워</span>
-                <span className="insta-stat-value">323</span>
+                <span className="insta-stat-value">
+                  {instagramData?.stats?.totalFollowers?.toLocaleString() || '0'}
+                </span>
               </div>
               <div className="insta-stat">
                 <span className="insta-stat-label">팔로잉</span>
-                <span className="insta-stat-value">323</span>
+                <span className="insta-stat-value">
+                  {instagramData?.stats?.totalFollowing?.toLocaleString() || '0'}
+                </span>
               </div>
               <div className="insta-stat">
                 <span className="insta-stat-label">게시물</span>
-                <span className="insta-stat-value">323</span>
+                <span className="insta-stat-value">
+                  {instagramData?.stats?.totalPosts?.toLocaleString() || '0'}
+                </span>
               </div>
             </div>
           </div>
@@ -43,10 +84,15 @@ const InstagramDashboard: React.FC = () => {
                 <span className="insta-score-unit">점</span>
               </div>
               <div className="insta-score-bar">
-                <div className="insta-score-fill" style={{ height: '95%' }}></div>
+                <div
+                  className="insta-score-fill"
+                  style={{ height: '95%' }}
+                ></div>
               </div>
             </div>
-            <p className="insta-score-desc">내 게시물 대비 호감도가 높지 않은 편</p>
+            <p className="insta-score-desc">
+              내 게시물 대비 호감도가 높지 않은 편
+            </p>
           </div>
 
           {/* 컨텐츠 유형 분석 카드 */}
@@ -92,17 +138,26 @@ const InstagramDashboard: React.FC = () => {
               </div>
               <div className="insta-chart-legend">
                 <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#8B5FBF' }}></span>
+                  <span
+                    className="insta-legend-dot"
+                    style={{ backgroundColor: '#8B5FBF' }}
+                  ></span>
                   <span className="insta-legend-text">콘텐츠</span>
                   <span className="insta-legend-percent">45%</span>
                 </div>
                 <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#A78BFA' }}></span>
+                  <span
+                    className="insta-legend-dot"
+                    style={{ backgroundColor: '#A78BFA' }}
+                  ></span>
                   <span className="insta-legend-text">일상</span>
                   <span className="insta-legend-percent">32%</span>
                 </div>
                 <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#C4B5FD' }}></span>
+                  <span
+                    className="insta-legend-dot"
+                    style={{ backgroundColor: '#C4B5FD' }}
+                  ></span>
                   <span className="insta-legend-text">기타</span>
                   <span className="insta-legend-percent">23%</span>
                 </div>
@@ -117,7 +172,6 @@ const InstagramDashboard: React.FC = () => {
             <h3 className="insta-card-title">인스타그램 조회수 차트</h3>
             <div className="insta-line-chart">
               <svg viewBox="0 0 400 200" className="insta-chart-svg">
-                {/* 그리드 라인 */}
                 {[0, 1, 2, 3, 4].map(i => (
                   <line
                     key={i}
@@ -129,17 +183,13 @@ const InstagramDashboard: React.FC = () => {
                     strokeWidth="1"
                   />
                 ))}
-
-                {/* 차트 라인들 */}
                 <polyline
                   fill="none"
                   stroke="#9CA3AF"
                   strokeWidth="2"
                   points="40,160 70,150 100,140 130,130 160,120 190,110 220,100 250,90 280,80 310,70 340,60 360,50"
                 />
-
-                {/* X축 라벨 */}
-                {['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((month, index) => (
+                {['01','02','03','04','05','06','07','08','09','10','11','12'].map((month, index) => (
                   <text
                     key={index}
                     x={40 + index * 27}
@@ -152,10 +202,12 @@ const InstagramDashboard: React.FC = () => {
                   </text>
                 ))}
               </svg>
-
               <div className="insta-chart-legend">
                 <div className="insta-legend-item">
-                  <span className="insta-legend-dot" style={{ backgroundColor: '#9CA3AF' }}></span>
+                  <span
+                    className="insta-legend-dot"
+                    style={{ backgroundColor: '#9CA3AF' }}
+                  ></span>
                   <span className="insta-legend-text">인스타</span>
                 </div>
               </div>
