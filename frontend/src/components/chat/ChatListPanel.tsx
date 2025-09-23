@@ -23,21 +23,40 @@ const ChatListPanel: React.FC<ChatListPanelProps> = ({
   selectedChatRoomId,
   onChatRoomSelect
 }) => {
+  // 시간 포맷 함수
+  const formatTime = (timeString: string) => {
+    if (!timeString) return '';
+
+    try {
+      const date = new Date(timeString);
+      const now = new Date();
+      const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
+
+      if (diffInHours < 24) {
+        // 24시간 이내: 시:분 형태
+        return date.toLocaleTimeString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      } else if (diffInHours < 24 * 7) {
+        // 1주일 이내: 요일
+        return date.toLocaleDateString('ko-KR', { weekday: 'short' });
+      } else {
+        // 그 이상: 월/일
+        return date.toLocaleDateString('ko-KR', {
+          month: 'numeric',
+          day: 'numeric'
+        });
+      }
+    } catch {
+      return '';
+    }
+  };
   return (
     <div className="chat-list-panel">
       <div className="chat-list-header">
         <h2 className="chat-list-title">채팅</h2>
-        <div className="chat-list-actions">
-          <button className="new-chat-btn">+</button>
-        </div>
-      </div>
-
-      <div className="chat-list-search">
-        <input
-          type="text"
-          placeholder="채팅방 검색..."
-          className="chat-search-input"
-        />
       </div>
 
       <div className="chat-list">
@@ -48,25 +67,33 @@ const ChatListPanel: React.FC<ChatListPanelProps> = ({
             onClick={() => onChatRoomSelect(chatRoom.id)}
           >
             <div className="chat-avatar-container">
-              <img
-                src={chatRoom.partnerAvatar || '/default-avatar.png'}
-                alt={chatRoom.partnerName}
+              {chatRoom.partnerAvatar ? (
+                <img
+                  src={chatRoom.partnerAvatar}
+                  alt={chatRoom.partnerName}
+                  className="chat-avatar"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const fallback = target.nextSibling as HTMLDivElement;
+                    if (fallback) fallback.style.display = 'flex';
+                  }}
+                />
+              ) : null}
+              <div
                 className="chat-avatar"
-              />
+                style={{ display: chatRoom.partnerAvatar ? 'none' : 'flex' }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+              </div>
               {chatRoom.isOnline && <div className="online-indicator" />}
             </div>
 
             <div className="chat-content">
-              <div className="chat-header">
-                <span className="chat-name">{chatRoom.partnerName}</span>
-                <span className="chat-time">{chatRoom.lastMessageTime}</span>
-              </div>
-              <div className="chat-preview">
-                <span className="chat-last-message">{chatRoom.lastMessage || '메시지가 없습니다'}</span>
-                {chatRoom.unreadCount > 0 && (
-                  <span className="unread-badge">{chatRoom.unreadCount}</span>
-                )}
-              </div>
+              <span className="chat-name">{chatRoom.partnerName}</span>
+              <span className="chat-time">{formatTime(chatRoom.lastMessageTime)}</span>
             </div>
           </div>
         ))}
