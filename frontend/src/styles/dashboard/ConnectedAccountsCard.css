@@ -44,23 +44,28 @@
   transition: transform 0.3s ease;
 }
 
-.donut-chart:hover svg {
-  transform: scale(1.05);
+.donut-segment {
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: drawDonutSegment 1.2s ease-out forwards;
+  animation-play-state: paused;
 }
 
-.donut-chart svg circle {
-  transition: stroke-dasharray 0.8s ease-in-out;
-  animation: drawCircle 1.5s ease-in-out;
-}
-
-@keyframes drawCircle {
+@keyframes drawDonutSegment {
   0% {
     stroke-dasharray: 0 377;
+    stroke-dashoffset: -377;
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
   }
   100% {
-    stroke-dasharray: var(--target-dasharray) 377;
+    stroke-dasharray: var(--target-dasharray, 0) 377;
+    stroke-dashoffset: var(--target-dashoffset, -377);
+    opacity: 1;
   }
 }
+
 
 .donut-center {
   position: absolute;
@@ -105,13 +110,6 @@
   gap: 12px;
   padding: 8px 12px;
   border-radius: 8px;
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.legend-item:hover {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  transform: translateX(4px);
 }
 
 .legend-color {
@@ -157,4 +155,11 @@
   border-radius: 12px;
   min-width: 32px;
   text-align: center;
+}
+
+.legend-note {
+  font-size: 10px;
+  color: #6c757d;
+  font-weight: 500;
+  font-style: italic;
 }

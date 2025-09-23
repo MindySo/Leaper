@@ -54,8 +54,26 @@
 .engagement-bar {
   height: 100%;
   border-radius: 12px;
-  transition: width 0.3s ease;
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
+  width: 0%;
+}
+
+.engagement-bar.animated {
+  animation: fillBar 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fillBar {
+  0% {
+    width: 0%;
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .engagement-bar::after {
