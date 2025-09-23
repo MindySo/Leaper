@@ -1,0 +1,1 @@
+export { useTrendKeywords } from './useTrendKeywords';
