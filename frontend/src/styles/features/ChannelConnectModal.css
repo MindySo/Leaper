@@ -146,6 +146,36 @@
   color: #111827;
 }
 
+/* Channel Actions */
+.channel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.category-select {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 140px;
+}
+
+.category-select:hover {
+  border-color: #9ca3af;
+}
+
+.category-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
 /* Modal Footer */
 .modal-footer {
   padding: 24px 32px 32px 32px;
@@ -221,6 +251,16 @@
   
   .channel-name {
     font-size: 14px;
+  }
+  
+  .channel-actions {
+    gap: 6px;
+  }
+  
+  .category-select {
+    min-width: 120px;
+    font-size: 13px;
+    padding: 6px 10px;
   }
   
   .modal-footer {

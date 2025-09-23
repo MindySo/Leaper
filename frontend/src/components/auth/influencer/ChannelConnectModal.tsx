@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Button } from '../../common';
 import { useChannelConnect } from '../../../hooks/auth';
+import { CATEGORIES, type CategoryId } from '../../../types/category';
 import '../../../styles/features/ChannelConnectModal.css';
 
 interface ChannelConnectModalProps {
@@ -21,6 +23,9 @@ const ChannelConnectModal = ({
     connectedChannels
   } = useChannelConnect();
 
+  // 카테고리 선택 상태 관리
+  const [selectedCategories, setSelectedCategories] = useState<{[key: string]: CategoryId}>({});
+
 
 
   if (!isOpen) return null;
@@ -38,14 +43,46 @@ const ChannelConnectModal = ({
     }
   };
 
+  const handleCategorySelect = (platformTypeId: string, categoryId: CategoryId) => {
+    setSelectedCategories(prev => ({
+      ...prev,
+      [platformTypeId]: categoryId
+    }));
+  };
+
   const handleStart = async () => {
     console.log('시작하기');
     
     // 연결된 채널 데이터가 있으면 서버에 등록
     if (Object.keys(connectedChannels).length > 0) {
-      console.log('서버에 등록할 채널 데이터:', connectedChannels);
+      // 카테고리가 선택되지 않은 채널이 있는지 확인
+      const missingCategories = [];
+      Object.keys(connectedChannels).forEach(platformTypeId => {
+        if (!selectedCategories[platformTypeId]) {
+          missingCategories.push(platformTypeId);
+        }
+      });
       
-      const success = await registerChannels(connectedChannels);
+      if (missingCategories.length > 0) {
+        alert('모든 연결된 채널에 대해 카테고리를 선택해주세요.');
+        return;
+      }
+      
+      // 카테고리 정보를 포함한 채널 데이터 생성
+      const channelsWithCategories = { ...connectedChannels };
+      Object.keys(channelsWithCategories).forEach(platformTypeId => {
+        const key = platformTypeId as keyof typeof channelsWithCategories;
+        if (channelsWithCategories[key]) {
+          channelsWithCategories[key] = channelsWithCategories[key]!.map((channel: any) => ({
+            ...channel,
+            categoryTypeId: selectedCategories[platformTypeId]
+          }));
+        }
+      });
+      
+      console.log('서버에 등록할 채널 데이터:', channelsWithCategories);
+      
+      const success = await registerChannels(channelsWithCategories);
       
       if (!success) {
         alert('채널 등록 중 오류가 발생했습니다.');
@@ -88,18 +125,34 @@ const ChannelConnectModal = ({
               </div>
               <span className="channel-name">유튜브</span>
             </div>
-            <Button
-              variant="outline"
-              size="small"
-              onClick={() => handleChannelConnect('google-connect')}
-              disabled={isLoading}
-            >
-              {isLoading ? '연결 중...' : 
-                connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
-                  ? `${connectedChannels.YOUTUBE[0].accountNickname} (연결됨)`
-                  : '계정 연결하기'
-              }
-            </Button>
+            <div className="channel-actions">
+              <Button
+                variant="outline"
+                size="small"
+                onClick={() => handleChannelConnect('google-connect')}
+                disabled={isLoading}
+              >
+                {isLoading ? '연결 중...' : 
+                  connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
+                    ? `${connectedChannels.YOUTUBE[0].accountNickname} (연결됨)`
+                    : '계정 연결하기'
+                }
+              </Button>
+              {connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0 && (
+                <select
+                  value={selectedCategories.YOUTUBE || ''}
+                  onChange={(e) => handleCategorySelect('YOUTUBE', parseInt(e.target.value) as CategoryId)}
+                  className="category-select"
+                >
+                  <option value="">카테고리 선택</option>
+                  {CATEGORIES.map(category => (
+                    <option key={category.id} value={category.id}>
+                      {category.emoji} {category.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
 
           {/* Instagram */}
@@ -112,18 +165,34 @@ const ChannelConnectModal = ({
               </div>
               <span className="channel-name">인스타</span>
             </div>
-            <Button
-              variant="outline"
-              size="small"
-              onClick={() => handleChannelConnect('instagram-connect')}
-              disabled={isLoading}
-            >
-              {isLoading ? '연결 중...' : 
-                connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0
-                  ? `${connectedChannels.INSTAGRAM[0].accountNickname} (연결됨)`
-                  : '계정 연결하기'
-              }
-            </Button>
+            <div className="channel-actions">
+              <Button
+                variant="outline"
+                size="small"
+                onClick={() => handleChannelConnect('instagram-connect')}
+                disabled={isLoading}
+              >
+                {isLoading ? '연결 중...' : 
+                  connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0
+                    ? `${connectedChannels.INSTAGRAM[0].accountNickname} (연결됨)`
+                    : '계정 연결하기'
+                }
+              </Button>
+              {connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0 && (
+                <select
+                  value={selectedCategories.INSTAGRAM || ''}
+                  onChange={(e) => handleCategorySelect('INSTAGRAM', parseInt(e.target.value) as CategoryId)}
+                  className="category-select"
+                >
+                  <option value="">카테고리 선택</option>
+                  {CATEGORIES.map(category => (
+                    <option key={category.id} value={category.id}>
+                      {category.emoji} {category.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
 
           {/* Naver */}
@@ -134,18 +203,34 @@ const ChannelConnectModal = ({
               </div>
               <span className="channel-name">네이버</span>
             </div>
-            <Button
-              variant="outline"
-              size="small"
-              onClick={() => handleChannelConnect('NAVER')}
-              disabled={isLoading}
-            >
-              {isLoading ? '연결 중...' : 
-                connectedChannels.NAVER && connectedChannels.NAVER.length > 0
-                  ? `${connectedChannels.NAVER[0].accountNickname} (연결됨)`
-                  : '계정 연결하기'
-              }
-            </Button>
+            <div className="channel-actions">
+              <Button
+                variant="outline"
+                size="small"
+                onClick={() => handleChannelConnect('naver-connect')}
+                disabled={isLoading}
+              >
+                {isLoading ? '연결 중...' : 
+                  connectedChannels.NAVER && connectedChannels.NAVER.length > 0
+                    ? `${connectedChannels.NAVER[0].accountNickname} (연결됨)`
+                    : '계정 연결하기'
+                }
+              </Button>
+              {connectedChannels.NAVER && connectedChannels.NAVER.length > 0 && (
+                <select
+                  value={selectedCategories.NAVER || ''}
+                  onChange={(e) => handleCategorySelect('NAVER', parseInt(e.target.value) as CategoryId)}
+                  className="category-select"
+                >
+                  <option value="">카테고리 선택</option>
+                  {CATEGORIES.map(category => (
+                    <option key={category.id} value={category.id}>
+                      {category.emoji} {category.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
         </div>
 

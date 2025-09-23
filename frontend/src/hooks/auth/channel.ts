@@ -5,6 +5,7 @@ import type {
   PlatformAccountRequest,
   ChannelAccount
 } from '../../types/auth';
+import type { CategoryId } from '../../types/category';
 
 interface UseChannelConnectReturn {
   // 채널 연결 관련
@@ -84,7 +85,8 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
               accountNickname: channel.accountNickname,
               accountUrl: channel.accountUrl,
               accountProfileImageUrl: channel.accountProfileImageUrl,
-              externalAccountId: channel.externalAccountId
+              externalAccountId: channel.externalAccountId,
+              categoryTypeId: channel.categoryTypeId || (10 as CategoryId) // 기본값: 기타
             });
           });
         }
