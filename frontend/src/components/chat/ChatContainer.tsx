@@ -4,6 +4,7 @@ import ChatListPanel from './ChatListPanel';
 import ChatRoomPanel from './ChatRoomPanel';
 import { useChat } from '../../hooks/useChat';
 import { useUserStore } from '../../store/userStore';
+import { useUserInfo } from '../../hooks/useUserInfo';
 import '../../styles/chat/ChatContainer.css';
 import type { Message, ChatRoom, User } from '../../types/chat';
 
@@ -19,13 +20,32 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
 }) => {
   const location = useLocation();
   const { userInfo } = useUserStore();
+  const { fetchUserInfo } = useUserInfo();
 
-  // 실제 로그인한 사용자 정보 사용 (props가 있으면 우선 사용)
+  // JWT 토큰에서 사용자 정보 추출
+  const getTokenInfo = () => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) return { userId: null, userRole: null, payload: null };
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      console.log('JWT payload:', payload); // 디버깅용
+      return {
+        userId: payload.sub ? parseInt(payload.sub) : null,
+        userRole: payload.scope?.replace('ROLE_', '') as 'INFLUENCER' | 'ADVERTISER' | null,
+        payload
+      };
+    } catch {
+      return { userId: null, userRole: null, payload: null };
+    }
+  };
+
+  const { userId: tokenUserId, userRole: tokenUserRole } = getTokenInfo();
   const userIdFromStorage = localStorage.getItem('userId');
   const userRoleFromStorage = localStorage.getItem('userRole') as 'INFLUENCER' | 'ADVERTISER' | null;
 
-  const userId = propUserId ?? (userIdFromStorage ? parseInt(userIdFromStorage) : null);
-  const userRole = propUserRole ?? userRoleFromStorage;
+  const userId = propUserId ?? tokenUserId ?? (userIdFromStorage ? parseInt(userIdFromStorage) : null);
+  const userRole = propUserRole ?? tokenUserRole ?? userRoleFromStorage;
 
   console.log('ChatContainer - 사용자 정보:', {
     userId,
@@ -33,7 +53,11 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
     propUserId,
     propUserRole,
     userIdFromStorage,
-    userRoleFromStorage
+    userRoleFromStorage,
+    userInfo,
+    tokenUserId,
+    tokenUserRole,
+    accessToken: localStorage.getItem('accessToken')?.substring(0, 50) + '...'
   });
 
   // 로그인 정보가 없으면 에러 표시
@@ -88,14 +112,15 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
     }
   }, [location.state]);
 
-  // 마운트 시 방 목록 로드 (토큰이 있을 때만)
+  // 마운트 시 사용자 정보 및 방 목록 로드 (토큰이 있을 때만)
   useEffect(() => {
     if (!isAuthenticated) {
       console.warn('no accessToken; please login first');
       return;
     }
+    fetchUserInfo(); // 사용자 정보 로드
     loadChatRooms();
-  }, [isAuthenticated, loadChatRooms]);
+  }, [isAuthenticated, loadChatRooms, fetchUserInfo]);
 
   // 선택한 파트너와 자동 연결 (URL로 넘어온 partnerId가 있을 때)
   useEffect(() => {
