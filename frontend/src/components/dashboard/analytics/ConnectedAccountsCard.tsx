@@ -19,11 +19,13 @@ const ConnectedAccountsCard: React.FC = () => {
       return [];
     }
 
-          const platformColors = {
-            'YOUTUBE': '#EE3E37',
-            'INSTAGRAM': '#6C4FE5',
-            'NAVER': '#03C75A'
-          };
+    console.log('🔍 ConnectedAccountsCard - channelsData:', channelsData);
+
+    const platformColors = {
+      'YOUTUBE': '#EE3E37',
+      'INSTAGRAM': '#6C4FE5',
+      'NAVER': '#03C75A'
+    };
 
     const platformNames = {
       'YOUTUBE': '유튜브',
@@ -31,20 +33,33 @@ const ConnectedAccountsCard: React.FC = () => {
       'NAVER': '네이버'
     };
 
-    return channelsData.map((channel) => ({
-      name: platformNames[channel.platformType as keyof typeof platformNames] || channel.platformType,
-      value: channel.stats.totalViews || 0,
-      percentage: 0, // 아래에서 계산
-      color: platformColors[channel.platformType as keyof typeof platformColors] || '#999999'
-    }));
+    const mappedData = channelsData.map((channel) => {
+      const totalViews = channel.stats.totalViews || 0;
+      console.log(`📊 ${channel.platformType} - totalViews:`, totalViews, 'type:', typeof totalViews);
+      
+      return {
+        name: platformNames[channel.platformType as keyof typeof platformNames] || channel.platformType,
+        value: totalViews,
+        percentage: 0, // 아래에서 계산
+        color: platformColors[channel.platformType as keyof typeof platformColors] || '#999999'
+      };
+    });
+
+    console.log('🎯 ConnectedAccountsCard - mappedData:', mappedData);
+    return mappedData;
   }, [channelsData]);
 
-  const totalValue = accountData.reduce((sum, account) => sum + account.value, 0);
+  const totalValue = accountData.reduce((sum, account) => {
+    console.log(`➕ 합산: ${account.name} = ${account.value} (누적: ${sum} + ${account.value} = ${sum + account.value})`);
+    return sum + account.value;
+  }, 0);
+  
+  console.log('🎯 ConnectedAccountsCard - totalValue:', totalValue);
 
-  // 백분율 계산
+  // 백분율 계산 (소수점 첫째 자리까지)
   const accountDataWithPercentage = accountData.map(account => ({
     ...account,
-    percentage: totalValue > 0 ? Math.round((account.value / totalValue) * 100) : 0
+    percentage: totalValue > 0 ? Math.round((account.value / totalValue) * 100 * 10) / 10 : 0
   }));
 
   // 도넛 차트를 위한 SVG 경로 계산

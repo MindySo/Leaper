@@ -156,24 +156,42 @@
 
 .category-select {
   padding: 8px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #8B5CF6;
   border-radius: 8px;
-  background: white;
+  background: rgba(139, 92, 246, 0.1);
   font-size: 14px;
-  color: #374151;
+  font-weight: 600;
+  color: #4C1D95;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 140px;
+  transition: all 0.3s ease;
+  min-width: fit-content;
+  box-sizing: border-box;
 }
 
 .category-select:hover {
-  border-color: #9ca3af;
+  background: #8B5CF6;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
 
 .category-select:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  background: #8B5CF6;
+  color: white;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+/* 드롭다운 옵션 스타일 */
+.category-select option {
+  background: white;
+  color: #374151;
+  padding: 8px 12px;
+  font-weight: 500;
+}
+
+.category-select option:hover {
+  background: #f3f4f6;
 }
 
 /* Modal Footer */
@@ -184,9 +202,9 @@
 
 .start-button {
   width: 100%;
-  background: #3b82f6;
+  background: #8B5CF6;
   border: none;
-  color: white;
+  color: #ffffff;
   font-size: 16px;
   font-weight: 600;
   padding: 16px 24px;
@@ -196,9 +214,9 @@
 }
 
 .start-button:hover {
-  background: #2563eb;
+  background: #7c3aed;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
 }
 
 .start-button:active {
@@ -258,9 +276,8 @@
   }
   
   .category-select {
-    min-width: 120px;
     font-size: 13px;
-    padding: 6px 10px;
+    padding: 6px 8px;
   }
   
   .modal-footer {
