@@ -1,0 +1,384 @@
+import mysql.connector
+from mysql.connector import Error, pooling
+import os
+import sqlite3
+import json
+from datetime import datetime
+import threading
+from contextlib import contextmanager
+
+class MySQLConnector:
+    """MySQL 연결 관리 클래스 - 디버깅 강화 버전"""
+    
+    def __init__(self, use_pool=True, pool_size=5):
+        self.connection_config = {
+            'host': os.getenv('MYSQL_HOST', 'localhost'),
+            'user': os.getenv('MYSQL_USER', 'root'),
+            'password': os.getenv('MYSQL_PASSWORD', ''),
+            'database': os.getenv('MYSQL_DATABASE', 'test'),
+            'charset': 'utf8mb4',
+            'collation': 'utf8mb4_unicode_ci',
+            'port': int(os.getenv('MYSQL_PORT', 3306)),
+            'autocommit': False,
+            'connection_timeout': 10,
+            'raise_on_warnings': True
+        }
+        
+        print(f"🔍 MySQL connection config:")
+        print(f"  Host: {self.connection_config['host']}")
+        print(f"  Port: {self.connection_config['port']}")
+        print(f"  User: {self.connection_config['user']}")
+        print(f"  Database: {self.connection_config['database']}")
+        
+        self.use_pool = use_pool
+        self.pool_size = pool_size
+        self.connection_pool = None
+        self.single_connection = None
+        self.is_connected = False
+        self.fallback_db = None
+        
+        # 연결 시도
+        if not self.connect():
+            print("MySQL connection failed, setting up SQLite fallback...")
+            self.setup_sqlite_fallback()
+    
+    def connect(self):
+        """MySQL 연결"""
+        try:
+            print(f"🔄 Attempting MySQL connection...")
+            
+            if self.use_pool:
+                # 커넥션 풀 사용
+                pool_config = self.connection_config.copy()
+                pool_config.update({
+                    'pool_name': 'mysql_pool',
+                    'pool_size': self.pool_size,
+                    'pool_reset_session': True
+                })
+                
+                print(f"🔄 Creating connection pool...")
+                self.connection_pool = pooling.MySQLConnectionPool(**pool_config)
+                print(f"SUCCESS: MySQL connection pool created (size: {self.pool_size})")
+                
+                # 풀에서 실제 연결 테스트
+                print(f"🔄 Testing pool connection...")
+                try:
+                    test_conn = self.connection_pool.get_connection()
+                    if test_conn:
+                        print("✅ Successfully got connection from pool")
+                        test_conn.close()  # 풀에 반환
+                    else:
+                        print("❌ Failed to get connection from pool")
+                        return False
+                except Exception as pool_error:
+                    print(f"❌ Pool connection error: {pool_error}")
+                    return False
+                    
+            else:
+                # 단일 연결 사용
+                print(f"🔄 Creating single connection...")
+                self.single_connection = mysql.connector.connect(**self.connection_config)
+                print("SUCCESS: MySQL single connection established")
+            
+            # 연결 테스트
+            if self.test_connection():
+                self.is_connected = True
+                print("✅ MySQL connection test passed")
+                return True
+            else:
+                print("❌ MySQL connection test failed")
+                return False
+                
+        except Error as e:
+            print(f"❌ MySQL Error: {e}")
+            self._handle_connection_error(e)
+            return False
+        except Exception as e:
+            print(f"❌ Unexpected error: {e}")
+            return False
+    
+    def test_connection(self):
+        """연결 테스트"""
+        try:
+            print("🔄 Testing database connection...")
+            with self.get_connection() as conn:
+                if conn is None:
+                    print("❌ Connection test failed: No connection available")
+                    return False
+                    
+                print("✅ Got connection, executing test query...")
+                cursor = conn.cursor()
+                cursor.execute("SELECT 1 as test")
+                result = cursor.fetchone()
+                cursor.close()
+                
+                print(f"✅ Test query result: {result}")
+                return True
+                
+        except Exception as e:
+            print(f"❌ Connection test failed: {e}")
+            return False
+    
+    @contextmanager
+    def get_connection(self):
+        """컨텍스트 매니저로 연결 관리"""
+        conn = None
+        try:
+            if self.is_connected:
+                print("🔄 Getting MySQL connection...")
+                if self.use_pool and self.connection_pool:
+                    try:
+                        conn = self.connection_pool.get_connection()
+                        print(f"✅ Got connection from pool: {conn is not None}")
+                    except Exception as e:
+                        print(f"❌ Failed to get connection from pool: {e}")
+                        conn = None
+                elif not self.use_pool and self.single_connection:
+                    conn = self.single_connection
+                    print(f"✅ Using single connection: {conn is not None}")
+                else:
+                    print("❌ No valid MySQL connection configuration")
+                    conn = None
+            else:
+                # Fallback to SQLite
+                print("🔄 Using SQLite fallback...")
+                conn = self.fallback_db
+            
+            yield conn
+            
+        except Exception as e:
+            print(f"❌ Connection context error: {e}")
+            if conn:
+                try:
+                    conn.rollback()
+                except:
+                    pass
+            raise e
+        finally:
+            if conn and self.use_pool and self.is_connected:
+                try:
+                    conn.close()  # 풀에 반환
+                    print("✅ Connection returned to pool")
+                except:
+                    pass
+    
+    def execute_query(self, query, params=None, fetch=False, fetchall=False):
+        """쿼리 실행"""
+        try:
+            print(f"🔄 Executing query: {query[:50]}...")
+            with self.get_connection() as conn:
+                if conn is None:
+                    raise Exception("No database connection available")
+                    
+                cursor = conn.cursor()
+                
+                if params:
+                    cursor.execute(query, params)
+                else:
+                    cursor.execute(query)
+                
+                result = None
+                if fetch:
+                    result = cursor.fetchone()
+                elif fetchall:
+                    result = cursor.fetchall()
+                
+                conn.commit()
+                cursor.close()
+                print(f"✅ Query executed successfully")
+                return result
+                
+        except Exception as e:
+            print(f"❌ Execute query error: {e}")
+            raise e
+    
+    def execute_many(self, query, data_list):
+        """배치 쿼리 실행"""
+        try:
+            print(f"🔄 Executing batch query with {len(data_list)} items...")
+            with self.get_connection() as conn:
+                if conn is None:
+                    raise Exception("No database connection available")
+                    
+                cursor = conn.cursor()
+                cursor.executemany(query, data_list)
+                conn.commit()
+                cursor.close()
+                print(f"✅ Batch query executed successfully")
+                return True
+                
+        except Exception as e:
+            print(f"❌ Execute many error: {e}")
+            raise e
+    
+    def setup_sqlite_fallback(self, db_path=None, ddl=None):
+        """SQLite fallback 설정"""
+        try:
+            print("🔄 Setting up SQLite fallback...")
+            
+            # 기본값 설정
+            if db_path is None:
+                db_path = os.getenv('SQLITE_DB_PATH', './comment_insights.db')
+            
+            if ddl is None:
+                ddl = """
+                CREATE TABLE IF NOT EXISTS content_comment_insight (
+                    content_comment_insight_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    content_id INTEGER NOT NULL,
+                    positive_comment_json TEXT NULL,
+                    negative_comment_json TEXT NULL,
+                    like_score DECIMAL(5,2) NULL,
+                    summary_text TEXT NULL,
+                    keywords_json TEXT NULL,
+                    model_version VARCHAR(64) NULL,
+                    snapshot_date DATE NOT NULL,
+                    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                
+                CREATE TABLE IF NOT EXISTS content (
+                    content_id INTEGER PRIMARY KEY,
+                    published_at DATETIME,
+                    platform_type_id VARCHAR(50),
+                    snapshot_date DATE,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+                """
+            
+            print(f"📁 SQLite database path: {db_path}")
+            self.fallback_db = sqlite3.connect(db_path, check_same_thread=False)
+            self.is_connected = False  # SQLite 사용 중임을 표시
+            cursor = self.fallback_db.cursor()
+
+            # 여러 테이블 생성 (세미콜론으로 분리된 DDL 처리)
+            ddl_statements = ddl.split(';')
+            for statement in ddl_statements:
+                statement = statement.strip()
+                if statement:
+                    cursor.execute(statement)
+
+            self.fallback_db.commit()
+            cursor.close()
+            print("✅ SQLite fallback connection established")
+            return True
+            
+        except Exception as e:
+            print(f"❌ SQLite fallback error: {e}")
+            return False
+    
+    def _handle_connection_error(self, error):
+        """연결 에러 처리"""
+        print(f"🔍 Analyzing connection error...")
+        if hasattr(error, 'errno'):
+            if error.errno == 2003:
+                print("💡 MySQL server is not accessible. Check if MySQL is running and host/port are correct.")
+            elif error.errno == 1045:
+                print("💡 Access denied. Check username and password.")
+            elif error.errno == 1049:
+                print("💡 Database does not exist. Check database name.")
+            elif error.errno == 2013:
+                print("💡 Lost connection to MySQL server.")
+            else:
+                print(f"💡 MySQL error code: {error.errno}")
+        else:
+            print(f"💡 Generic error: {error}")
+    
+    def reconnect(self):
+        """재연결 시도"""
+        print("🔄 Attempting to reconnect...")
+        self.close()
+        return self.connect()
+    
+    def get_db_type(self):
+        """현재 사용중인 DB 타입 반환"""
+        return 'mysql' if self.is_connected else 'sqlite'
+    
+    def close(self):
+        """연결 종료"""
+        try:
+            print("🔄 Closing database connections...")
+            if self.connection_pool:
+                # 커넥션 풀은 자동으로 정리됨
+                self.connection_pool = None
+            
+            if self.single_connection and self.single_connection.is_connected():
+                self.single_connection.close()
+            
+            if self.fallback_db:
+                self.fallback_db.close()
+                
+            self.is_connected = False
+            print("✅ Database connections closed")
+            
+        except Exception as e:
+            print(f"❌ Error closing connections: {e}")
+    
+    def __del__(self):
+        """소멸자"""
+        self.close()
+
+
+# 사용하기 쉬운 헬퍼 함수들
+class DatabaseManager:
+    """데이터베이스 매니저 - 싱글톤 패턴"""
+    
+    _instance = None
+    _lock = threading.Lock()
+    
+    def __new__(cls):
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = super().__new__(cls)
+        return cls._instance
+    
+    def __init__(self):
+        if not hasattr(self, 'initialized'):
+            print("🔄 Initializing DatabaseManager...")
+            self.connector = MySQLConnector(use_pool=True, pool_size=5)
+            self.initialized = True
+            print(f"✅ DatabaseManager initialized with {self.connector.get_db_type().upper()}")
+    
+    def get_connector(self):
+        """커넥터 인스턴스 반환"""
+        return self.connector
+    
+    def execute(self, query, params=None, fetch=False, fetchall=False):
+        """쿼리 실행 래퍼"""
+        return self.connector.execute_query(query, params, fetch, fetchall)
+    
+    def execute_many(self, query, data_list):
+        """배치 실행 래퍼"""
+        return self.connector.execute_many(query, data_list)
+
+
+# 테스트 함수
+def test_mysql_connection():
+    """MySQL 연결 테스트"""
+    print("=" * 70)
+    print("🧪 MYSQL CONNECTION TEST")
+    print("=" * 70)
+    
+    try:
+        db_manager = DatabaseManager()
+        connector = db_manager.get_connector()
+        
+        print(f"📊 Database type: {connector.get_db_type().upper()}")
+        
+        # 간단한 쿼리 테스트
+        if connector.get_db_type() == 'sqlite':
+            result = db_manager.execute("SELECT 1 as test", fetch=True)
+        else:
+            result = db_manager.execute("SELECT 1 as test", fetch=True)
+            
+        print(f"✅ Test query result: {result}")
+        
+        connector.close()
+        print("✅ Connection test completed successfully!")
+        
+    except Exception as e:
+        print(f"❌ Connection test failed: {e}")
+        import traceback
+        traceback.print_exc()
+
+if __name__ == "__main__":
+    test_mysql_connection()
