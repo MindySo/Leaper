@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../common';
 import { useChannelConnect } from '../../../hooks/auth';
+import { useUserInfo } from '../../../hooks/useUserInfo';
 import { CATEGORIES, type CategoryId } from '../../../types/category';
 import '../../../styles/features/ChannelConnectModal.css';
 
@@ -18,14 +19,21 @@ const ChannelConnectModal = ({
   const {
     connectChannelHandler,
     registerChannels,
+    deleteChannelHandler,
     isLoading,
     error,
     connectedChannels
   } = useChannelConnect();
 
+  const { platformAccounts } = useUserInfo();
+
   // 카테고리 선택 상태 관리
   const [selectedCategories, setSelectedCategories] = useState<{[key: string]: CategoryId}>({});
 
+  // 이미 연결된 플랫폼 확인 함수
+  const isPlatformConnected = (platformType: string) => {
+    return platformAccounts.some(account => account.platformTypeId === platformType);
+  };
 
 
   if (!isOpen) return null;
@@ -40,6 +48,27 @@ const ChannelConnectModal = ({
       console.log(`${platform} 채널 연결 성공`);
     } else {
       console.log('채널 연결 실패');
+    }
+  };
+
+  const handleChannelDelete = async (platformType: string) => {
+    const account = platformAccounts.find(acc => acc.platformTypeId === platformType);
+    if (!account) {
+      console.log('해제할 계정을 찾을 수 없습니다.');
+      return;
+    }
+
+    const confirmed = window.confirm(`${platformType} 계정을 해제하시겠습니까?`);
+    if (!confirmed) return;
+
+    const success = await deleteChannelHandler(account.platformAccountId);
+    
+    if (success) {
+      console.log(`${platformType} 계정 해제 성공`);
+      // 사용자 정보 새로고침
+      window.location.reload(); // 간단한 새로고침
+    } else {
+      console.log('계정 해제 실패');
     }
   };
 
@@ -129,13 +158,18 @@ const ChannelConnectModal = ({
               <Button
                 variant="outline"
                 size="small"
-                onClick={() => handleChannelConnect('google-connect')}
+                onClick={() => isPlatformConnected('YOUTUBE') 
+                  ? handleChannelDelete('YOUTUBE')
+                  : handleChannelConnect('google-connect')
+                }
                 disabled={isLoading}
               >
-                {isLoading ? '연결 중...' : 
-                  connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
-                    ? `${connectedChannels.YOUTUBE[0].accountNickname} (연결됨)`
-                    : '계정 연결하기'
+                {isLoading ? '처리 중...' : 
+                  isPlatformConnected('YOUTUBE')
+                    ? '계정 해제하기'
+                    : connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0
+                      ? `${connectedChannels.YOUTUBE[0].accountNickname} (연결됨)`
+                      : '계정 연결하기'
                 }
               </Button>
               {connectedChannels.YOUTUBE && connectedChannels.YOUTUBE.length > 0 && (
@@ -169,13 +203,18 @@ const ChannelConnectModal = ({
               <Button
                 variant="outline"
                 size="small"
-                onClick={() => handleChannelConnect('instagram-connect')}
+                onClick={() => isPlatformConnected('INSTAGRAM') 
+                  ? handleChannelDelete('INSTAGRAM')
+                  : handleChannelConnect('instagram-connect')
+                }
                 disabled={isLoading}
               >
-                {isLoading ? '연결 중...' : 
-                  connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0
-                    ? `${connectedChannels.INSTAGRAM[0].accountNickname} (연결됨)`
-                    : '계정 연결하기'
+                {isLoading ? '처리 중...' : 
+                  isPlatformConnected('INSTAGRAM')
+                    ? '계정 해제하기'
+                    : connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0
+                      ? `${connectedChannels.INSTAGRAM[0].accountNickname} (연결됨)`
+                      : '계정 연결하기'
                 }
               </Button>
               {connectedChannels.INSTAGRAM && connectedChannels.INSTAGRAM.length > 0 && (
@@ -207,13 +246,18 @@ const ChannelConnectModal = ({
               <Button
                 variant="outline"
                 size="small"
-                onClick={() => handleChannelConnect('naver-connect')}
+                onClick={() => isPlatformConnected('NAVER') 
+                  ? handleChannelDelete('NAVER')
+                  : handleChannelConnect('naver-connect')
+                }
                 disabled={isLoading}
               >
-                {isLoading ? '연결 중...' : 
-                  connectedChannels.NAVER && connectedChannels.NAVER.length > 0
-                    ? `${connectedChannels.NAVER[0].accountNickname} (연결됨)`
-                    : '계정 연결하기'
+                {isLoading ? '처리 중...' : 
+                  isPlatformConnected('NAVER')
+                    ? '계정 해제하기'
+                    : connectedChannels.NAVER && connectedChannels.NAVER.length > 0
+                      ? `${connectedChannels.NAVER[0].accountNickname} (연결됨)`
+                      : '계정 연결하기'
                 }
               </Button>
               {connectedChannels.NAVER && connectedChannels.NAVER.length > 0 && (

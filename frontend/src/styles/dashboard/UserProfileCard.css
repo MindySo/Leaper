@@ -45,6 +45,59 @@
   background: #4a5bb8;
 }
 
+/* 수정 모드 버튼들 */
+.edit-buttons {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.cancel-button {
+  background: #6b7280;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: #4b5563;
+  transform: translateY(-1px);
+}
+
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.save-button {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.save-button:hover:not(:disabled) {
+  background: #059669;
+  transform: translateY(-1px);
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .profile-content {
   display: flex;
   flex-direction: column;
@@ -240,6 +293,63 @@
   font-size: 11px;
   color: #273240;
   font-weight: 500;
+}
+
+/* 수정 모드 스타일 */
+.edit-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #374151;
+  background: white;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.edit-input:focus {
+  outline: none;
+  border-color: #8B5CF6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.edit-input:hover {
+  border-color: #d1d5db;
+}
+
+/* 프로필 이미지 수정 모드 */
+.profile-image {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-image:hover {
+  transform: scale(1.02);
+}
+
+/* 에러 메시지 */
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* 수정 모드일 때 전체 카드 스타일 */
+.user-profile-card.editing {
+  border: 2px solid #8B5CF6;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+}
+
+/* 수정 모드일 때 섹션 제목 */
+.section-title.editing {
+  color: #8B5CF6;
+  font-weight: 600;
 }
 
 /* 플랫폼 뱃지 스타일 */

@@ -6,9 +6,9 @@ import { getPlatformAccounts } from '../api/user/platformAccount';
 export const useUserInfo = () => {
   const { userInfo, platformAccounts, isLoading, error, setUserInfo, setPlatformAccounts, setError, shouldSync } = useUserStore();
 
-  const fetchUserInfo = useCallback(async () => {
-    // 이미 사용자 정보가 있고, 동기화가 필요하지 않으면 API 호출 건너뛰기
-    if (userInfo && !shouldSync()) {
+  const fetchUserInfo = useCallback(async (forceRefresh = false) => {
+    // 이미 사용자 정보가 있고, 동기화가 필요하지 않으면 API 호출 건너뛰기 (강제 새로고침이 아닌 경우)
+    if (userInfo && !shouldSync() && !forceRefresh) {
       console.log('사용자 정보가 캐시되어 있어서 API 호출을 건너뜁니다.');
       return;
     }

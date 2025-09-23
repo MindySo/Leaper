@@ -57,3 +57,9 @@ export const registerPlatformAccounts = async (accounts: PlatformAccountRequest[
   const response = await apiClient.post('/platformAccount', accounts);
   return response;
 };
+
+// 플랫폼 계정 해제 API
+export const deletePlatformAccount = async (accountId: number) => {
+  const response = await apiClient.delete(`/platformAccount/${accountId}`);
+  return response;
+};

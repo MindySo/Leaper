@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { connectChannel, registerPlatformAccounts } from '../../api/auth';
+import { connectChannel, registerPlatformAccounts, deletePlatformAccount } from '../../api/auth';
 import type { 
   ConnectedChannels, 
   PlatformAccountRequest,
@@ -13,6 +13,9 @@ interface UseChannelConnectReturn {
   
   // 채널 등록 관련
   registerChannels: (channels: ConnectedChannels) => Promise<boolean>;
+  
+  // 채널 해제 관련
+  deleteChannelHandler: (accountId: number) => Promise<boolean>;
   
   // 상태 관리
   isLoading: boolean;
@@ -117,6 +120,32 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
     }
   };
 
+  // 채널 해제 핸들러
+  const deleteChannelHandler = async (accountId: number): Promise<boolean> => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      console.log('계정 해제 시작:', accountId);
+      
+      const response = await deletePlatformAccount(accountId);
+      console.log('계정 해제 성공:', response.data);
+      
+      return true;
+    } catch (error: any) {
+      console.error('계정 해제 실패:', error);
+      
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error ||
+                          '계정 해제 중 오류가 발생했습니다.';
+      
+      setError(errorMessage);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const clearError = () => {
     setError('');
   };
@@ -124,6 +153,7 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
   return {
     connectChannelHandler,
     registerChannels,
+    deleteChannelHandler,
     isLoading,
     error,
     connectedChannels,

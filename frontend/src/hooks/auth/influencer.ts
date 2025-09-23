@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import type { InfluencerSignupRequest } from '../../types/auth';
 import { signupInfluencer, checkNicknameAvailability } from '../../api';
+import { updateInfluencer, type UpdateInfluencerRequest } from '../../api/auth/influencer/influencer';
+import { useUserInfo } from '../useUserInfo';
 
 interface UseInfluencerAuthReturn {
   // 회원가입 관련
@@ -17,6 +19,12 @@ interface UseInfluencerAuthReturn {
   isNicknameAvailable: boolean | null;
   clearNicknameMessages: () => void;
   
+  // 인플루언서 정보 수정 관련
+  updateProfile: (data: UpdateInfluencerRequest) => Promise<boolean>;
+  isUpdating: boolean;
+  updateError: string;
+  clearUpdateMessages: () => void;
+  
   // 로그인 관련 (향후 확장용)
   // login: (credentials: LoginCredentials) => Promise<boolean>;
   // logout: () => void;
@@ -32,6 +40,13 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
   const [isCheckingNickname, setIsCheckingNickname] = useState(false);
   const [nicknameError, setNicknameError] = useState<string>('');
   const [isNicknameAvailable, setIsNicknameAvailable] = useState<boolean | null>(null);
+  
+  // 인플루언서 정보 수정 관련 상태
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState<string>('');
+  
+  // useUserInfo 훅 사용
+  const { fetchUserInfo } = useUserInfo();
 
   const signup = async (signupData: InfluencerSignupRequest, registrationToken: string): Promise<boolean> => {
     setIsLoading(true);
@@ -137,6 +152,37 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
     setIsNicknameAvailable(null);
   };
 
+  // 인플루언서 정보 수정 함수
+  const updateProfile = useCallback(async (data: UpdateInfluencerRequest): Promise<boolean> => {
+    setIsUpdating(true);
+    setUpdateError('');
+
+    try {
+      const response = await updateInfluencer(data);
+      
+      if (response.status === 'SUCCESS') {
+        // 사용자 정보 강제 새로고침
+        console.log('프로필 수정 성공, 사용자 정보 새로고침 중...');
+        await fetchUserInfo(true);
+        console.log('사용자 정보 새로고침 완료');
+        return true;
+      } else {
+        setUpdateError('프로필 수정에 실패했습니다.');
+        return false;
+      }
+    } catch (err: any) {
+      console.error('프로필 수정 오류:', err);
+      setUpdateError(err.response?.data?.message || '프로필 수정 중 오류가 발생했습니다.');
+      return false;
+    } finally {
+      setIsUpdating(false);
+    }
+  }, [fetchUserInfo]);
+
+  const clearUpdateMessages = () => {
+    setUpdateError('');
+  };
+
   return {
     // 회원가입 관련
     signup,
@@ -151,6 +197,12 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
     nicknameError,
     isNicknameAvailable,
     clearNicknameMessages,
+    
+    // 인플루언서 정보 수정 관련
+    updateProfile,
+    isUpdating,
+    updateError,
+    clearUpdateMessages,
     
     // 로그인 관련 (향후 확장용)
     // login,
