@@ -58,7 +58,7 @@ function App() {
               <AdvertiserChatPage />
             </ProtectedRoute>
           }/>
-        </Routes>아진
+        </Routes>
       </div>
     </Router>
   )

@@ -20,7 +20,7 @@ const InfluencerSignupPage = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    // Dashboard로 이동
+    // Dashboard로 이동 (모달에서 이미 사용자 정보 새로고침 완료)
     navigate('/dashboard', { replace: true });
   };
 
