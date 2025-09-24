@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
-import type { WebSocketMessage } from '../types/websocket';
+// ❗ types 경로 통일
+import type { WebSocketMessage } from '../types/chat';
 
 interface UseWebSocketProps {
   onMessage: (message: WebSocketMessage) => void;
@@ -8,76 +9,112 @@ interface UseWebSocketProps {
   onError?: (error: Event) => void;
 }
 
-export const useWebSocket = ({ onMessage, onConnect, onDisconnect, onError }: UseWebSocketProps) => {
+type ConnectOpts = {
+  url?: string;   // 필요하면 개별 연결 시 오버라이드
+  token?: string; // 서버가 ?token= 으로 받는 경우 (옵션)
+};
+
+export const useWebSocket = ({
+  onMessage,
+  onConnect,
+  onDisconnect,
+  onError,
+}: UseWebSocketProps) => {
   const [isConnected, setIsConnected] = useState(false);
-  const websocketRef = useRef<WebSocket | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
 
-  const connect = useCallback(() => {
-    const wsUrl = 'ws://localhost:8080/ws/chat';
+  // .env 우선 사용, 없으면 현재 페이지 기준으로 자동 추론 (https -> wss, http -> ws)
+  const ENV_WS = import.meta.env.VITE_WS_URL as string | undefined;
+  const DEFAULT_URL = ENV_WS ?? (() => {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = window.location.host; // 예: 3.36.111.119.nip.io 또는 localhost:5173
+    // 백엔드가 같은 도메인에서 /ws/chat 를 서빙한다고 가정
+    return `${proto}//${host}/ws/chat`;
+  })();
 
-    try {
-      websocketRef.current = new WebSocket(wsUrl);
+  const isOpen = () => wsRef.current?.readyState === WebSocket.OPEN;
 
-      websocketRef.current.onopen = () => {
-        console.log('WebSocket 연결 성공');
-        setIsConnected(true);
-        onConnect?.();
-      };
+  /** 연결: onopen 에서 resolve -> 열린 뒤 다음 단계 진행 보장 */
+  const connect = useCallback(
+    (opts?: ConnectOpts): Promise<void> => {
+      const baseUrl = opts?.url ?? DEFAULT_URL;
+      const finalUrl = opts?.token
+        ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(opts.token)}`
+        : baseUrl;
 
-      websocketRef.current.onmessage = (event) => {
+      console.log('WebSocket 연결 시도:', finalUrl);
+
+      // 이미 열려있으면 즉시 resolve
+      if (isOpen()) {
+        console.log('WebSocket 이미 연결됨');
+        return Promise.resolve();
+      }
+
+      return new Promise<void>((resolve, reject) => {
         try {
-          const message: WebSocketMessage = JSON.parse(event.data);
-          console.log('수신:', event.data);
-          onMessage(message);
-        } catch (error) {
-          console.error('메시지 파싱 오류:', error);
+          const ws = new WebSocket(finalUrl);
+          wsRef.current = ws;
+
+          ws.onopen = () => {
+            console.log('[WS] open:', finalUrl);
+            setIsConnected(true);
+            onConnect?.();
+            resolve();
+          };
+
+          ws.onmessage = (event) => {
+            try {
+              // console.log('[WS] recv:', event.data);
+              const msg: WebSocketMessage = JSON.parse(event.data);
+              onMessage(msg);
+            } catch (e) {
+              console.error('[WS] parse error:', e);
+            }
+          };
+
+          ws.onclose = (evt) => {
+            console.log(`[WS] close: ${evt.code} ${evt.reason}`);
+            setIsConnected(false);
+            onDisconnect?.();
+          };
+
+          ws.onerror = (err) => {
+            console.error('[WS] error:', err);
+            onError?.(err);
+            reject(err);
+          };
+        } catch (e) {
+          reject(e);
         }
-      };
-
-      websocketRef.current.onclose = (event) => {
-        console.log(`WebSocket 연결 종료: ${event.code} ${event.reason}`);
-        setIsConnected(false);
-        onDisconnect?.();
-      };
-
-      websocketRef.current.onerror = (error) => {
-        console.error('WebSocket 오류:', error);
-        onError?.(error);
-      };
-
-    } catch (error) {
-      console.error('연결 실패:', error);
-    }
-  }, [onMessage, onConnect, onDisconnect, onError]);
+      });
+    },
+    [DEFAULT_URL, onConnect, onDisconnect, onError, onMessage]
+  );
 
   const disconnect = useCallback(() => {
-    if (websocketRef.current) {
-      websocketRef.current.close();
-      websocketRef.current = null;
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
     }
   }, []);
 
+  /** 송신: readyState=OPEN일 때만 */
   const sendMessage = useCallback((message: WebSocketMessage) => {
-    if (!isConnected || !websocketRef.current) {
-      console.error('WebSocket이 연결되어 있지 않습니다.');
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      console.error('[WS] not open, cannot send');
       return false;
     }
-
     try {
-      const messageStr = JSON.stringify(message);
-      websocketRef.current.send(messageStr);
-      console.log('전송:', messageStr);
+      const s = JSON.stringify(message);
+      ws.send(s);
+      // console.log('[WS] send:', s);
       return true;
-    } catch (error) {
-      console.error('메시지 전송 실패:', error);
+    } catch (e) {
+      console.error('[WS] send fail:', e);
       return false;
     }
-  }, [isConnected]);
+  }, []);
 
-  return {
-    isConnected,
-    connect,
-    disconnect,
-    sendMessage
-  };
+  return { isConnected, connect, disconnect, sendMessage };
 };

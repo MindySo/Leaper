@@ -6,9 +6,9 @@ const ChatPage: React.FC = () => {
     <DashboardLayout>
       <div style={{
         display: 'flex',
-        width: '100%',
-        height: '100%',
-        padding: '20px',
+        width: 'calc(100vw - 250px)', // 사이드바 너비 제외
+        height: 'calc(100vh - 80px)', // 헤더만 제외
+        margin: '-20px', // 레이아웃 패딩 제거
         overflow: 'hidden'
       }}>
         <InfluencerChat />
