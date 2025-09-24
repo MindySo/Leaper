@@ -1,0 +1,91 @@
+.youtube-trends {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
+  height: fit-content;
+}
+
+.youtube-trends-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.youtube-trends-title::before {
+  content: "📊";
+  font-size: 20px;
+}
+
+.youtube-trends-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.youtube-trend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+}
+
+.youtube-trend-item:hover {
+  background: #f1f3f4;
+}
+
+.youtube-trend-icon {
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.youtube-trend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.youtube-trend-keyword {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.youtube-trend-count {
+  font-size: 12px;
+  color: #FF0000;
+  font-weight: 600;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .youtube-trends {
+    padding: 16px;
+  }
+  
+  .youtube-trend-item {
+    padding: 10px;
+  }
+  
+  .youtube-trend-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+}

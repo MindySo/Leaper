@@ -1,13 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
 import '../../styles/dashboard/InstagramDashboard.css';
 import MyPopularContent from './MyPopularContent';
 import InstagramTrends from './InstagramTrends';
 import AllContent from './AllContent';
+
 const InstagramDashboard: React.FC = () => {
   const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
-  const { channelsData } = useChannelData(platformAccounts);
+  const { channelsData, getPostsByPlatform } = useChannelData(platformAccounts);
+  const instagramPosts = getPostsByPlatform('INSTAGRAM');
 
   useEffect(() => {
     fetchUserInfo();
@@ -20,6 +22,34 @@ const InstagramDashboard: React.FC = () => {
   const instagramData = channelsData.find(
     channel => channel.platformType === 'INSTAGRAM'
   );
+
+  // 상수 정의 (컴포넌트 외부로 이동 가능)
+  const CHART_COLORS = ['#8B5FBF', '#A78BFA', '#C4B5FD', '#DDD6FE', '#F3E8FF'];
+  const TYPE_LABELS: Record<string, string> = {
+    'VIDEO_SHORT': '숏츠',
+    'VIDEO_LONG': '긴 영상',
+    'POST': '포스트',
+    'BLOG': '블로그'
+  };
+
+  // contentType 분석 함수 (useMemo로 최적화)
+  const contentAnalysis = useMemo(() => {
+    const typeCount: Record<string, number> = {};
+    
+    instagramPosts.forEach(post => {
+      const type = post.contentType;
+      typeCount[type] = (typeCount[type] || 0) + 1;
+    });
+
+    const total = instagramPosts.length;
+    const analysis = Object.entries(typeCount).map(([type, count]) => ({
+      type,
+      count,
+      percentage: total > 0 ? Math.round((count / total) * 100) : 0
+    }));
+
+    return analysis.sort((a, b) => b.count - a.count);
+  }, [instagramPosts]);
 
   return (
     <div className="insta-dash-container">
@@ -110,67 +140,61 @@ const InstagramDashboard: React.FC = () => {
             <div className="insta-chart-container">
               <div className="insta-donut-chart">
                 <svg viewBox="0 0 100 100" className="insta-pie-chart">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="30"
-                    fill="none"
-                    stroke="#8B5FBF"
-                    strokeWidth="20"
-                    strokeDasharray="84.78 251.33"
-                    strokeDashoffset="25"
-                    transform="rotate(-90 50 50)"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="30"
-                    fill="none"
-                    stroke="#A78BFA"
-                    strokeWidth="20"
-                    strokeDasharray="60.31 251.33"
-                    strokeDashoffset="-59.78"
-                    transform="rotate(-90 50 50)"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="30"
-                    fill="none"
-                    stroke="#C4B5FD"
-                    strokeWidth="20"
-                    strokeDasharray="43.35 251.33"
-                    strokeDashoffset="-120.09"
-                    transform="rotate(-90 50 50)"
-                  />
+                  {contentAnalysis.length > 0 ? (
+                    (() => {
+                      const circumference = 2 * Math.PI * 30; // r=30
+                      let offset = 0;
+                      
+                      return contentAnalysis.map((item, index) => {
+                        const strokeDasharray = `${(item.percentage / 100) * circumference} ${circumference}`;
+                        const strokeDashoffset = -offset;
+                        offset += (item.percentage / 100) * circumference;
+                        
+                        return (
+                          <circle
+                            key={item.type}
+                            cx="50"
+                            cy="50"
+                            r="30"
+                            fill="none"
+                            stroke={CHART_COLORS[index % CHART_COLORS.length]}
+                            strokeWidth="20"
+                            strokeDasharray={strokeDasharray}
+                            strokeDashoffset={strokeDashoffset}
+                            transform="rotate(-90 50 50)"
+                          />
+                        );
+                      });
+                    })()
+                  ) : (
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="30"
+                      fill="none"
+                      stroke="#E5E7EB"
+                      strokeWidth="20"
+                    />
+                  )}
                 </svg>
-            
               </div>
               <div className="insta-chart-legend">
-                <div className="insta-legend-item">
-                  <span
-                    className="insta-legend-dot"
-                    style={{ backgroundColor: '#8B5FBF' }}
-                  ></span>
-                  <span className="insta-legend-text">콘텐츠</span>
-                  <span className="insta-legend-percent">45%</span>
-                </div>
-                <div className="insta-legend-item">
-                  <span
-                    className="insta-legend-dot"
-                    style={{ backgroundColor: '#A78BFA' }}
-                  ></span>
-                  <span className="insta-legend-text">일상</span>
-                  <span className="insta-legend-percent">32%</span>
-                </div>
-                <div className="insta-legend-item">
-                  <span
-                    className="insta-legend-dot"
-                    style={{ backgroundColor: '#C4B5FD' }}
-                  ></span>
-                  <span className="insta-legend-text">기타</span>
-                  <span className="insta-legend-percent">23%</span>
-                </div>
+                {contentAnalysis.length > 0 ? (
+                  contentAnalysis.map((item, index) => (
+                    <div key={item.type} className="insta-legend-item">
+                      <span
+                        className="insta-legend-dot"
+                        style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
+                      ></span>
+                      <span className="insta-legend-text">{TYPE_LABELS[item.type] || item.type}</span>
+                      <span className="insta-legend-percent">{item.percentage}%</span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="insta-legend-item">
+                    <span className="insta-legend-text">데이터가 없습니다</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -234,7 +258,7 @@ const InstagramDashboard: React.FC = () => {
       </div>
 
       {/* 모든 컨텐츠 섹션 */}
-      <AllContent />
+      <AllContent platformType="INSTAGRAM" />
     </div>
   );
 };

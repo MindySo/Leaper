@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react';
 import { getChannelPosts, getDailyAccountInsight } from '../api/channel';
-import type { ChannelData, PlatformAccount } from '../types';
+import type { ChannelData, PlatformAccount, Post } from '../types';
 
 interface UseChannelDataReturn {
   channelsData: ChannelData[];
   isLoading: boolean;
   error: string | null;
   refetch: () => void;
+  getPostsByPlatform: (platformType: string) => Post[];
 }
 
 export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelDataReturn => {
   const [channelsData, setChannelsData] = useState<ChannelData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [allPosts, setAllPosts] = useState<Record<string, Post[]>>({});
 
   const fetchChannelsData = async () => {
     if (!platformAccounts || platformAccounts.length === 0) {
@@ -44,9 +46,28 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
           console.log(`📡 채널 ${account.platformAccountId} (${account.platformTypeId}) API 호출 시작`);
           
           try {
-            // 컨텐츠 API 호출 (백엔드에서 limit 처리 안함)
-            const postsResponse = await getChannelPosts(account.platformAccountId, 3);
+            // 컨텐츠 API 호출
+            const postsResponse = await getChannelPosts(account.platformAccountId);
             console.log(`✅ 채널 ${account.platformAccountId} API 응답:`, postsResponse);
+
+            // 모든 posts 데이터 저장 (모든 플랫폼)
+            const platformPosts = postsResponse.data.contents.map((content) => ({
+              contentId: content.contentId,
+              contentType: content.contentType,
+              title: content.title,
+              description: content.description,
+              thumbnailUrl: content.thumbnailUrl,
+              contentUrl: content.contentUrl,
+              durationSeconds: content.durationSeconds,
+              publishedAt: content.publishedAt,
+              tags: content.tags
+            }));
+            
+            setAllPosts(prev => ({
+              ...prev,
+              [account.platformTypeId]: platformPosts
+            }));
+            console.log(`📝 ${account.platformTypeId} 모든 게시물:`, platformPosts);
 
             // 프론트엔드에서 최신 3개만 가져오기
             const recentPosts = postsResponse.data.contents.slice(0, 3).map((content) => ({
@@ -122,10 +143,16 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
     fetchChannelsData();
   }, [platformAccounts]);
 
+  // 플랫폼별 posts 데이터 반환 함수
+  const getPostsByPlatform = (platformType: string): Post[] => {
+    return allPosts[platformType] || [];
+  };
+
   return {
     channelsData,
     isLoading,
     error,
-    refetch: fetchChannelsData
+    refetch: fetchChannelsData,
+    getPostsByPlatform
   };
 };

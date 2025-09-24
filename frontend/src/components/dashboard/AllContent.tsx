@@ -1,42 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
-import { getChannelPosts } from '../../api/channel';
-import type { Post } from '../../types';
+import { useChannelData } from '../../hooks/useChannelData';
 import '../../styles/dashboard/AllContent.css';
 
-const AllContent: React.FC = () => {
+interface AllContentProps {
+  platformType: 'INSTAGRAM' | 'YOUTUBE' | 'NAVER';
+}
+
+const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
   const { platformAccounts } = useUserInfo();
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // 인스타그램 계정 찾기
-  const instagramAccount = platformAccounts.find(
-    account => account.platformTypeId === 'INSTAGRAM'
-  );
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      if (!instagramAccount?.platformAccountId) {
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        setIsLoading(true);
-        setError(null);
-        const response = await getChannelPosts(instagramAccount.platformAccountId, 8);
-        setPosts(response.data.contents);
-      } catch (err) {
-        console.error('게시물 조회 실패:', err);
-        setError('게시물을 불러오는데 실패했습니다.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPosts();
-  }, [instagramAccount?.platformAccountId]);
+  const { getPostsByPlatform, isLoading, error } = useChannelData(platformAccounts);
+  const posts = getPostsByPlatform(platformType);
   // 시간 포맷팅 함수
   const formatDuration = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
@@ -76,12 +50,12 @@ const AllContent: React.FC = () => {
     );
   }
 
-  if (!instagramAccount) {
+  if (posts.length === 0 && !isLoading) {
     return (
       <div className="all-content">
         <h2 className="all-content-title">모든 컨텐츠</h2>
         <div className="all-content-error">
-          <p>인스타그램 계정이 연결되지 않았습니다.</p>
+          <p>{platformType} 계정이 연결되지 않았거나 게시물이 없습니다.</p>
         </div>
       </div>
     );

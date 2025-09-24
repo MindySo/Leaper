@@ -70,7 +70,13 @@ const UserProfileCard: React.FC = () => {
 
   // 수정 저장
   const handleEditSave = async () => {
-    const success = await updateProfile(editData);
+    // null을 undefined로 변환하여 타입 호환성 확보
+    const updateData = {
+      ...editData,
+      profileImage: editData.profileImage || undefined
+    };
+    
+    const success = await updateProfile(updateData);
     if (success) {
       setIsEditing(false);
     }
