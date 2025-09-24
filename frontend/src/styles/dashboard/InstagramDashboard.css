@@ -312,7 +312,7 @@
 }
 
 .insta-bottom-section .my-popular-content {
-  flex: 0 0 650px;
+  flex: 1;
   margin: 0;
   padding: 0 0;
   height: 500px;

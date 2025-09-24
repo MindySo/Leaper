@@ -26,7 +26,7 @@ const EngagementStatsCard: React.FC = () => {
 
     const platformNames = {
       'YOUTUBE': '유튜브',
-      'INSTAGRAM': '인스타그램',
+      'INSTAGRAM': '인스타',
       'NAVER': '네이버'
     };
 

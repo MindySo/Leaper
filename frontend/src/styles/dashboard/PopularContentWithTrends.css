@@ -1,0 +1,95 @@
+.popular-content-with-trends {
+  max-width: 1600px;
+  margin: 60px auto 40px auto;
+}
+
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.content-trends-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr;
+  gap: 24px;
+}
+
+/* 인기 컨텐츠 슬롯 (2개) */
+.content-trends-grid > div:not(.trends-slot) {
+  /* ContentCard 스타일은 AllContent.css에서 상속 */
+}
+
+/* 트렌드 슬롯 (2개) */
+.trends-slot {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.trends-slot .instagram-trends {
+  flex: 1;
+  height: 100%;
+}
+
+.content-loading,
+.content-empty {
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 16px;
+  color: #6b7280;
+  background: #f9fafb;
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.content-empty {
+  color: #6b7280;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 1200px) {
+  .content-trends-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  
+  .trends-slot {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 900px) {
+  .content-trends-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 20px;
+  }
+  
+  .trends-slot {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .popular-content-with-trends {
+    padding: 0 16px;
+  }
+  
+  .content-trends-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 16px;
+  }
+  
+  .trends-slot {
+    grid-column: span 1;
+  }
+}

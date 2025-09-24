@@ -1,7 +1,7 @@
 .channel-views-chart {
   background: white;
   border-radius: 12px;
-  padding: 30px;
+  padding: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 8px;
   height: auto;
@@ -13,11 +13,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 }
 
 .chart-title {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: bold;
   color: #273240;
   margin: 0;
@@ -26,10 +26,10 @@
 .next-button {
   background: none;
   border: none;
-  font-size: 20px;
+  font-size: 16px;
   color: #6c757d;
   cursor: pointer;
-  padding: 8px;
+  padding: 4px;
   border-radius: 4px;
   transition: background-color 0.2s;
 }
@@ -41,7 +41,7 @@
 .chart-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .chart-area {
@@ -53,8 +53,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 100px;
-  padding: 5px 0;
+  height: 60px;
+  padding: 1px 0;
 }
 
 .y-label {
@@ -81,8 +81,8 @@
 .x-axis {
   display: flex;
   justify-content: space-between;
-  margin-top: 8px;
-  padding: 0 20px;
+  margin-top: 4px;
+  padding: 0 15px;
 }
 
 .x-tick {

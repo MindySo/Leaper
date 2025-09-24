@@ -1,44 +1,96 @@
 import React from 'react';
-import '../../styles/dashboard/MyPopularContent.css';
+import '../../styles/dashboard/AllContent.css';
 
-const ContentCard: React.FC = () => {
+interface ContentCardProps {
+  contentId: number;
+  title: string;
+  description?: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  viewCount?: number;
+  likeCount?: number;
+  publishedAt: string;
+  contentType?: string;
+}
+
+const ContentCard: React.FC<ContentCardProps> = ({
+  contentId,
+  title,
+  description,
+  thumbnailUrl,
+  durationSeconds,
+  viewCount,
+  likeCount,
+  publishedAt,
+  contentType
+}) => {
+  const formatDuration = (seconds: number): string => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).replace(/\./g, '/').replace(/\s/g, '');
+  };
+
+  const getContentTypeInfo = (type: string) => {
+    const typeMap: Record<string, { label: string; color: string }> = {
+      'SHORTS': { label: '숏츠', color: '#FF6B9D' },
+      'REEL': { label: '릴스', color: '#4ECDC4' },
+      'POST': { label: '포스트', color: '#45B7D1' },
+      'STORY': { label: '스토리', color: '#96CEB4' },
+      'VIDEO': { label: '영상', color: '#FFEAA7' }
+    };
+    return typeMap[type] || { label: type, color: '#6C757D' };
+  };
+
+  const contentTypeInfo = contentType ? getContentTypeInfo(contentType) : null;
+
   return (
-    <div className="my-popular-content">
-      <h2 className="section-title">나의 인기 콘텐츠</h2>
-      <div className="content-grid">
-        <div className="content-item">
-          <div className="content-image">
-            <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop" alt="무한성 진입" />
-            <span className="content-duration">1:54</span>
+    <div className="all-content-item">
+      <div className="all-content-image">
+        <img 
+          src={thumbnailUrl || "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop"} 
+          alt={title}
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop";
+          }}
+        />
+        {durationSeconds && durationSeconds > 0 && (
+          <span className="all-content-duration">
+            {formatDuration(durationSeconds)}
+          </span>
+        )}
+        {contentTypeInfo && (
+          <span 
+            className="all-content-type-badge"
+            style={{ backgroundColor: contentTypeInfo.color }}
+          >
+            {contentTypeInfo.label}
+          </span>
+        )}
+      </div>
+      <div className="all-content-info">
+        <span className="all-content-date">
+          {formatDate(publishedAt)}
+        </span>
+        <h3 className="all-content-video-title">{title}</h3>
+        <p className="all-content-desc">
+          {description || '설명이 없습니다.'}
+        </p>
+        {(viewCount || likeCount) && (
+          <div className="all-content-stats">
+            {viewCount && <span>조회수 {viewCount.toLocaleString()}</span>}
+            {likeCount && <span>좋아요 {likeCount.toLocaleString()}</span>}
           </div>
-          <div className="content-info">
-            <span className="content-date">2025/08/16</span>
-            <h3 className="content-title">무한성 진입</h3>
-            <p className="content-desc">해답 영상은 귀멸의 칼날 무한성 진입 알 때 ost를 각색한 것으로</p>
-            <div className="content-stats">
-              <span>조회수 300000</span>
-              <span>좋아요 2000</span>
-              <span>댓글 300</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="content-item">
-          <div className="content-image">
-            <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop" alt="무한성 진입" />
-            <span className="content-duration">1:54</span>
-          </div>
-          <div className="content-info">
-            <span className="content-date">2025/08/16</span>
-            <h3 className="content-title">무한성 진입</h3>
-            <p className="content-desc">해답 영상은 귀멸의 칼날 무한성 진입 알 때 ost를 각색한 것으로</p>
-            <div className="content-stats">
-              <span>조회수 300000</span>
-              <span>좋아요 2000</span>
-              <span>댓글 300</span>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
