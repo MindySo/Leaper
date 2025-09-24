@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './Sidebar.css';
+import { useUserStore } from '../../store/userStore';
 
 interface MenuItem {
   id: string;
@@ -12,12 +13,36 @@ interface MenuItem {
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
+  const { platformAccounts } = useUserStore();
+
+  // 플랫폼 타입에 따른 한글 라벨 매핑
+  const getPlatformLabel = (platformType: string) => {
+    switch (platformType) {
+      case 'INSTAGRAM': return '인스타그램';
+      case 'YOUTUBE': return '유튜브';
+      case 'NAVER': return '네이버블로그';
+      default: return platformType;
+    }
+  };
+
+  // 플랫폼 타입에 따른 경로 매핑
+  const getPlatformPath = (platformType: string) => {
+    switch (platformType) {
+      case 'INSTAGRAM': return 'instagram';
+      case 'YOUTUBE': return 'youtube';
+      case 'NAVER': return 'blog'; // 네이버는 blog 경로 사용
+      default: return platformType.toLowerCase();
+    }
+  };
+
+  // 연결된 계정에 따라 동적으로 메뉴 생성
   const menuItems: MenuItem[] = [
     { id: 'dashboard', label: '종합대시보드', path: '/dashboard' },
-    { id: 'instagram', label: '인스타대시보드', path: '/dashboard/instagram' },
-    { id: 'youtube', label: '유튜브대시보드', path: '/dashboard/youtube' },
-    { id: 'blog', label: '블로그대시보드', path: '/dashboard/blog' },
+    ...platformAccounts.map(account => ({
+      id: getPlatformPath(account.platformTypeId),
+      label: `${getPlatformLabel(account.platformTypeId)} 대시보드`,
+      path: `/dashboard/${getPlatformPath(account.platformTypeId)}`
+    })),
     { id: 'chat', label: '채팅', path: '/dashboard/chat' },
   ];
 
