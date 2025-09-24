@@ -1,9 +1,12 @@
 import React from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
+import { useContentModal } from '../../hooks/content';
 import ContentCard from './ContentCard';
+import ContentModal from '../content/ContentModal';
 import InstagramTrends from './InstagramTrends';
 import YouTubeTrends from './YouTubeTrends';
+import type { Post } from '../../types/dashboard';
 import '../../styles/dashboard/PopularContentWithTrends.css';
 
 interface PopularContentWithTrendsProps {
@@ -17,6 +20,21 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
   const { getPopularContentByPlatform, isLoading } = useChannelData(platformAccounts);
   const allPopularContents = getPopularContentByPlatform(platformType);
   const popularContents = allPopularContents.slice(0, 2); // 최대 2개만 표시
+  
+  // 컨텐츠 모달 훅
+  const {
+    isOpen,
+    data: modalData,
+    isLoading: modalLoading,
+    error: modalError,
+    closeModal,
+    fetchContentDetail,
+  } = useContentModal();
+
+  // 카드 클릭 핸들러
+  const handleCardClick = (post: Post) => {
+    fetchContentDetail(post.contentId);
+  };
 
   // 플랫폼별 트렌드 컴포넌트 선택
   const renderTrends = () => {
@@ -56,6 +74,7 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
               viewCount={content.viewCount}
               likeCount={content.likeCount}
               publishedAt={content.publishedAt}
+              onCardClick={handleCardClick}
             />
           ))
         ) : (
@@ -74,6 +93,15 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
           {renderTrends()}
         </div>
       </div>
+      
+      {/* 컨텐츠 모달 */}
+      <ContentModal
+        isOpen={isOpen}
+        data={modalData}
+        isLoading={modalLoading}
+        error={modalError}
+        onClose={closeModal}
+      />
     </div>
   );
 };

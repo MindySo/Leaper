@@ -9,7 +9,6 @@ export const useUserInfo = () => {
   const fetchUserInfo = useCallback(async (forceRefresh = false) => {
     // 이미 사용자 정보가 있고, 동기화가 필요하지 않으면 API 호출 건너뛰기 (강제 새로고침이 아닌 경우)
     if (userInfo && !shouldSync() && !forceRefresh) {
-      console.log('사용자 정보가 캐시되어 있어서 API 호출을 건너뜁니다.');
       return;
     }
 
@@ -24,16 +23,13 @@ export const useUserInfo = () => {
       
       if (userResponse.data.status === 'SUCCESS') {
         setUserInfo(userResponse.data.data);
-        console.log('사용자 정보를 서버에서 가져왔습니다.');
       } else {
         setError('사용자 정보를 불러오는데 실패했습니다.');
       }
 
       if (platformResponse.data.status === 'SUCCESS') {
         setPlatformAccounts(platformResponse.data.data);
-        console.log('플랫폼 계정 정보를 서버에서 가져왔습니다.');
       } else {
-        console.log('플랫폼 계정 정보를 불러오는데 실패했습니다.');
       }
 
       useUserStore.setState({ isLoading: false, error: null });

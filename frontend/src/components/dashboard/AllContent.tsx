@@ -1,7 +1,10 @@
 import React from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
+import { useContentModal } from '../../hooks/content';
 import ContentCard from './ContentCard';
+import ContentModal from '../content/ContentModal';
+import type { Post } from '../../types/dashboard';
 import '../../styles/dashboard/AllContent.css';
 
 interface AllContentProps {
@@ -12,6 +15,21 @@ const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
   const { platformAccounts } = useUserInfo();
   const { getPostsByPlatform, isLoading, error } = useChannelData(platformAccounts);
   const posts = getPostsByPlatform(platformType);
+  
+  // 컨텐츠 모달 훅
+  const {
+    isOpen,
+    data: modalData,
+    isLoading: modalLoading,
+    error: modalError,
+    closeModal,
+    fetchContentDetail,
+  } = useContentModal();
+
+  // 카드 클릭 핸들러
+  const handleCardClick = (post: Post) => {
+    fetchContentDetail(post.contentId);
+  };
 
   if (isLoading) {
     return (
@@ -61,6 +79,7 @@ const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
               durationSeconds={post.durationSeconds}
               publishedAt={post.publishedAt}
               contentType={post.contentType}
+              onCardClick={handleCardClick}
             />
           ))
         ) : (
@@ -69,6 +88,15 @@ const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
           </div>
         )}
       </div>
+      
+      {/* 컨텐츠 모달 */}
+      <ContentModal
+        isOpen={isOpen}
+        data={modalData}
+        isLoading={modalLoading}
+        error={modalError}
+        onClose={closeModal}
+      />
     </div>
   );
 };

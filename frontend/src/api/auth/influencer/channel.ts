@@ -25,9 +25,7 @@ import type {
         // if (event.origin !== 'http://localhost:8080') return;                                                                                                                                                                      
 
         if (event.data.type === 'OAUTH_SUCCESS') {
-          console.log('계정 연결 성공:', event.data.data);
           const data = event.data.data;
-          console.log('받은 데이터:', data);
 
           // 이벤트 리스너 정리                                                                                                                                                                                                       
           window.removeEventListener('message', messageHandler);
