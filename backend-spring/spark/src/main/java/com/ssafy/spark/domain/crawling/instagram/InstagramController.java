@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 public class InstagramController {
 
 //  private final BaseApifyService apifyService;
-  private  final ProfileService profileService;
+  private final ProfileService profileService;
   private final ContentService contentService;
   private final CommentService commentService;
 

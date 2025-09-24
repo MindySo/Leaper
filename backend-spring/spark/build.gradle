@@ -86,6 +86,7 @@ dependencies {
 	// 크롤링 관련
 	implementation 'org.jsoup:jsoup:1.16.1'
 	implementation 'org.seleniumhq.selenium:selenium-java:4.15.0'
+	implementation 'com.microsoft.playwright:playwright:1.48.0'
 
 	// 스케줄링
 	implementation 'org.springframework.boot:spring-boot-starter-quartz'

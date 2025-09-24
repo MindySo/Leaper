@@ -7,6 +7,7 @@ public class DotEnvConfig {
     static {
         Dotenv dotenv = Dotenv.configure()
                 .directory("./")
+                .filename(".env.dev")
                 .ignoreIfMissing()
                 .load();
 
