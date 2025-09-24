@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
+import { CONTENT_TYPE_LABELS } from '../../utils/contentTypeUtils';
 import '../../styles/dashboard/YouTubeDashboard.css';
 import PopularContentWithTrends from './PopularContentWithTrends';
 import AllContent from './AllContent';
@@ -24,12 +25,6 @@ const YouTubeDashboard: React.FC = () => {
 
   // 상수 정의 (컴포넌트 외부로 이동 가능)
   const CHART_COLORS = ['#FF0000', '#FF6B6B', '#FF8E8E', '#FFB3B3', '#FFD6D6'];
-  const TYPE_LABELS: Record<string, string> = {
-    'VIDEO_SHORT': '숏츠',
-    'VIDEO_LONG': '긴 영상',
-    'POST': '포스트',
-    'BLOG': '블로그'
-  };
 
   // contentType 분석 함수 (useMemo로 최적화)
   const contentAnalysis = useMemo(() => {
@@ -185,7 +180,7 @@ const YouTubeDashboard: React.FC = () => {
                         className="youtube-legend-dot"
                         style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
                       ></span>
-                      <span className="youtube-legend-text">{TYPE_LABELS[item.type] || item.type}</span>
+                      <span className="youtube-legend-text">{CONTENT_TYPE_LABELS[item.type] || item.type}</span>
                       <span className="youtube-legend-percent">{item.percentage}%</span>
                     </div>
                   ))
