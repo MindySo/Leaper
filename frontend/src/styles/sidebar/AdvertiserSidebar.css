@@ -16,11 +16,11 @@
 
 .sidebar-menu {
   flex: 1;
-  padding: 24px 0;
+  padding: 0;
 }
 
 .menu-title {
-  padding: 0 20px 15px 20px;
+  padding: 10px 20px 15px 20px;
   font-size: 14px;
   color: #273240;
   font-weight: 500;

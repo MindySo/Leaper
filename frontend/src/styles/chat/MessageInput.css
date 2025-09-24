@@ -1,7 +1,7 @@
 .message-input-container {
   background: linear-gradient(135deg, #bbc5f3 0%, #b783eb 100%);
   border-top: none;
-  padding: 20px 24px;
+  padding: 10px 24px;
   position: relative;
 }
 
@@ -21,11 +21,14 @@
 .message-input-form {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
+  height: 100%;
 }
 
 .input-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -33,8 +36,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.1);
   color: white;
@@ -60,18 +63,21 @@
 .input-wrapper {
   flex: 1;
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .message-textarea {
   width: 100%;
-  min-height: 44px;
-  max-height: 120px;
-  padding: 14px 18px;
+  min-height: 40px;
+  max-height: 40px;
+  padding: 11px 16px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 24px;
   resize: none;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  overflow: hidden;
+  line-height: 1.2;
   font-family: inherit;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
@@ -104,8 +110,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border: 2px solid rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.8);
   color: #6b46c1;

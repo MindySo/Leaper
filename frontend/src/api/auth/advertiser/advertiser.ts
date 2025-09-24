@@ -131,3 +131,6 @@ export async function validateBusiness(body: {
     throw new Error(mapMsg(code, http));
   }
 }
+
+console.log('[ENV] VITE_API_BASE_URL =', import.meta.env.VITE_API_BASE_URL);
+console.log('[apiClient] baseURL =', apiClient.defaults.baseURL);
