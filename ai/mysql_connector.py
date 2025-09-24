@@ -6,6 +6,8 @@ import json
 from datetime import datetime
 import threading
 from contextlib import contextmanager
+from dotenv import load_dotenv
+load_dotenv()
 
 class MySQLConnector:
     """MySQL 연결 관리 클래스 - 디버깅 강화 버전"""
@@ -40,7 +42,6 @@ class MySQLConnector:
         # 연결 시도
         if not self.connect():
             print("MySQL connection failed, setting up SQLite fallback...")
-            self.setup_sqlite_fallback()
     
     def connect(self):
         """MySQL 연결"""
@@ -64,6 +65,7 @@ class MySQLConnector:
                 print(f"🔄 Testing pool connection...")
                 try:
                     test_conn = self.connection_pool.get_connection()
+                    self.is_connected = True
                     if test_conn:
                         print("✅ Successfully got connection from pool")
                         test_conn.close()  # 풀에 반환
@@ -78,11 +80,11 @@ class MySQLConnector:
                 # 단일 연결 사용
                 print(f"🔄 Creating single connection...")
                 self.single_connection = mysql.connector.connect(**self.connection_config)
+                self.is_connected = True
                 print("SUCCESS: MySQL single connection established")
             
             # 연결 테스트
             if self.test_connection():
-                self.is_connected = True
                 print("✅ MySQL connection test passed")
                 return True
             else:
@@ -366,7 +368,7 @@ def test_mysql_connection():
         
         # 간단한 쿼리 테스트
         if connector.get_db_type() == 'sqlite':
-            result = db_manager.execute("SELECT 1 as test", fetch=True)
+            raise Exception("Currently connected to SQLite fallback, skipping MySQL test query.")
         else:
             result = db_manager.execute("SELECT 1 as test", fetch=True)
             

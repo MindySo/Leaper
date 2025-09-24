@@ -639,7 +639,7 @@ class CommentSentimentPipeline:
                 return False
             
             platform_type_id = content_info['platform_type_id']
-            snapshot_date = content_info['snapshot_date']
+            snapshot_date = content_info['created_at']
             
             # platform_type_id를 소문자로 변환
             platform_type = platform_type_id.lower()
@@ -792,8 +792,8 @@ class CommentSentimentPipeline:
 
     def cleanup(self):
         """리소스 정리"""
-        if self.s3_connector:
-            self.s3_connector.close()
+        if self.mysql_connector:
+            self.mysql_connector.close()
         print("Pipeline cleanup completed")
 
 def main():
