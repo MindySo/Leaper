@@ -31,7 +31,6 @@ const ConnectedAccountsCard: React.FC = () => {
       return [];
     }
 
-    console.log('🔍 ConnectedAccountsCard - channelsData:', channelsData);
 
     const platformColors = {
       'YOUTUBE': '#EE3E37',
@@ -47,7 +46,6 @@ const ConnectedAccountsCard: React.FC = () => {
 
     const mappedData = channelsData.map((channel) => {
       const totalViews = channel.stats.totalViews || 0;
-      console.log(`📊 ${channel.platformType} - totalViews:`, totalViews, 'type:', typeof totalViews);
       
       return {
         name: platformNames[channel.platformType as keyof typeof platformNames] || channel.platformType,
@@ -57,16 +55,13 @@ const ConnectedAccountsCard: React.FC = () => {
       };
     });
 
-    console.log('🎯 ConnectedAccountsCard - mappedData:', mappedData);
     return mappedData;
   }, [channelsData]);
 
   const totalValue = accountData.reduce((sum, account) => {
-    console.log(`➕ 합산: ${account.name} = ${account.value} (누적: ${sum} + ${account.value} = ${sum + account.value})`);
     return sum + account.value;
   }, 0);
   
-  console.log('🎯 ConnectedAccountsCard - totalValue:', totalValue);
 
   // 백분율 계산 (소수점 첫째 자리까지)
   const accountDataWithPercentage = accountData.map(account => ({

@@ -26,7 +26,6 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   // ---- helpers ----
   const toMyFlag = (senderId: number, role: 'INFLUENCER' | 'ADVERTISER') => {
     const isMyMessage = senderId === userId && role === userRole;
-    console.log('isMyMessage 계산:', { senderId, role, userId, userRole, isMyMessage });
     return isMyMessage;
   };
 
@@ -36,14 +35,11 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   // --- WS message handler ---
   const handleWebSocketMessage = useCallback(
     (message: WebSocketMessage) => {
-      console.log('WebSocket 메시지 수신:', message);
 
       // 방 id가 포함되어 있고, 현재 방이 아니면 무시
       if (message.chatRoomId && currentChatRoomId && message.chatRoomId !== currentChatRoomId) {
-        console.log('⚠️ 다른 방의 메시지라서 무시:', { messageChatRoomId: message.chatRoomId, currentChatRoomId });
         return;
       } else {
-        console.log('✅ 메시지 수신 조건 통과:', { messageChatRoomId: message.chatRoomId, currentChatRoomId });
       }
 
       switch (message.type) {
@@ -56,7 +52,6 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
         // 서버가 type: 'CHAT'으로 보내고 message.messageType 으로 TEXT/IMAGE/FILE을 구분하는 경우 포함
         case 'CHAT':
         case 'FILE': {
-          console.log('CHAT/FILE 메시지 처리 중:', message);
           const mt = (message.messageType ?? 'TEXT') as ChatMessage['messageType'];
           // 명세: 파일/이미지는 content에 URL, fileName/size 포함 가능
           if (message.senderId && message.userRole) {
@@ -71,18 +66,15 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
               createdAt: message.createdAt || new Date().toISOString(), // 백엔드에서 안보내면 현재 시간 사용
               isMyMessage: toMyFlag(message.senderId, message.userRole),
             };
-            console.log('새 메시지 추가:', newMsg);
             setMessages((prev) => {
               const next = sortAscByCreatedAt([...(prev ?? []), newMsg]);
               oldestMessageIdRef.current = (next[0]?.messageId as MessageId) ?? null;
-              console.log('메시지 목록 업데이트:', next);
               return next;
             });
 
             // 새 메시지 수신 시 채팅방 목록 새로고침 (순서 업데이트)
             loadChatRooms();
           } else {
-            console.log('메시지 필수 정보 누락:', { senderId: message.senderId, userRole: message.userRole });
           }
           break;
         }
@@ -91,7 +83,6 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
         case 'LEAVE':
         case 'DISCONNECT': {
           // 시스템 메시지: 필요하면 UI 표시로 확장 가능
-          console.log(`[SYS] ${message.userRole}-${message.senderId} ${message.type}`);
           break;
         }
 
@@ -108,7 +99,7 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   // --- WS wiring ---
   const { isConnected, connect, disconnect, sendMessage: sendWebSocketMessage } = useWebSocket({
     onMessage: handleWebSocketMessage,
-    onConnect: () => console.log('WebSocket 연결됨'),
+    onConnect: () => {},
     onDisconnect: () => {
       setIsJoined(false);
       setCurrentChatRoomId(null);
@@ -118,11 +109,8 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   // --- REST: 채팅방 목록 ---
   const loadChatRooms = useCallback(async () => {
     try {
-      console.log('채팅방 목록 로드 시작 - userRole:', userRole, 'userId:', userId);
       // chatApiService.getChatRooms()는 배열을 반환하도록 구성됨
       const rooms = await chatApiService.getChatRooms();
-      console.log('채팅방 목록 응답:', rooms);
-      console.log('채팅방 개수:', Array.isArray(rooms) ? rooms.length : 0);
       setChatRooms(Array.isArray(rooms) ? rooms : []);
     } catch (e) {
       console.error('채팅방 목록 로드 실패:', e);
@@ -231,7 +219,6 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   // --- REST: 텍스트 전송 ---
   const sendTextMessage = useCallback(
     async (content: string): Promise<boolean> => {
-      console.log('sendTextMessage 호출:', { currentChatRoomId, userId, userRole, content });
 
       if (!currentChatRoomId) {
         console.error('currentChatRoomId가 없습니다:', currentChatRoomId);
@@ -250,10 +237,8 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
           content: content.trim(),
           messageType: 'TEXT' as const,
         };
-        console.log('API 요청 데이터:', requestData);
 
         const ok = await chatApiService.sendTextMessage(currentChatRoomId, requestData);
-        console.log('API 응답:', ok);
         return !!ok;
       } catch (e) {
         console.error('메시지 전송 실패:', e);

@@ -59,7 +59,6 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
       // 실제 API 호출 (나중에 주석 해제)
       const response = await signupInfluencer(signupData, registrationToken);
 
-      console.log(response)
       
       if (response.status === 200 || response.status === 201) {
         // API 응답 데이터 처리

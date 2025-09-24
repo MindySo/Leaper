@@ -42,11 +42,9 @@ export const useWebSocket = ({
         ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(opts.token)}`
         : baseUrl;
 
-      console.log('WebSocket 연결 시도:', finalUrl);
 
       // 이미 열려있으면 즉시 resolve
       if (isOpen()) {
-        console.log('WebSocket 이미 연결됨');
         return Promise.resolve();
       }
 
@@ -56,7 +54,6 @@ export const useWebSocket = ({
           wsRef.current = ws;
 
           ws.onopen = () => {
-            console.log('[WS] open:', finalUrl);
             setIsConnected(true);
             onConnect?.();
             resolve();
@@ -73,7 +70,6 @@ export const useWebSocket = ({
           };
 
           ws.onclose = (evt) => {
-            console.log(`[WS] close: ${evt.code} ${evt.reason}`);
             setIsConnected(false);
             onDisconnect?.();
           };

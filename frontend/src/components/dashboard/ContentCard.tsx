@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Post } from '../../types/dashboard';
 import '../../styles/dashboard/AllContent.css';
 
 interface ContentCardProps {
@@ -11,6 +12,7 @@ interface ContentCardProps {
   likeCount?: number;
   publishedAt: string;
   contentType?: string;
+  onCardClick?: (post: Post) => void;
 }
 
 const ContentCard: React.FC<ContentCardProps> = ({
@@ -22,7 +24,8 @@ const ContentCard: React.FC<ContentCardProps> = ({
   viewCount,
   likeCount,
   publishedAt,
-  contentType
+  contentType,
+  onCardClick
 }) => {
   const formatDuration = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
@@ -52,8 +55,30 @@ const ContentCard: React.FC<ContentCardProps> = ({
 
   const contentTypeInfo = contentType ? getContentTypeInfo(contentType) : null;
 
+  // 카드 클릭 핸들러
+  const handleCardClick = () => {
+    if (onCardClick) {
+      const post: Post = {
+        contentId,
+        contentType: contentType as any,
+        title,
+        description: description || '',
+        thumbnailUrl: thumbnailUrl || '',
+        contentUrl: '', // ContentCard에서는 contentUrl이 없으므로 빈 문자열
+        durationSeconds: durationSeconds || 0,
+        publishedAt,
+        tags: [], // ContentCard에서는 tags 정보가 없으므로 빈 배열
+      };
+      onCardClick(post);
+    }
+  };
+
   return (
-    <div className="all-content-item">
+    <div 
+      className="all-content-item" 
+      onClick={handleCardClick}
+      style={{ cursor: onCardClick ? 'pointer' : 'default' }}
+    >
       <div className="all-content-image">
         <img 
           src={thumbnailUrl || "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop"} 

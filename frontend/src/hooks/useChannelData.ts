@@ -30,7 +30,6 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
       setIsLoading(true);
       setError(null);
 
-      console.log('🔍 연결된 계정 목록:', platformAccounts);
       
       // influencerId 가져오기
       const influencerId = localStorage.getItem('influencerId');
@@ -42,16 +41,13 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
       const insightResponse = await getDailyAccountInsight(parseInt(influencerId));
       const insightData = insightResponse.data;
       
-      console.log('📊 인사이트 데이터:', insightData);
       
       const channelsData = await Promise.all(
         platformAccounts.map(async (account) => {
-          console.log(`📡 채널 ${account.platformAccountId} (${account.platformTypeId}) API 호출 시작`);
           
           try {
             // 컨텐츠 API 호출
             const postsResponse = await getChannelPosts(account.platformAccountId);
-            console.log(`✅ 채널 ${account.platformAccountId} API 응답:`, postsResponse);
 
             // 모든 posts 데이터 저장 (모든 플랫폼)
             const platformPosts = postsResponse.data.contents.map((content) => ({
@@ -70,11 +66,9 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
               ...prev,
               [account.platformTypeId]: platformPosts
             }));
-            console.log(`📝 ${account.platformTypeId} 모든 게시물:`, platformPosts);
 
             // 인기 컨텐츠 데이터 가져오기
             const popularResponse = await getDailyMyPopularContent(account.platformAccountId);
-            console.log(`📈 ${account.platformTypeId} 인기 컨텐츠:`, popularResponse);
             
             if (popularResponse.status === 'SUCCESS') {
               setPopularContents(prev => ({
@@ -96,14 +90,12 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
               tags: content.tags
             }));
 
-            console.log(`📝 채널 ${account.platformAccountId} 처리된 게시물:`, recentPosts);
 
             // 해당 계정의 인사이트 데이터 찾기
             const accountInsight = insightData.find(
               (insight: any) => insight.platformAccountId === account.platformAccountId
             );
 
-            console.log(`📈 계정 ${account.platformAccountId} 인사이트:`, accountInsight);
 
             return {
               platformType: account.platformTypeId,
@@ -143,7 +135,6 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
         })
       );
 
-      console.log('🎯 최종 채널 데이터:', channelsData);
       setChannelsData(channelsData);
     } catch (err) {
       console.error('채널 데이터 조회 오류:', err);

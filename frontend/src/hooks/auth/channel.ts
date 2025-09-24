@@ -38,11 +38,9 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
 
     try {
       const channelData = await connectChannel(platform);      
-      console.log('채널 연결 성공:', channelData);
       
       // 응답 데이터에서 실제 채널 정보 추출
       const channelAccount: ChannelAccount = channelData.data;
-      console.log('받은 채널 데이터:', channelAccount);
       
       // 플랫폼 타입에 따라 저장할 키 결정
       const platformKey = channelAccount.platformTypeId as keyof ConnectedChannels;
@@ -54,7 +52,6 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
       };
       setConnectedChannels(newConnectedChannels);
       
-      console.log('채널 연결 완료:', channelAccount);
       return true;
     } catch (error: any) {
       console.error('채널 연결 오류:', error);
@@ -97,10 +94,8 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
       
       // 서버에 등록
       if (platformAccounts.length > 0) {
-        console.log('서버에 등록할 데이터:', platformAccounts);
         
         const response = await registerPlatformAccounts(platformAccounts);
-        console.log('플랫폼 계정 등록 성공:', response.data);
         
         return true;
       }
@@ -126,10 +121,8 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
     setError('');
 
     try {
-      console.log('계정 해제 시작:', accountId);
       
       const response = await deletePlatformAccount(accountId);
-      console.log('계정 해제 성공:', response.data);
       
       return true;
     } catch (error: any) {
