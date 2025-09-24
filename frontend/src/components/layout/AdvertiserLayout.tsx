@@ -1,5 +1,5 @@
 import React from 'react';
-import Header from '../header/InfluencerHeader';
+import Header from '../header/AdvertiserHeader';
 import Sidebar from '../sidebar/AdvertiserSidebar';
 
 interface DashboardLayoutProps {
