@@ -4,34 +4,91 @@ import '../../styles/dashboard/YouTubeTrends.css';
 const YouTubeTrends: React.FC = () => {
   return (
     <div className="youtube-trends">
-      <h3 className="youtube-trends-title">유튜브 트렌드</h3>
-      <div className="youtube-trends-content">
-        <div className="youtube-trend-item">
-          <div className="youtube-trend-icon">📈</div>
-          <div className="youtube-trend-info">
-            <span className="youtube-trend-keyword">#코딩</span>
-            <span className="youtube-trend-count">+15%</span>
+      <h2 className="section-title">유튜브 트렌드</h2>
+      <div className="trends-content">
+        <div className="trends-grid">
+          <div className="trend-category">
+            <div className="trend-header">
+              <span className="trend-icon">👑</span>
+              <span className="trend-title">인기있는 콘텐츠</span>
+            </div>
+            <div className="trend-items">
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">무한성 커버영상입니다</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">무한성 커버영상입니다</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">무한성 커버영상입니다</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="youtube-trend-item">
-          <div className="youtube-trend-icon">🔥</div>
-          <div className="youtube-trend-info">
-            <span className="youtube-trend-keyword">#개발</span>
-            <span className="youtube-trend-count">+23%</span>
+
+          <div className="trend-category">
+            <div className="trend-header">
+              <span className="trend-icon">👑</span>
+              <span className="trend-title">인기있는 인플루언서</span>
+            </div>
+            <div className="trend-items">
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">151212명</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">151212명</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">151212명</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="youtube-trend-item">
-          <div className="youtube-trend-icon">⚡</div>
-          <div className="youtube-trend-info">
-            <span className="youtube-trend-keyword">#프로그래밍</span>
-            <span className="youtube-trend-count">+8%</span>
+
+          <div className="trend-category">
+            <div className="trend-header">
+              <span className="trend-icon">🔥</span>
+              <span className="trend-title">요즘 뜨는 콘텐츠</span>
+            </div>
+            <div className="trend-items">
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">무한성 커버영상입니다</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">무한성 커버영상입니다</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">무한성 커버영상입니다</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="youtube-trend-item">
-          <div className="youtube-trend-icon">💻</div>
-          <div className="youtube-trend-info">
-            <span className="youtube-trend-keyword">#웹개발</span>
-            <span className="youtube-trend-count">+12%</span>
+
+          <div className="trend-category">
+            <div className="trend-header">
+              <span className="trend-icon">🔥</span>
+              <span className="trend-title">요즘 뜨는 인플루언서</span>
+            </div>
+            <div className="trend-items">
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">151212명</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">151212명</span>
+              </div>
+              <div className="trend-item">
+                <span className="trend-keyword">커버링</span>
+                <span className="trend-desc">151212명</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

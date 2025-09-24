@@ -1,41 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { getDailyMyPopularContent } from '../../api/channel/channel';
+import React from 'react';
+import { useUserInfo } from '../../hooks/useUserInfo';
+import { useChannelData } from '../../hooks/useChannelData';
 import '../../styles/dashboard/MyPopularContent.css';
 
-interface PopularContent {
-  contentId: number;
-  title: string;
-  thumbnailUrl: string;
-  viewCount: number;
-  likeCount: number;
-  durationSeconds: number;
-  publishedAt: string;
-  snapshotDate: string;
+interface MyPopularContentProps {
+  platformType?: 'INSTAGRAM' | 'YOUTUBE' | 'NAVER';
 }
 
-const MyPopularContent: React.FC = () => {
-  const [popularContents, setPopularContents] = useState<PopularContent[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchPopularContent = async () => {
-      try {
-        const platformAccounts = JSON.parse(localStorage.getItem('platformAccounts') || '[]');
-        const instagramAccount = platformAccounts.find((account: any) => account.platformTypeId === 'INSTAGRAM');
-
-        if (instagramAccount) {
-          const response = await getDailyMyPopularContent(instagramAccount.platformAccountId);
-          setPopularContents(response.data.popularContents || []);
-        }
-      } catch (error) {
-        console.error('인기 콘텐츠 조회 오류:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPopularContent();
-  }, []);
+const MyPopularContent: React.FC<MyPopularContentProps> = ({ platformType = 'INSTAGRAM' }) => {
+  const { platformAccounts } = useUserInfo();
+  const { getPopularContentByPlatform, isLoading } = useChannelData(platformAccounts);
+  const popularContents = getPopularContentByPlatform(platformType);
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -58,7 +33,7 @@ const MyPopularContent: React.FC = () => {
       <h2 className="section-title">나의 인기 콘텐츠</h2>
       <div className="content-grid">
         {popularContents.length > 0 ? (
-          popularContents.map((content, index) => (
+          popularContents.map((content) => (
             <div key={content.contentId} className="content-item">
               <div className="content-image">
                 <img

@@ -1,91 +1,100 @@
 .youtube-trends {
-  background: white;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e5e7eb;
-  height: fit-content;
-}
-
-.youtube-trends-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1f2937;
-  margin: 0 0 20px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.youtube-trends-title::before {
-  content: "📊";
-  font-size: 20px;
-}
-
-.youtube-trends-content {
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
-.youtube-trend-item {
+.trends-content {
+  background: #2d3748;
+  border-radius: 20px;
+  padding: 15px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.trends-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  height: 100%;
+}
+
+.trend-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trend-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  transition: background-color 0.2s ease;
+  flex-shrink: 0;
 }
 
-.youtube-trend-item:hover {
-  background: #f1f3f4;
-}
-
-.youtube-trend-icon {
+.trend-icon {
   font-size: 20px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.youtube-trend-info {
+.trend-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+.trend-items {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   flex: 1;
+  overflow: hidden;
 }
 
-.youtube-trend-keyword {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1f2937;
+.trend-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.youtube-trend-count {
+.trend-keyword {
   font-size: 12px;
-  color: #FF0000;
-  font-weight: 600;
+  font-weight: 500;
+  color: white;
+  background: rgba(255, 0, 0, 0.3);
+  padding: 4px 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 0, 0, 0.5);
 }
 
-/* 반응형 디자인 */
+.trend-desc {
+  font-size: 12px;
+  color: #cbd5e0;
+}
+
+@media (max-width: 1024px) {
+  .trends-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .trends-content {
+    padding: 30px;
+  }
+}
+
 @media (max-width: 768px) {
-  .youtube-trends {
-    padding: 16px;
+  .trends-content {
+    padding: 20px;
   }
-  
-  .youtube-trend-item {
-    padding: 10px;
-  }
-  
-  .youtube-trend-icon {
-    width: 28px;
-    height: 28px;
-    font-size: 16px;
+
+  .trend-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 }

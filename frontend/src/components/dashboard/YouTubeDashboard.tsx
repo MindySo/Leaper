@@ -253,7 +253,7 @@ const YouTubeDashboard: React.FC = () => {
 
       {/* 하단 섹션 */}
       <div className="youtube-bottom-section">
-        <MyPopularContent />
+        <MyPopularContent platformType="YOUTUBE" />
         <YouTubeTrends />
       </div>
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getChannelPosts, getDailyAccountInsight } from '../api/channel';
-import type { ChannelData, PlatformAccount, Post } from '../types';
+import { getDailyMyPopularContent } from '../api/channel/channel';
+import type { ChannelData, PlatformAccount, Post, PopularContent } from '../types';
 
 interface UseChannelDataReturn {
   channelsData: ChannelData[];
@@ -8,6 +9,7 @@ interface UseChannelDataReturn {
   error: string | null;
   refetch: () => void;
   getPostsByPlatform: (platformType: string) => Post[];
+  getPopularContentByPlatform: (platformType: string) => PopularContent[];
 }
 
 export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelDataReturn => {
@@ -15,6 +17,7 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [allPosts, setAllPosts] = useState<Record<string, Post[]>>({});
+  const [popularContents, setPopularContents] = useState<Record<string, PopularContent[]>>({});
 
   const fetchChannelsData = async () => {
     if (!platformAccounts || platformAccounts.length === 0) {
@@ -68,6 +71,17 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
               [account.platformTypeId]: platformPosts
             }));
             console.log(`📝 ${account.platformTypeId} 모든 게시물:`, platformPosts);
+
+            // 인기 컨텐츠 데이터 가져오기
+            const popularResponse = await getDailyMyPopularContent(account.platformAccountId);
+            console.log(`📈 ${account.platformTypeId} 인기 컨텐츠:`, popularResponse);
+            
+            if (popularResponse.status === 'SUCCESS') {
+              setPopularContents(prev => ({
+                ...prev,
+                [account.platformTypeId]: popularResponse.data.popularContents
+              }));
+            }
 
             // 프론트엔드에서 최신 3개만 가져오기
             const recentPosts = postsResponse.data.contents.slice(0, 3).map((content) => ({
@@ -148,11 +162,17 @@ export const useChannelData = (platformAccounts: PlatformAccount[]): UseChannelD
     return allPosts[platformType] || [];
   };
 
+  // 플랫폼별 인기 컨텐츠 데이터 반환 함수
+  const getPopularContentByPlatform = (platformType: string): PopularContent[] => {
+    return popularContents[platformType] || [];
+  };
+
   return {
     channelsData,
     isLoading,
     error,
     refetch: fetchChannelsData,
-    getPostsByPlatform
+    getPostsByPlatform,
+    getPopularContentByPlatform
   };
 };

@@ -251,11 +251,11 @@ const InstagramDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 하단 섹션 */}
-      <div className="insta-bottom-section">
-        <MyPopularContent />
-        <InstagramTrends />
-      </div>
+          {/* 하단 섹션 */}
+          <div className="insta-bottom-section">
+            <MyPopularContent platformType="INSTAGRAM" />
+            <InstagramTrends />
+          </div>
 
       {/* 모든 컨텐츠 섹션 */}
       <AllContent platformType="INSTAGRAM" />

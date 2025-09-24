@@ -17,6 +17,18 @@ export interface Post {
   tags: string[];
 }
 
+// 인기 컨텐츠 인터페이스
+export interface PopularContent {
+  contentId: number;
+  title: string;
+  thumbnailUrl: string;
+  viewCount: number;
+  likeCount: number;
+  durationSeconds: number;
+  publishedAt: string;
+  snapshotDate: string;
+}
+
 // 채널 통계 인터페이스
 export interface ChannelStats {
   totalViews?: number;
@@ -51,6 +63,14 @@ export interface ChannelStatsResponse {
   data: {
     platformTypeId: PlatformType;
     stats: ChannelStats;
+  };
+}
+
+// 인기 컨텐츠 API 응답
+export interface PopularContentResponse {
+  status: string;
+  data: {
+    popularContents: PopularContent[];
   };
 }
 
