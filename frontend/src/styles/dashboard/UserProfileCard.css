@@ -263,7 +263,7 @@
 .account-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 20px;
   padding: 2px 0;
 }
 
@@ -276,8 +276,8 @@
 }
 
 .account-logo {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   display: flex;
   align-items: center;
   justify-content: center;

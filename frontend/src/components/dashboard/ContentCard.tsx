@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Post } from '../../types/dashboard';
+import { getContentTypeInfo } from '../../utils/contentTypeUtils';
 import '../../styles/dashboard/AllContent.css';
 
 interface ContentCardProps {
@@ -42,16 +43,6 @@ const ContentCard: React.FC<ContentCardProps> = ({
     }).replace(/\./g, '/').replace(/\s/g, '');
   };
 
-  const getContentTypeInfo = (type: string) => {
-    const typeMap: Record<string, { label: string; color: string }> = {
-      'SHORTS': { label: '숏츠', color: '#FF6B9D' },
-      'REEL': { label: '릴스', color: '#4ECDC4' },
-      'POST': { label: '포스트', color: '#45B7D1' },
-      'STORY': { label: '스토리', color: '#96CEB4' },
-      'VIDEO': { label: '영상', color: '#FFEAA7' }
-    };
-    return typeMap[type] || { label: type, color: '#6C757D' };
-  };
 
   const contentTypeInfo = contentType ? getContentTypeInfo(contentType) : null;
 

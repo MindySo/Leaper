@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { ChannelBasicInfoProps } from '../../../types';
 import '../../../styles/dashboard/ChannelBasicInfo.css';
 
@@ -7,6 +8,23 @@ const ChannelBasicInfo: React.FC<ChannelBasicInfoProps> = ({
   accountNickname,
   stats
 }) => {
+  const navigate = useNavigate();
+
+  const handlePlatformClick = () => {
+    switch (platformType) {
+      case 'YOUTUBE':
+        navigate('/dashboard/youtube');
+        break;
+      case 'INSTAGRAM':
+        navigate('/dashboard/instagram');
+        break;
+      case 'NAVER':
+        navigate('/dashboard/blog');
+        break;
+      default:
+        break;
+    }
+  };
   const getPlatformInfo = () => {
     switch (platformType) {
       case 'YOUTUBE':
@@ -55,7 +73,7 @@ const ChannelBasicInfo: React.FC<ChannelBasicInfoProps> = ({
   const platformInfo = getPlatformInfo();
 
   return (
-    <div className="channel-basic-info">
+    <div className="channel-basic-info" onClick={handlePlatformClick}>
       <div className="channel-header">
         <div className="channel-logo">
           <img

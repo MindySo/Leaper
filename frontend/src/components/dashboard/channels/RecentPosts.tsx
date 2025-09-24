@@ -1,9 +1,16 @@
 import React from 'react';
 import type { RecentPostsProps } from '../../../types';
+import { getContentTypeInfo } from '../../../utils/contentTypeUtils';
 import '../../../styles/dashboard/RecentPosts.css';
 
 const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, posts }) => {
-  const formatDate = (dateString: string) => {
+  const formatDuration = (seconds: number): string => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
     return date.toLocaleDateString('ko-KR', {
       year: 'numeric',
@@ -12,63 +19,52 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
     }).replace(/\./g, '/').replace(/\s/g, '');
   };
 
-  const formatDuration = (seconds: number) => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  };
-
-  const getOverlayText = (contentType: string) => {
-    switch (contentType) {
-      case 'VIDEO_SHORT':
-        return 'SHORTS';
-      case 'VIDEO_LONG':
-        return 'VIDEO';
-      case 'POST':
-        return 'POST';
-      case 'BLOG':
-        return 'BLOG';
-      default:
-        return '';
-    }
-  };
-
   return (
     <div className="recent-posts">
-      <div className="posts-grid">
+      <div className="recent-posts-grid">
         {posts.length > 0 ? (
-          posts.map((post) => (
-            <div key={post.contentId} className="post-card">
-              <div className="post-thumbnail">
-                <img
-                  src={post.thumbnailUrl}
-                  alt={post.title}
-                  className="thumbnail-image"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-                <div className="overlay-text">{getOverlayText(post.contentType)}</div>
-                <div className="duration-badge">{formatDuration(post.durationSeconds)}</div>
-              </div>
-              <div className="post-content">
-                <h4 className="post-title">{post.title}</h4>
-                <p className="post-description">{post.description}</p>
-                <div className="post-meta">
-                  <div className="post-date">{formatDate(post.publishedAt)}</div>
-                  {post.tags.length > 0 && (
-                    <div className="post-tags">
-                      {post.tags.slice(0, 3).map((tag, index) => (
-                        <span key={index} className="tag">#{tag}</span>
-                      ))}
-                    </div>
+          posts.map((post) => {
+            const contentTypeInfo = post.contentType ? getContentTypeInfo(post.contentType) : null;
+            
+            return (
+              <div key={post.contentId} className="recent-post-item">
+                <div className="recent-post-image">
+                  <img 
+                    src={post.thumbnailUrl || "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop"} 
+                    alt={post.title}
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop";
+                    }}
+                  />
+                  {post.durationSeconds && post.durationSeconds > 0 && (
+                    <span className="recent-post-duration">
+                      {formatDuration(post.durationSeconds)}
+                    </span>
+                  )}
+                  {contentTypeInfo && (
+                    <span 
+                      className="recent-post-type-badge"
+                      style={{ backgroundColor: contentTypeInfo.color }}
+                    >
+                      {contentTypeInfo.label}
+                    </span>
                   )}
                 </div>
+                <div className="recent-post-info">
+                  <span className="recent-post-date">
+                    {formatDate(post.publishedAt)}
+                  </span>
+                  <h3 className="recent-post-title">{post.title}</h3>
+                  <p className="recent-post-desc">
+                    {post.description || '설명이 없습니다.'}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <div className="no-posts">
+          <div className="recent-post-empty">
             <p>게시물이 없습니다</p>
           </div>
         )}

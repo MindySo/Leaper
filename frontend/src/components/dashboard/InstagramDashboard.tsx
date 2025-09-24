@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
+import { CONTENT_TYPE_LABELS } from '../../utils/contentTypeUtils';
 import '../../styles/dashboard/InstagramDashboard.css';
 import PopularContentWithTrends from './PopularContentWithTrends';
 import AllContent from './AllContent';
@@ -24,12 +25,6 @@ const InstagramDashboard: React.FC = () => {
 
   // 상수 정의 (컴포넌트 외부로 이동 가능)
   const CHART_COLORS = ['#8B5FBF', '#A78BFA', '#C4B5FD', '#DDD6FE', '#F3E8FF'];
-  const TYPE_LABELS: Record<string, string> = {
-    'VIDEO_SHORT': '숏츠',
-    'VIDEO_LONG': '긴 영상',
-    'POST': '포스트',
-    'BLOG': '블로그'
-  };
 
   // contentType 분석 함수 (useMemo로 최적화)
   const contentAnalysis = useMemo(() => {
@@ -185,7 +180,7 @@ const InstagramDashboard: React.FC = () => {
                         className="insta-legend-dot"
                         style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
                       ></span>
-                      <span className="insta-legend-text">{TYPE_LABELS[item.type] || item.type}</span>
+                      <span className="insta-legend-text">{CONTENT_TYPE_LABELS[item.type] || item.type}</span>
                       <span className="insta-legend-percent">{item.percentage}%</span>
                     </div>
                   ))
