@@ -4,8 +4,6 @@ S3 오늘치 댓글 데이터 우선 -> content 정보 조회 -> 전체 기간 �
 
 import os
 import json
-import pandas as pd
-import mysql.connector
 from datetime import datetime, date, timedelta
 from dotenv import load_dotenv
 from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
@@ -50,7 +48,7 @@ class OptimizedCommentSentimentPipeline:
             print(f"ERROR: Loading sentiment model - {e}")
             return False
 
-    def get_today_comment_files(self, target_date=None):
+    def get_today_comment_files(self, platform, target_date=None):
         """
         오늘(또는 지정된 날짜) S3에 수집된 댓글 파일 목록과 content_id 추출
         
@@ -74,42 +72,38 @@ class OptimizedCommentSentimentPipeline:
             day = target_date.strftime('%d')
             
             content_files = {}
+    
+            s3_prefix = f"raw_data/{platform}/comment/{year}/{month}/{day}/"
             
-            # 플랫폼별로 검색 (Instagram, YouTube, TikTok 등)
-            platforms = ['instagram', 'youtube']  # 필요한 플랫폼 추가
+            print(f"🔍 Searching in: {s3_prefix}")
             
-            for platform in platforms:
-                s3_prefix = f"raw_data/{platform}/comment/{year}/{month}/{day}/"
-                
-                print(f"🔍 Searching in: {s3_prefix}")
-                
-                # 해당 날짜의 파일 목록 조회
-                objects = self.s3_connector.list_objects(bucket_name, s3_prefix)
+            # 해당 날짜의 파일 목록 조회
+            objects = self.s3_connector.list_objects(bucket_name, s3_prefix)
 
-                for obj_key in objects:
-                    if obj_key.endswith('.json'):
-                        try:
-                            # 파일명에서 content_id 추출
-                            # 패턴: content_{content_id}_1758549426874.json
-                            filename = obj_key.split('/')[-1]
-                            if(filename =='') : continue
-                            if filename.startswith('content_'):
-                                parts = filename.split('_')
-                                if len(parts) >= 3:
-                                    content_id = int(parts[1])
-                                    
-                                    if content_id not in content_files:
-                                        content_files[content_id] = []
-                                    
-                                    content_files[content_id].append({
-                                        'file_path': obj_key,
-                                        'platform': platform,
-                                        'date': target_date
-                                    })
-                                    
-                        except (ValueError, IndexError) as e:
-                            print(f"⚠️ Failed to parse content_id from {obj_key}: {e}")
-                            continue
+            for obj_key in objects:
+                if obj_key.endswith('.json'):
+                    try:
+                        # 파일명에서 content_id 추출
+                        # 패턴: content_{content_id}_1758549426874.json
+                        filename = obj_key.split('/')[-1]
+                        if(filename =='') : continue
+                        if filename.startswith('content_'):
+                            parts = filename.split('_')
+                            if len(parts) >= 3:
+                                content_id = int(parts[1])
+                                
+                                if content_id not in content_files:
+                                    content_files[content_id] = []
+                                
+                                content_files[content_id].append({
+                                    'file_path': obj_key,
+                                    'platform': platform,
+                                    'date': target_date
+                                })
+                                
+                    except (ValueError, IndexError) as e:
+                        print(f"⚠️ Failed to parse content_id from {obj_key}: {e}")
+                        continue
             
             print(f"📊 Found comment files for {len(content_files)} contents")
             for content_id, files in content_files.items():
@@ -675,6 +669,28 @@ def main():
     finally:
         pipeline.cleanup()
 
+    def get_vector_db_key_for_content(self, content_id, crawled_at):
+        """벡터 DB S3 키 생성 - contentId_crawledAt 형식"""
+        if isinstance(crawled_at, str):
+            if 'T' in crawled_at:
+                date_str = crawled_at.split('T')[0].replace('-', '')
+            else:
+                date_str = crawled_at.replace('-', '')
+        else:
+            date_str = crawled_at.strftime('%Y%m%d')
+        return f"vector_dbs/content_{content_id}_{date_str}.gz"
+
+    def check_vector_db_exists_by_pattern(self, content_id):
+        """패턴으로 벡터 DB 존재 여부 확인"""
+        try:
+            bucket_name = os.getenv('S3_BUCKET_NAME', 'your-bucket-name')
+            s3_prefix = f"vector_dbs/content_{content_id}_"
+            
+            objects = self.s3_connector.list_objects(bucket_name, s3_prefix)
+            return len(objects) > 0
+        except Exception as e:
+            print(f"Error checking vector DB existence: {e}")
+            return False
 
 if __name__ == "__main__":
     main()
