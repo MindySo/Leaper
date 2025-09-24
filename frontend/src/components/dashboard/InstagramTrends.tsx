@@ -4,7 +4,6 @@ import '../../styles/dashboard/InstagramTrends.css';
 const InstagramTrends: React.FC = () => {
   return (
     <div className="instagram-trends">
-      <h2 className="section-title">인스타그램 트렌드</h2>
       <div className="trends-content">
         <div className="trends-grid">
           <div className="trend-category">

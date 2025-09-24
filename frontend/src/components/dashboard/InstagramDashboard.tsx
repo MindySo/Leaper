@@ -2,8 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
 import '../../styles/dashboard/InstagramDashboard.css';
-import MyPopularContent from './MyPopularContent';
-import InstagramTrends from './InstagramTrends';
+import PopularContentWithTrends from './PopularContentWithTrends';
 import AllContent from './AllContent';
 
 const InstagramDashboard: React.FC = () => {
@@ -252,10 +251,7 @@ const InstagramDashboard: React.FC = () => {
       </div>
 
           {/* 하단 섹션 */}
-          <div className="insta-bottom-section">
-            <MyPopularContent platformType="INSTAGRAM" />
-            <InstagramTrends />
-          </div>
+          <PopularContentWithTrends platformType="INSTAGRAM" />
 
       {/* 모든 컨텐츠 섹션 */}
       <AllContent platformType="INSTAGRAM" />

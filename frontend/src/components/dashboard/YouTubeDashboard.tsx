@@ -2,8 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
 import '../../styles/dashboard/YouTubeDashboard.css';
-import MyPopularContent from './MyPopularContent';
-import YouTubeTrends from './YouTubeTrends';
+import PopularContentWithTrends from './PopularContentWithTrends';
 import AllContent from './AllContent';
 
 const YouTubeDashboard: React.FC = () => {
@@ -252,10 +251,7 @@ const YouTubeDashboard: React.FC = () => {
       </div>
 
       {/* 하단 섹션 */}
-      <div className="youtube-bottom-section">
-        <MyPopularContent platformType="YOUTUBE" />
-        <YouTubeTrends />
-      </div>
+      <PopularContentWithTrends platformType="YOUTUBE" />
 
       {/* 모든 컨텐츠 섹션 */}
       <AllContent platformType="YOUTUBE" />

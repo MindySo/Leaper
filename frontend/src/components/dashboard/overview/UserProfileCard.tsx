@@ -177,17 +177,17 @@ const UserProfileCard: React.FC = () => {
         
         <div className="profile-bio">
           <textarea 
-            value={isEditing ? editData.bio : userInfo.bio}
+            value={isEditing ? editData.bio : (userInfo.bio ? userInfo.bio.substring(0, 20) : '')}
             readOnly={!isEditing}
-            onChange={isEditing ? (e) => setEditData(prev => ({ ...prev, bio: e.target.value })) : undefined}
+            onChange={isEditing ? (e) => setEditData(prev => ({ ...prev, bio: e.target.value.substring(0, 20) })) : undefined}
             className="bio-textarea"
-            placeholder={isEditing ? "한 줄 소개를 입력하세요" : ""}
+            placeholder={isEditing ? "한 줄 소개를 입력하세요 (20자 제한)" : ""}
+            maxLength={20}
           />
         </div>
         
         <div className="profile-bottom">
           <div className="personal-info">
-            <h5 className={`section-title ${isEditing ? 'editing' : ''}`}>기본정보</h5>
             <div className="info-item">
               <span className="label">EMAIL</span>
               {isEditing ? (
@@ -264,7 +264,7 @@ const UserProfileCard: React.FC = () => {
                     </div>
                     <div className="account-info">
                       <span className="account-name">
-                        {isConnected ? `${connectedAccount.accountNickname} 계정 연결` : '계정 미연결'}
+                        {isConnected ? connectedAccount.accountNickname : '미연결'}
                       </span>
                     </div>
                   </div>

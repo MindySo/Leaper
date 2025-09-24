@@ -1,6 +1,7 @@
 import React from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
+import ContentCard from './ContentCard';
 import '../../styles/dashboard/AllContent.css';
 
 interface AllContentProps {
@@ -11,22 +12,6 @@ const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
   const { platformAccounts } = useUserInfo();
   const { getPostsByPlatform, isLoading, error } = useChannelData(platformAccounts);
   const posts = getPostsByPlatform(platformType);
-  // 시간 포맷팅 함수
-  const formatDuration = (seconds: number): string => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  };
-
-  // 날짜 포맷팅 함수
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).replace(/\./g, '/').replace(/\s/g, '');
-  };
 
   if (isLoading) {
     return (
@@ -67,32 +52,16 @@ const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
       <div className="all-content-grid">
         {posts.length > 0 ? (
           posts.map((post) => (
-            <div key={post.contentId} className="all-content-item">
-              <div className="all-content-image">
-                <img 
-                  src={post.thumbnailUrl || "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop"} 
-                  alt={post.title}
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop";
-                  }}
-                />
-                {post.durationSeconds > 0 && (
-                  <span className="all-content-duration">
-                    {formatDuration(post.durationSeconds)}
-                  </span>
-                )}
-              </div>
-              <div className="all-content-info">
-                <span className="all-content-date">
-                  {formatDate(post.publishedAt)}
-                </span>
-                <h3 className="all-content-video-title">{post.title}</h3>
-                <p className="all-content-desc">
-                  {post.description || '설명이 없습니다.'}
-                </p>
-              </div>
-            </div>
+            <ContentCard
+              key={post.contentId}
+              contentId={post.contentId}
+              title={post.title}
+              description={post.description}
+              thumbnailUrl={post.thumbnailUrl}
+              durationSeconds={post.durationSeconds}
+              publishedAt={post.publishedAt}
+              contentType={post.contentType}
+            />
           ))
         ) : (
           <div className="all-content-empty">

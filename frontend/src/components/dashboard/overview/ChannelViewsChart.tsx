@@ -40,15 +40,15 @@ const ChannelViewsChart: React.FC = () => {
           </div>
           
           <div className="chart-content">
-            <svg width="100%" height="120" viewBox="0 0 400 200">
+            <svg width="100%" height="90" viewBox="0 0 400 140">
               {/* 그리드 라인 */}
               {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
                 <line
                   key={index}
                   x1="20"
-                  y1={20 + (160 * ratio)}
+                  y1={20 + (100 * ratio)}
                   x2="380"
-                  y2={20 + (160 * ratio)}
+                  y2={20 + (100 * ratio)}
                   stroke="#e9ecef"
                   strokeWidth="1"
                   strokeDasharray="2,2"
@@ -58,7 +58,7 @@ const ChannelViewsChart: React.FC = () => {
               {/* 인스타그램 라인 */}
               <polyline
                 points={chartData.map((d, i) => 
-                  `${20 + (i / (chartData.length - 1)) * 360},${180 - (d.instagram / maxValue) * 160}`
+                  `${20 + (i / (chartData.length - 1)) * 360},${120 - (d.instagram / maxValue) * 100}`
                 ).join(' ')}
                 fill="none"
                 stroke="#FF6B9D"
@@ -70,7 +70,7 @@ const ChannelViewsChart: React.FC = () => {
                 <circle
                   key={`instagram-${i}`}
                   cx={20 + (i / (chartData.length - 1)) * 360}
-                  cy={180 - (d.instagram / maxValue) * 160}
+                  cy={120 - (d.instagram / maxValue) * 100}
                   r="3"
                   fill="#FF6B9D"
                 />
@@ -79,7 +79,7 @@ const ChannelViewsChart: React.FC = () => {
               {/* 유튜브 라인 */}
               <polyline
                 points={chartData.map((d, i) => 
-                  `${20 + (i / (chartData.length - 1)) * 360},${180 - (d.youtube / maxValue) * 160}`
+                  `${20 + (i / (chartData.length - 1)) * 360},${120 - (d.youtube / maxValue) * 100}`
                 ).join(' ')}
                 fill="none"
                 stroke="#FF8C42"
@@ -91,7 +91,7 @@ const ChannelViewsChart: React.FC = () => {
                 <circle
                   key={`youtube-${i}`}
                   cx={20 + (i / (chartData.length - 1)) * 360}
-                  cy={180 - (d.youtube / maxValue) * 160}
+                  cy={120 - (d.youtube / maxValue) * 100}
                   r="3"
                   fill="#FF8C42"
                 />
@@ -100,7 +100,7 @@ const ChannelViewsChart: React.FC = () => {
               {/* 블로그 라인 */}
               <polyline
                 points={chartData.map((d, i) => 
-                  `${20 + (i / (chartData.length - 1)) * 360},${180 - (d.blog / maxValue) * 160}`
+                  `${20 + (i / (chartData.length - 1)) * 360},${120 - (d.blog / maxValue) * 100}`
                 ).join(' ')}
                 fill="none"
                 stroke="#4ECDC4"
@@ -112,7 +112,7 @@ const ChannelViewsChart: React.FC = () => {
                 <circle
                   key={`blog-${i}`}
                   cx={20 + (i / (chartData.length - 1)) * 360}
-                  cy={180 - (d.blog / maxValue) * 160}
+                  cy={120 - (d.blog / maxValue) * 100}
                   r="3"
                   fill="#4ECDC4"
                 />

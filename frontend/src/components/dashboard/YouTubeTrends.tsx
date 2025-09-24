@@ -4,7 +4,6 @@ import '../../styles/dashboard/YouTubeTrends.css';
 const YouTubeTrends: React.FC = () => {
   return (
     <div className="youtube-trends">
-      <h2 className="section-title">유튜브 트렌드</h2>
       <div className="trends-content">
         <div className="trends-grid">
           <div className="trend-category">

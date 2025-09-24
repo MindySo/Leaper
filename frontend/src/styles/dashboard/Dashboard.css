@@ -1,5 +1,5 @@
 .dashboard-container {
-  padding: 10px;
+  padding: 8px;
   min-height: calc(100vh - 80px);
 }
 
@@ -7,8 +7,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: auto auto;
-  gap: 24px;
-  max-width: 1300px;
+  gap: 16px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 

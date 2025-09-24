@@ -107,30 +107,15 @@
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  gap: 6px;
+  font-size: 12px;
 }
 
 .legend-color {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  position: relative;
-}
-
-.legend-color::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   width: 8px;
   height: 8px;
-  background: rgba(255, 255, 255, 0.8);
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .legend-info {
@@ -141,20 +126,15 @@
 }
 
 .legend-name {
-  font-size: 14px;
-  color: #273240;
-  font-weight: 600;
+  flex: 1;
+  color: #374151;
+  font-size: 12px;
 }
 
 .legend-percentage {
-  font-size: 14px;
-  color: #495057;
-  font-weight: 700;
-  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-  padding: 2px 8px;
-  border-radius: 12px;
-  min-width: 32px;
-  text-align: center;
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 12px;
 }
 
 .legend-note {

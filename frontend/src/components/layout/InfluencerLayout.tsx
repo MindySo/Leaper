@@ -16,14 +16,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
       <Header />
       <div style={{
         display: 'flex',
-        paddingTop: '80px' // 헤더 높이만큼 패딩
+        paddingTop: '60px' // 헤더 높이만큼 패딩
       }}>
         <Sidebar />
         <div style={{
           flex: 1,
           marginLeft: '250px', // 사이드바 너비만큼 마진
           padding: '20px',
-          minHeight: 'calc(100vh - 80px)' // 헤더 높이만큼 빼기
+          minHeight: 'calc(100vh - 60px)' // 헤더 높이만큼 빼기
         }}>
           {children}
         </div>
