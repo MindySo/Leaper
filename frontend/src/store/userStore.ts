@@ -1,17 +1,18 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { InfluencerInfo, PlatformAccount } from '../types/auth';
+import type { AdvertiserMe } from '../types/auth/advertiser';
 
 interface UserState {
   // 상태
-  userInfo: InfluencerInfo | null;
+  userInfo: InfluencerInfo | AdvertiserMe | null;
   platformAccounts: PlatformAccount[];
   isLoading: boolean;
   error: string | null;
   lastSync: number | null; // 마지막 동기화 시간
-  
+
   // 액션
-  setUserInfo: (userInfo: InfluencerInfo | null) => void;
+  setUserInfo: (userInfo: InfluencerInfo | AdvertiserMe | null) => void;
   setPlatformAccounts: (accounts: PlatformAccount[]) => void;
   clearUserInfo: () => void;
   setError: (error: string | null) => void;

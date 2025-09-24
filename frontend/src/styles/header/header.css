@@ -53,7 +53,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: 73rem;
+  margin-left: auto;
+  max-width: 300px;
 }
 
 .avatar {
@@ -62,7 +63,49 @@
   border-radius: 50%;
 }
 
+.avatar-container {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.default-avatar {
+  background-color: #f0f0f0;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0e0;
+}
+
 .username {
   font-size: 14px;
   color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+  flex-shrink: 1;
+}
+
+.logout-btn {
+  background: none;
+  color: #666;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  flex-shrink: 0;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logout-btn:hover {
+  color: #333;
+}
+
+.logout-btn:active {
+  color: #999;
 }
