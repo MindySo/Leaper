@@ -5,7 +5,6 @@ import os
 from datetime import datetime
 from sentence_transformers import SentenceTransformer
 from typing import List, Dict, Any
-from openai import OpenAI
 from typing import Dict, Any, List
 from sentence_transformers import SentenceTransformer
 from s3_connector import S3Connector  # s3_connector 모듈 사용

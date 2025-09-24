@@ -118,7 +118,6 @@ class IntegratedCommentAnalysisServer:
         )
 
     def merge_content_data(self, content_data_list):
-        """데이터 병합 - 기존 모듈 사용"""
         return self.sentiment_pipeline.merge_content_data(content_data_list)
 
     def update_vector_db_and_generate_summary(self, content_id, comment_data, crawled_date):
@@ -324,7 +323,72 @@ class IntegratedCommentAnalysisServer:
         except Exception as e:
             print(f"ERROR: Generating content summary - {e}")
             return f"Content {content_id} 요약 생성 중 오류 발생: {str(e)}"
+    
+    def update_platform_account_vector_db(self, platform_account_id, comment_data, crawled_date):
+        """4-1에서 사용: Platform Account별 벡터 DB만 업데이트 (요약 생성 없음)"""
+        print(f"🔄 Updating platform account vector DB for account {platform_account_id}")
+        
+        try:
+            # 댓글 데이터를 vector manager가 처리할 수 있는 형태로 변환
+            merged_data = self.merge_content_data(comment_data)
+            if not merged_data:
+                return False
+                
+            # Platform Account별 벡터 DB 처리를 위한 데이터 구조 변환
+            vector_data = {
+                "accountId": platform_account_id,  # platform_account_id로 매핑
+                "contentId": merged_data.get('contentId', ''),
+                "contentUrl": merged_data.get('contentUrl', ''),
+                "comments": merged_data.get('comments', []),
+                "crawledAt": crawled_date
+            }
+            
+            # 기존 벡터 DB 로드 시도 (기존 InstagramVectorDBManager의 account 기반 메소드 사용)
+            try:
+                collection = self.vector_manager.get_or_create_vectordb(platform_account_id)
+            except:
+                collection = self.vector_manager.get_or_create_vectordb(platform_account_id)
+            
+            # 벡터 DB에 새 댓글 추가
+            self.vector_manager.add_comments_to_vectordb(
+                collection, 
+                vector_data["comments"], 
+                vector_data["contentId"], 
+                vector_data["contentUrl"], 
+                crawled_date
+            )
+            
+            # Platform Account별 벡터 DB 저장 (기존 메소드 사용)
+            self.vector_manager.save_vectordb_to_s3(platform_account_id, collection)
+            
+            print(f"✅ Platform account vector DB updated for account {platform_account_id}")
+            return True
+            
+        except Exception as e:
+            print(f"ERROR: Updating platform account vector DB - {e}")
+            return False
 
+    def generate_platform_account_summary(self, platform_account_id, crawled_date):
+        """Phase 2에서 사용: Platform Account별 요약만 생성"""
+        print(f"📝 Generating summary for platform_account_id: {platform_account_id}")
+        
+        try:
+            # 기존 벡터 DB 로드 시도
+            try:
+                collection = self.vector_manager.get_or_create_vectordb(platform_account_id)
+            except:
+                collection = self.vector_manager.get_or_create_vectordb(platform_account_id)
+            
+            # 계정 요약 생성 (기존 메소드 사용)
+            summary = self.vector_manager.generate_account_summary(collection, platform_account_id)
+            
+            print(f"✅ Summary generated for platform account {platform_account_id}")
+            return summary
+            
+        except Exception as e:
+            print(f"ERROR: Generating summary for platform account - {e}")
+            return None
+    
     def analyze_comments_with_previous_data(self, merged_comments, previous_positive, previous_negative):
         """4-2 & 5-1-2. 지난번 결과 + 오늘 댓글 분석 도출 - 기존 모듈 사용"""
         print(f"🔬 Step 4-2 & 5-1-2: Analyzing comments with previous data")
@@ -376,35 +440,29 @@ class IntegratedCommentAnalysisServer:
             print(f"ERROR: Analyzing comments with previous data - {e}")
             return None
 
-    def save_results_to_database(self, insights, summaries):
-        """6. 결과 RDB 저장 - 기존 모듈 활용"""
-        print(f"💾 Step 6: Saving results to database")
+    def save_insights_to_database(self, insights):
+        """6-1.  content_comment_insight 테이블 삽입"""
+        print(f"💾 Step 6-1: Saving insights to database")
         
         try:
-            # 6-1. content.summary_text 테이블 수정
-            for content_id, summary in summaries.items():
-                if summary:
-                    if self.mysql_connector.get_db_type() == 'mysql':
-                        update_query = """
-                        UPDATE content 
-                        SET summary_text = %s, updated_at = NOW()
-                        WHERE content_id = %s
-                        """
-                    else:  # SQLite
-                        update_query = """
-                        UPDATE content 
-                        SET summary_text = ?, updated_at = datetime('now')
-                        WHERE content_id = ?
-                        """
-                    
-                    self.db_manager.execute(update_query, (summary, content_id))
-                    print(f"✅ Updated summary for content {content_id}")
-            
-            # 6-2. content_comment_insight 테이블 삽입 - 기존 모듈 사용
             if insights:
-                return self.sentiment_pipeline.save_to_database(insights)
+                insight_save_success = self.sentiment_pipeline.save_to_database(insights)
+            if not insight_save_success:
+                return False
             
-            return True
+        except Exception as e:
+            print(f"ERROR: Saving to database - {e}")
+            return False
+    
+    def save_content_summary_to_database(self, summary):
+        """6-2.  content 테이블 summary_text 수정"""
+        print(f"💾 Step 6-2: Saving summary_text to database")
+        
+        try:
+            if summary:
+                insight_save_success = self.save_platform_account_summary_to_database(summary)
+            if not insight_save_success:
+                return False
             
         except Exception as e:
             print(f"ERROR: Saving to database - {e}")
@@ -415,7 +473,7 @@ class IntegratedCommentAnalysisServer:
         self.sentiment_pipeline.display_results(insights)
 
     def run_integrated_pipeline(self, platform, target_date=None):
-        """통합 파이프라인 실행"""
+        """통합 파이프라인 실행 (수정됨 - 새 흐름도 적용)"""
         print("=" * 70)
         print("🚀 INTEGRATED COMMENT ANALYSIS PIPELINE")
         print("=" * 70)
@@ -443,16 +501,21 @@ class IntegratedCommentAnalysisServer:
                 print("⚠️ No content info found in database")
                 return {'success': False, 'processed': 0, 'message': 'No content info found in database'}
             
-            # 각 content별 처리
+            # ===== PHASE 1: 각 content별 처리 및 즉시 저장 =====
             insights = []
-            summaries = {}
+            platform_account_ids = set()  # 고유한 platform_account_id 수집
             processed_count = 0
             failed_count = 0
+            total_insights = 0
             
             for content_id in content_info_dict:
                 try:
                     print(f"\n🔄 Processing content_id: {content_id}")
                     content_info = content_info_dict[content_id]
+                    platform_account_id = self.get_platform_account_id_from_content(content_id)
+                    
+                    if platform_account_id:
+                        platform_account_ids.add(platform_account_id)
                     
                     # 3. 이전 분석 결과 조회
                     previous_results = self.get_previous_analysis_results(content_id)
@@ -478,19 +541,19 @@ class IntegratedCommentAnalysisServer:
                         failed_count += 1
                         continue
                     
-                    # 4-1 & 5-1. 벡터 DB 업데이트 및 요약 생성
+                    # 4-1. 컨텐츠별, 계정별 벡터 DB 업데이트 및 컨텐츠별요약 생성
                     crawled_date = datetime.now().isoformat()
-                    summary = self.update_vector_db_and_generate_summary(content_id, historical_data, crawled_date)
-                    if summary:
-                        summaries[content_id] = summary
+                    self.update_platform_account_vector_db(platform_account_id, historical_data, crawled_date)
+                    content_summary = self.update_vector_db_and_generate_summary(content_id, historical_data, crawled_date)
                     
-                    # 4-2 & 5-1-2. 댓글 분석
+                    # 4-3. 댓글 분석 (content_summary 포함)
                     insight = self.analyze_comments_with_previous_data(
                         merged_data,
                         previous_results.get('previous_positive', []),
-                        previous_results.get('previous_negative', [])
+                        previous_results.get('previous_negative', []),
+                        content_summary
                     )
-                    
+                        
                     if insight:
                         insights.append(insight)
                         processed_count += 1
@@ -503,9 +566,9 @@ class IntegratedCommentAnalysisServer:
                     failed_count += 1
                     continue
             
-            # 6. 결과 저장
-            if insights or summaries:
-                save_success = self.save_results_to_database(insights, summaries)
+            # 6-1 . content_comment_insight 테이블 삽입
+            if insights :
+                save_success = self.save_insights_to_database(insights)
                 
                 if save_success:
                     print("\n🎉 Integrated pipeline completed successfully!")
@@ -514,6 +577,57 @@ class IntegratedCommentAnalysisServer:
                     print("❌ Failed to save results to database")
             else:
                 print("ℹ️ No results generated")
+
+            # ===== PHASE 2: platform_account별 일괄 처리 =====
+            account_summaries = {}
+            account_processed_count = 0
+            account_failed_count = 0
+            
+            if platform_account_ids:
+                print(f"\n🔄 Phase 2: Processing {len(platform_account_ids)} unique platform accounts...")
+                
+                crawled_date = datetime.now().isoformat()
+                
+                for platform_account_id in platform_account_ids:
+                    try:
+                        print(f"\n📊 Processing platform_account_id: {platform_account_id}")
+                        
+                        # 해당 계정의 모든 히스토리컬 데이터 사용
+                        account_historical_data = all_historical_data.get(platform_account_id, [])
+                        
+                        if not account_historical_data:
+                            print(f"⚠️ No historical data for platform_account_id {platform_account_id}")
+                            account_failed_count += 1
+                            continue
+                        
+                        # 4-2. Platform Account별 벡터 DB 업데이트 및 요약 생성
+                        account_summary = self.generate_platform_account_summary(
+                            platform_account_id, account_historical_data, crawled_date
+                        )
+                        
+                        if account_summary:
+                            account_summaries[platform_account_id] = account_summary
+                            account_processed_count += 1
+                            print(f"✅ Platform account {platform_account_id} processed successfully")
+                        else:
+                            account_failed_count += 1
+                            
+                    except Exception as e:
+                        print(f"❌ Error processing platform account {platform_account_id}: {e}")
+                        account_failed_count += 1
+                        continue
+                
+                # 6-2. Platform Account 요약 일괄 저장
+                if account_summaries:
+                    print(f"\n💾 Saving {len(account_summaries)} platform account summaries...")
+                    if self.save_platform_account_summary_to_database(account_summaries):
+                        print("✅ Platform account summaries saved successfully")
+                    else:
+                        print("❌ Failed to save platform account summaries")
+                
+                print(f"\n📊 Phase 2 Complete - Account Processing:")
+                print(f"   Processed accounts: {account_processed_count}")
+                print(f"   Failed accounts: {account_failed_count}")
             
             # 최종 결과 통계
             result = {
@@ -523,7 +637,7 @@ class IntegratedCommentAnalysisServer:
                 'processed': processed_count,
                 'failed': failed_count,
                 'insights_generated': len(insights),
-                'summaries_generated': len(summaries)
+                'account_summaries_generated': len(account_summaries)
             }
             
             print(f"\n📊 Final Statistics:")
@@ -531,7 +645,7 @@ class IntegratedCommentAnalysisServer:
             print(f"   Successfully processed: {result['processed']}")
             print(f"   Failed: {result['failed']}")
             print(f"   Insights generated: {result['insights_generated']}")
-            print(f"   Summaries generated: {result['summaries_generated']}")
+            print(f"   Account summaries generated: {result['account_summaries_generated']}")
             
             return result
             
