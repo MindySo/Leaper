@@ -32,6 +32,14 @@ const MessageList: React.FC<MessageListProps> = ({
     });
   };
 
+  const formatDate = () => {
+    return new Date().toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
   const isMyMessage = (message: Message) => {
     return message.senderId === currentUserId && message.userRole === currentUserRole;
   };
@@ -43,7 +51,9 @@ const MessageList: React.FC<MessageListProps> = ({
       <div key={message.id} className={`message-wrapper ${isMine ? 'my-message' : 'partner-message'}`}>
         {!isMine && (
           <div className="message-avatar">
-            <div className="avatar-placeholder">상</div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
           </div>
         )}
 
@@ -55,7 +65,7 @@ const MessageList: React.FC<MessageListProps> = ({
 
             {message.messageType === 'IMAGE' && (
               <div className="message-image">
-                <img src={message.content} alt={message.fileName} />
+                <img src={message.content || undefined} alt={message.fileName || undefined} />
                 <p className="file-info">{message.fileName}</p>
               </div>
             )}
@@ -78,7 +88,9 @@ const MessageList: React.FC<MessageListProps> = ({
 
         {isMine && (
           <div className="message-avatar">
-            <div className="avatar-placeholder">나</div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
           </div>
         )}
       </div>
@@ -89,7 +101,7 @@ const MessageList: React.FC<MessageListProps> = ({
     <div className="message-list" ref={messagesContainerRef}>
       {/* 날짜 구분선 */}
       <div className="date-divider">
-        <span>2025년 9월 20일</span>
+        <span>{formatDate()}</span>
       </div>
 
       {isLoading && (

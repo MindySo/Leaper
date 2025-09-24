@@ -36,8 +36,7 @@ const ChatListPanel: React.FC<ChatListPanelProps> = ({
         // 24시간 이내: 시:분 형태
         return date.toLocaleTimeString('ko-KR', {
           hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
+          minute: '2-digit'
         });
       } else if (diffInHours < 24 * 7) {
         // 1주일 이내: 요일
