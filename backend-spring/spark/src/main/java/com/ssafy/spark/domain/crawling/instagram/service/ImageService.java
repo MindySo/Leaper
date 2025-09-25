@@ -109,6 +109,53 @@ public class ImageService {
         .build());
   }
 
+  /**
+   * YouTube 썸네일 이미지 다운로드 및 저장
+   */
+  public File downloadAndSaveYoutubeThumbnailImage(String imageUrl, String channelId, String videoId) {
+    try {
+      log.info("YouTube 썸네일 이미지 다운로드 시도: {}", imageUrl);
+
+      ResponseEntity<byte[]> response = restTemplate.getForEntity(imageUrl, byte[].class);
+      byte[] imageBytes = response.getBody();
+
+      if (imageBytes != null && imageBytes.length > 0) {
+        String contentType = response.getHeaders().getContentType().toString();
+        String fileExtension = getFileExtension(contentType);
+
+        // S3 경로: raw_data/youtube/content_thumbnail_images/{videoId}/
+        String s3Key = String.format("raw_data/youtube/content_thumbnail_images/%s/thumbnail_%d%s",
+            videoId,
+            System.currentTimeMillis(),
+            fileExtension);
+
+        String uploadedKey = s3Service.uploadImageFile(imageBytes, s3Key, contentType);
+
+        return fileRepository.save(File.builder()
+            .accessKey(uploadedKey)
+            .contentType(contentType)
+            .fileSize((long) imageBytes.length)
+            .originalName(videoId + "_thumbnail" + fileExtension)
+            .createdAt(LocalDateTime.now())
+            .updatedAt(LocalDateTime.now())
+            .build());
+      }
+
+    } catch (Exception e) {
+      log.warn("YouTube 썸네일 이미지 다운로드 실패, 원본 URL로 저장: {}", imageUrl);
+    }
+
+    // 다운로드 실패 시 원본 URL을 accessKey에 저장
+    return fileRepository.save(File.builder()
+        .accessKey(imageUrl)
+        .contentType("image/jpeg")
+        .fileSize(0L)
+        .originalName("external_youtube_thumbnail")
+        .createdAt(LocalDateTime.now())
+        .updatedAt(LocalDateTime.now())
+        .build());
+  }
+
   private String getFileExtension(String contentType) {
     switch (contentType.toLowerCase()) {
       case "image/jpeg":

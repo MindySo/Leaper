@@ -104,11 +104,12 @@ public class S3Service {
       metadata.setContentLength(jsonBytes.length);
       metadata.setContentEncoding("utf-8");
 
+      log.info("S3 업로드 시도 - 버킷: {}, 키: {}, 크기: {} bytes", bucketName, key, jsonBytes.length);
+
       try (InputStream inputStream = new ByteArrayInputStream(jsonBytes)) {
-        amazonS3Client.putObject(new PutObjectRequest(bucketName, key, inputStream, metadata));
+        PutObjectRequest putRequest = new PutObjectRequest(bucketName, key, inputStream, metadata);
       }
 
-      log.info("콘텐츠 데이터 S3 업로드 완료: {} (크기: {} bytes)", key, jsonBytes.length);
       return key;
 
     } catch (Exception e) {

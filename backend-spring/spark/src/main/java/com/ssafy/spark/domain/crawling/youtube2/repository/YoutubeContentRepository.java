@@ -20,6 +20,8 @@ public interface YoutubeContentRepository extends JpaRepository<Content, Integer
 
     List<Content> findByPlatformTypeIdAndExternalContentId(String platformTypeId, String externalContentId);
 
+    List<Content> findByPlatformTypeIdAndExternalContentIdIn(String platformTypeId, List<String> externalContentIds);
+
     @Query("SELECT c FROM Content c WHERE c.platformAccountId = :platformAccountId AND c.snapshotDate = :snapshotDate")
     List<Content> findByPlatformAccountIdAndSnapshotDate(@Param("platformAccountId") Integer platformAccountId,
                                                         @Param("snapshotDate") LocalDate snapshotDate);
