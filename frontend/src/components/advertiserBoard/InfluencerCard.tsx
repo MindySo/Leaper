@@ -81,12 +81,12 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
     <div className="ic-card">
       <div className="ic-left">
         <img
-          src={influencerProfileImageUrl || '/default-profile.png'}
+          src={influencerProfileImageUrl || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face'}
           alt={nickname || '인플루언서'}
           className="ic-avatar"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            target.src = '/default-profile.png';
+            target.src = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face';
           }}
         />
         <div className="ic-info">
