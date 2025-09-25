@@ -36,4 +36,5 @@ export interface PlatformAccount {
   accountNickname: string;
   accountUrl: string;
   accountProfileImageUrl: string;
+  categoryTypeId?: number; // 카테고리 타입 ID (선택적)
 }
