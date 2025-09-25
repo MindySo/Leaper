@@ -86,7 +86,11 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
           className="ic-avatar"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            target.src = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face';
+            console.warn('이미지 로딩 실패 (404 또는 CORS 오류):', target.src);
+            // 무한 루프 방지: 기본 이미지로 한 번만 대체
+            if (!target.src.includes('unsplash.com')) {
+              target.src = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face';
+            }
           }}
         />
         <div className="ic-info">
