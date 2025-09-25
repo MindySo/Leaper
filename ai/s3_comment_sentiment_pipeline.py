@@ -50,13 +50,13 @@ class OptimizedCommentSentimentPipeline:
 
     def get_today_comment_files(self, platform, target_date=None):
         """
-        오늘(또는 지정된 날짜) S3에 수집된 댓글 파일 목록과 content_id 추출
+        오늘(또는 지정된 날짜) S3에 수집된 댓글 파일 목록과 content_id, platform_account_id 추출
         
         Args:
             target_date (date): 조회할 날짜 (None이면 오늘)
         
         Returns:
-            dict: {content_id: [file_paths]} 형태
+            dict: {content_id: {'files': [file_paths], 'platform_account_id': account_id}} 형태
         """
         if target_date is None:
             target_date = datetime.now().date()
@@ -72,7 +72,7 @@ class OptimizedCommentSentimentPipeline:
             day = target_date.strftime('%d')
             
             content_files = {}
-    
+
             s3_prefix = f"raw_data/{platform}/comment/{year}/{month}/{day}/"
             
             print(f"🔍 Searching in: {s3_prefix}")
@@ -83,31 +83,83 @@ class OptimizedCommentSentimentPipeline:
             for obj_key in objects:
                 if obj_key.endswith('.json'):
                     try:
-                        # 파일명에서 content_id 추출
-                        # 패턴: content_{content_id}_1758549426874.json
-                        filename = obj_key.split('/')[-1]
-                        if(filename =='') : continue
-                        if filename.startswith('content_'):
-                            parts = filename.split('_')
-                            if len(parts) >= 3:
-                                content_id = int(parts[1])
+                        # 파일 내용을 읽어서 contentId와 platformAccountId 추출
+                        local_temp_file = f"temp_read_{target_date.strftime('%Y%m%d')}_{hash(obj_key)}.json"
+                        
+                        if self.s3_connector.download_file(bucket_name, obj_key, local_temp_file):
+                            try:
+                                with open(local_temp_file, 'r', encoding='utf-8') as f:
+                                    file_data = json.load(f)
                                 
-                                if content_id not in content_files:
-                                    content_files[content_id] = []
+                                # JSON 구조에 따라 contentId와 platformAccountId 추출
+                                if isinstance(file_data, dict):
+                                    content_id = file_data.get('contentId')
+                                    platform_account_id = file_data.get('platformAccountId')
+                                    
+                                    if content_id:
+                                        if content_id not in content_files:
+                                            content_files[content_id] = {
+                                                'files': [],
+                                                'platform_account_id': platform_account_id
+                                            }
+                                        
+                                        content_files[content_id]['files'].append({
+                                            'file_path': obj_key,
+                                            'platform': platform,
+                                            'date': target_date
+                                        })
+                                        
+                                        # platform_account_id 업데이트 (혹시 다른 파일에서 다른 값이 오면)
+                                        if platform_account_id and not content_files[content_id]['platform_account_id']:
+                                            content_files[content_id]['platform_account_id'] = platform_account_id
+                                            
+                                elif isinstance(file_data, list):
+                                    # 리스트 형태인 경우 각 항목에서 추출
+                                    for item in file_data:
+                                        if isinstance(item, dict):
+                                            content_id = item.get('contentId')
+                                            platform_account_id = item.get('platformAccountId')
+                                            
+                                            if content_id:
+                                                if content_id not in content_files:
+                                                    content_files[content_id] = {
+                                                        'files': [],
+                                                        'platform_account_id': platform_account_id
+                                                    }
+                                                
+                                                # 중복 파일 체크
+                                                file_info = {
+                                                    'file_path': obj_key,
+                                                    'platform': platform,
+                                                    'date': target_date
+                                                }
+                                                
+                                                if file_info not in content_files[content_id]['files']:
+                                                    content_files[content_id]['files'].append(file_info)
+                                                
+                                                # platform_account_id 업데이트
+                                                if platform_account_id and not content_files[content_id]['platform_account_id']:
+                                                    content_files[content_id]['platform_account_id'] = platform_account_id
                                 
-                                content_files[content_id].append({
-                                    'file_path': obj_key,
-                                    'platform': platform,
-                                    'date': target_date
-                                })
+                                # 임시 파일 삭제
+                                if os.path.exists(local_temp_file):
+                                    os.remove(local_temp_file)
+                                    
+                            except json.JSONDecodeError as e:
+                                print(f"⚠️ JSON decode error in {obj_key}: {e}")
+                                if os.path.exists(local_temp_file):
+                                    os.remove(local_temp_file)
+                                continue
                                 
-                    except (ValueError, IndexError) as e:
-                        print(f"⚠️ Failed to parse content_id from {obj_key}: {e}")
+                        else:
+                            print(f"⚠️ Failed to download {obj_key}")
+                            continue
+                            
+                    except Exception as e:
+                        print(f"⚠️ Error processing {obj_key}: {e}")
                         continue
             
             print(f"📊 Found comment files for {len(content_files)} contents")
-            for content_id, files in content_files.items():
-                print(f"  Content {content_id}: {len(files)} files")
             
             return content_files
             

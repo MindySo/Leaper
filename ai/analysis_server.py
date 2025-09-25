@@ -45,6 +45,26 @@ class IntegratedCommentAnalysisServer:
         """감성분석 모델 설정 - 기존 모듈 사용"""
         return self.sentiment_pipeline.setup_sentiment_model()
 
+    def get_platform_account_id_from_content(self, content_id):
+        """content_id로부터 platform_account_id 조회"""
+        try:
+            query = """
+            SELECT platform_account_id
+            FROM content 
+            WHERE content_id = %s
+            """
+            result = self.db_manager.execute(query, (content_id,), fetch=True)
+            
+            if result:
+                return result[0]  # platform_account_id 반환
+            else:
+                print(f"No platform_account_id found for content_id: {content_id}")
+                return None
+                
+        except Exception as e:
+            print(f"ERROR: Getting platform_account_id - {e}")
+            return None
+
     def get_today_comment_files(self, platform, target_date=None):
         """1. 오늘자 댓글 파일 조회 - 기존 모듈 사용"""
         return self.sentiment_pipeline.get_today_comment_files(platform, target_date)
@@ -368,7 +388,7 @@ class IntegratedCommentAnalysisServer:
             print(f"ERROR: Updating platform account vector DB - {e}")
             return False
 
-    def generate_platform_account_summary(self, platform_account_id, crawled_date):
+    def generate_platform_account_summary(self, platform_account_id):
         """Phase 2에서 사용: Platform Account별 요약만 생성"""
         print(f"📝 Generating summary for platform_account_id: {platform_account_id}")
         
@@ -454,14 +474,14 @@ class IntegratedCommentAnalysisServer:
             print(f"ERROR: Saving to database - {e}")
             return False
     
-    def save_content_summary_to_database(self, summary):
+    def save_platform_account_summary_to_database(self, summary):
         """6-2.  content 테이블 summary_text 수정"""
         print(f"💾 Step 6-2: Saving summary_text to database")
         
         try:
             if summary:
-                insight_save_success = self.save_platform_account_summary_to_database(summary)
-            if not insight_save_success:
+                save_success = self.save_platform_account_summary_to_database(summary)
+            if not save_success:
                 return False
             
         except Exception as e:
@@ -473,7 +493,7 @@ class IntegratedCommentAnalysisServer:
         self.sentiment_pipeline.display_results(insights)
 
     def run_integrated_pipeline(self, platform, target_date=None):
-        """통합 파이프라인 실행 (수정됨 - 새 흐름도 적용)"""
+        """통합 파이프라인 실행 (platformAccountId 정보 활용)"""
         print("=" * 70)
         print("🚀 INTEGRATED COMMENT ANALYSIS PIPELINE")
         print("=" * 70)
@@ -484,7 +504,7 @@ class IntegratedCommentAnalysisServer:
         print(f"📅 Processing date: {target_date}")
         
         try:
-            # 1. 오늘자 댓글 파일 조회
+            # 1. 오늘자 댓글 파일 조회 (platformAccountId 포함)
             today_comment_files = self.get_today_comment_files(platform, target_date)
             
             if not today_comment_files:
@@ -506,16 +526,24 @@ class IntegratedCommentAnalysisServer:
             platform_account_ids = set()  # 고유한 platform_account_id 수집
             processed_count = 0
             failed_count = 0
-            total_insights = 0
             
             for content_id in content_info_dict:
                 try:
                     print(f"\n🔄 Processing content_id: {content_id}")
                     content_info = content_info_dict[content_id]
-                    platform_account_id = self.get_platform_account_id_from_content(content_id)
+                    
+                    # S3 댓글 파일에서 platform_account_id 가져오기 (우선순위 1)
+                    platform_account_id = today_comment_files[content_id].get('platform_account_id')
+                    
+                    # S3에서 못 가져온 경우 DB에서 조회 (우선순위 2)
+                    if not platform_account_id:
+                        platform_account_id = self.get_platform_account_id_from_content(content_id)
                     
                     if platform_account_id:
                         platform_account_ids.add(platform_account_id)
+                        print(f"📋 Platform Account ID: {platform_account_id}")
+                    else:
+                        print(f"⚠️ No platform_account_id found for content {content_id}")
                     
                     # 3. 이전 분석 결과 조회
                     previous_results = self.get_previous_analysis_results(content_id)
@@ -543,7 +571,13 @@ class IntegratedCommentAnalysisServer:
                     
                     # 4-1. 컨텐츠별, 계정별 벡터 DB 업데이트 및 컨텐츠별요약 생성
                     crawled_date = datetime.now().isoformat()
-                    self.update_platform_account_vector_db(platform_account_id, historical_data, crawled_date)
+                    
+                    # platform_account_id가 있는 경우에만 계정별 벡터 DB 업데이트
+                    if platform_account_id:
+                        self.update_platform_account_vector_db(platform_account_id, historical_data, crawled_date)
+                    else:
+                        print(f"⚠️ Skipping platform account vector DB update for content {content_id}")
+                    
                     content_summary = self.update_vector_db_and_generate_summary(content_id, historical_data, crawled_date)
                     
                     # 4-3. 댓글 분석 (content_summary 포함)
@@ -566,8 +600,8 @@ class IntegratedCommentAnalysisServer:
                     failed_count += 1
                     continue
             
-            # 6-1 . content_comment_insight 테이블 삽입
-            if insights :
+            # 6-1. content_comment_insight 테이블 삽입
+            if insights:
                 save_success = self.save_insights_to_database(insights)
                 
                 if save_success:
@@ -592,18 +626,8 @@ class IntegratedCommentAnalysisServer:
                     try:
                         print(f"\n📊 Processing platform_account_id: {platform_account_id}")
                         
-                        # 해당 계정의 모든 히스토리컬 데이터 사용
-                        account_historical_data = all_historical_data.get(platform_account_id, [])
-                        
-                        if not account_historical_data:
-                            print(f"⚠️ No historical data for platform_account_id {platform_account_id}")
-                            account_failed_count += 1
-                            continue
-                        
-                        # 4-2. Platform Account별 벡터 DB 업데이트 및 요약 생성
-                        account_summary = self.generate_platform_account_summary(
-                            platform_account_id, account_historical_data, crawled_date
-                        )
+                        # Phase 2에서는 이미 업데이트된 벡터 DB에서 요약만 생성
+                        account_summary = self.generate_platform_account_summary(platform_account_id)
                         
                         if account_summary:
                             account_summaries[platform_account_id] = account_summary
@@ -628,6 +652,8 @@ class IntegratedCommentAnalysisServer:
                 print(f"\n📊 Phase 2 Complete - Account Processing:")
                 print(f"   Processed accounts: {account_processed_count}")
                 print(f"   Failed accounts: {account_failed_count}")
+            else:
+                print("\n⚠️ No platform account IDs found, skipping Phase 2")
             
             # 최종 결과 통계
             result = {
@@ -652,7 +678,7 @@ class IntegratedCommentAnalysisServer:
         except Exception as e:
             print(f"💥 Pipeline error: {e}")
             return {'success': False, 'processed': 0, 'message': f'Pipeline error: {str(e)}'}
-
+    
     def cleanup(self):
         """리소스 정리 - 기존 모듈 사용"""
         self.sentiment_pipeline.cleanup()
@@ -675,7 +701,7 @@ def main():
         try:
             # 통합 파이프라인 실행
             
-            result = server.run_integrated_pipeline(platform)
+            result = server.run_integrated_pipeline(platform, date(2025, 9, 24))
             
             # 특정 날짜로 실행하려면:
             # target_date = date(2025, 9, 21)

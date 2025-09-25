@@ -4,6 +4,9 @@
 .env.*.local
 .env.dev
 
+# 임시 데이터
+temp_*
+
 # Python
 __pycache__/
 *.py[cod]
