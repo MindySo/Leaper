@@ -399,8 +399,6 @@ class OptimizedCommentSentimentPipeline:
         all_texts = [c['text'] for c in analyzed_comments]
         keywords = self.extract_keywords(all_texts)
 
-        # 6. 요약 텍스트 생성
-        summary = self.generate_summary(positive_comments, negative_comments, like_score)
 
         insight = {
             'content_id': content_id,
@@ -409,7 +407,7 @@ class OptimizedCommentSentimentPipeline:
             'negative_comment_json': json.dumps([c['text'] for c in negative_top3],
                                                 ensure_ascii=False) if negative_top3 else None,
             'like_score': round(like_score, 2),
-            'summary_text': summary,
+            'summary_text': None,
             'keywords_json': None,
             'model_version': 'checkpoint-18000',
             'snapshot_date': date.today()
@@ -438,31 +436,6 @@ class OptimizedCommentSentimentPipeline:
                 })
 
         return keywords[:10]  # 상위 10개만
-
-    def generate_summary(self, positive_comments, negative_comments, like_score):
-        """요약 텍스트 생성"""
-        total_comments = len(positive_comments) + len(negative_comments)
-
-        if total_comments == 0:
-            return "댓글이 없습니다."
-
-        pos_ratio = len(positive_comments) / total_comments * 100
-        neg_ratio = len(negative_comments) / total_comments * 100
-
-        if like_score >= 80:
-            overall = "매우 긍정적"
-        elif like_score >= 60:
-            overall = "긍정적"
-        elif like_score >= 40:
-            overall = "중립적"
-        elif like_score >= 20:
-            overall = "부정적"
-        else:
-            overall = "매우 부정적"
-
-        summary = f"전체 {total_comments}개 댓글 중 긍정 {len(positive_comments)}개({pos_ratio:.1f}%), 부정 {len(negative_comments)}개({neg_ratio:.1f}%). 전반적으로 {overall}인 반응을 보임."
-
-        return summary
 
     def save_to_database(self, insights):
         """데이터베이스에 인사이트 저장"""

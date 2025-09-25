@@ -65,14 +65,6 @@ class IntegratedCommentAnalysisServer:
             print(f"ERROR: Getting platform_account_id - {e}")
             return None
 
-    def get_today_comment_files(self, platform, target_date=None):
-        """1. 오늘자 댓글 파일 조회 - 기존 모듈 사용"""
-        return self.sentiment_pipeline.get_today_comment_files(platform, target_date)
-
-    def get_content_info_batch(self, content_ids):
-        """2. content_id들의 기본 정보 조회 - 기존 모듈 사용"""
-        return self.sentiment_pipeline.get_content_info_batch(content_ids)
-
     def get_previous_analysis_results(self, content_id, last_crawled_date=None):
         """3. 누적된 결과 조회 - 지난번 분석 결과와 임베딩 모델"""
         print(f"📋 Step 3: Getting previous analysis for content {content_id}")
@@ -383,13 +375,18 @@ class IntegratedCommentAnalysisServer:
             all_texts = [c['text'] for c in current_analysis]
             keywords = self.sentiment_pipeline.extract_keywords(all_texts)
             
+            # 댓글 텍스트만 배열로 추출
+            positive_comment_texts = [comment['text'] for comment in positive_top3]
+            negative_comment_texts = [comment['text'] for comment in negative_top3]
+        
+
             insight = {
                 'content_id': merged_comments['contentId'],
-                'positive_comment_json': json.dumps(positive_top3, ensure_ascii=False) if positive_top3 else None,
-                'negative_comment_json': json.dumps(negative_top3, ensure_ascii=False) if negative_top3 else None,
+                'positive_comment_json': json.dumps(positive_comment_texts, ensure_ascii=False) if positive_comment_texts else None,
+                'negative_comment_json': json.dumps(negative_comment_texts, ensure_ascii=False) if negative_comment_texts else None,
                 'like_score': round(like_score, 2),
                 'summary_text': summary_text,
-                'keywords_json': json.dumps(keywords, ensure_ascii=False) if keywords else None,
+                'keywords_json': None, # 추후 변경
                 'model_version': 'checkpoint-18000',
                 'snapshot_date': date.today()
             }
@@ -476,7 +473,7 @@ class IntegratedCommentAnalysisServer:
         
         try:
             # 1. 오늘자 댓글 파일 조회 (platformAccountId 포함)
-            today_comment_files = self.get_today_comment_files(platform, target_date)
+            today_comment_files = self.sentiment_pipeline.get_today_comment_files(platform, target_date)
             
             if not today_comment_files:
                 print(f"ℹ️ No comment files found for {target_date}")
@@ -486,7 +483,7 @@ class IntegratedCommentAnalysisServer:
             print(f"📊 Found {len(content_ids)} contents with comment data")
             
             # 2. Content 정보 조회
-            content_info_dict = self.get_content_info_batch(content_ids)
+            content_info_dict = self.sentiment_pipeline.get_content_info_batch(content_ids)
             
             if not content_info_dict:
                 print("⚠️ No content info found in database")
