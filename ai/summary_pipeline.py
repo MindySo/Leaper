@@ -8,6 +8,9 @@ from typing import List, Dict, Any
 from typing import Dict, Any, List
 from sentence_transformers import SentenceTransformer
 from s3_connector import S3Connector  # s3_connector 모듈 사용
+from dotenv import load_dotenv
+
+load_dotenv()  # .env 파일 로드
 
 class InstagramVectorDBManager:
     def __init__(self, s3_bucket: str, gms_api_key: str, aws_access_key_id: str = None, aws_secret_access_key: str = None, aws_region: str = 'us-east-1'):
@@ -20,7 +23,7 @@ class InstagramVectorDBManager:
         
         self.s3_bucket = s3_bucket
         self.embedding_model = SentenceTransformer('jhgan/ko-sroberta-multitask')
-        self.openai_api_key = gms_api_key  # GMS API 키로 사용
+        self.openai_api_key = os.getenv('GMS_API_KEY')  # GMS API 키로 사용
         
         # 로컬 임시 디렉토리
         self.local_temp_dir = "/tmp/vector_dbs"
@@ -320,7 +323,56 @@ class InstagramVectorDBManager:
         except Exception as e:
             print(f"Error generating summary: {e}")
             return f"계정 {account_id} 요약 생성 중 오류 발생: {str(e)}"
-    
+
+    def generate_content_summary_from_vectordb(self, collection, content_id):
+            """5-1-2. 벡터 DB 질의를 통한 컨텐츠 요약 생성"""
+            try:
+                total_count = collection.count()
+                
+                if total_count < 5:
+                    return f"Content {content_id}: 분석하기에 댓글이 부족합니다 ({total_count}개)"
+                
+                # 전체 댓글 데이터 가져오기
+                all_data = collection.get()
+                comments = all_data['documents']
+                metadatas = all_data['metadatas']
+                
+                # 기존 vector_manager의 메소드들 활용
+                representative_comments = self.vector_manager.get_representative_comments(comments)
+                categorized_comments = self.vector_manager.categorize_comments(comments, metadatas)
+                
+                # 요약용 댓글 선택
+                selected_comments = (
+                    representative_comments[:10] +
+                    categorized_comments['high_engagement'][:5] +
+                    categorized_comments['recent'][:5]
+                )
+                
+                unique_comments = list(set(selected_comments))[:20]
+                
+                summary_prompt = f"""Content {content_id} 댓글 분석:
+
+    📊 통계:
+    - 총 댓글 수: {total_count}개
+    - 평균 좋아요: {categorized_comments['avg_likes']:.1f}개
+
+    💬 주요 댓글들:
+    {chr(10).join(unique_comments)}
+
+    이 컨텐츠에 대한 시청자 반응을 3-4문장으로 요약해주세요."""
+                
+                # GMS API 호출
+                summary = self.vector_manager.call_gms_api(summary_prompt)
+                
+                final_summary = f"""Content {content_id} 분석 요약 (총 {total_count}개 댓글): {summary}"""
+                
+                print(f"✅ Generated content summary for {content_id}")
+                return final_summary
+                
+            except Exception as e:
+                print(f"ERROR: Generating content summary - {e}")
+                return f"Content {content_id} 요약 생성 중 오류 발생: {str(e)}"
+
     def call_gms_api(self, prompt: str) -> str:
         """
         GMS API를 호출하여 요약 생성
@@ -336,7 +388,7 @@ class InstagramVectorDBManager:
         }
         
         data = {
-            "model": "gpt-5-mini",
+            "model": "gpt-5-nano",
             "messages": [
                 {
                     "role": "developer",
