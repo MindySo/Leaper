@@ -148,10 +148,6 @@
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  margin: 12px -20px -20px -20px;
-  padding: 12px 20px;
-  border-radius: 0 0 20px 20px;
 }
 
 .all-content-stats span {
@@ -161,10 +157,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: white;
-  padding: 6px 10px;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .all-content-stats span::before {
