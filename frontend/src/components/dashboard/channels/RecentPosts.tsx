@@ -1,9 +1,27 @@
 import React from 'react';
 import type { RecentPostsProps } from '../../../types';
+import { useContentModal } from '../../../hooks/content';
+import ContentModal from '../../content/ContentModal';
 import { getContentTypeInfo } from '../../../utils/contentTypeUtils';
+import type { Post } from '../../../types/dashboard';
 import '../../../styles/dashboard/RecentPosts.css';
 
 const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, posts }) => {
+  // 컨텐츠 모달 훅
+  const {
+    isOpen,
+    data: modalData,
+    isLoading: modalLoading,
+    error: modalError,
+    closeModal,
+    fetchContentDetail,
+  } = useContentModal();
+
+  // 카드 클릭 핸들러
+  const handleCardClick = (post: Post) => {
+    fetchContentDetail(post.contentId);
+  };
+
   const formatDuration = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
@@ -27,7 +45,12 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
             const contentTypeInfo = post.contentType ? getContentTypeInfo(post.contentType) : null;
             
             return (
-              <div key={post.contentId} className="recent-post-item">
+              <div 
+                key={post.contentId} 
+                className="recent-post-item"
+                onClick={() => handleCardClick(post)}
+                style={{ cursor: 'pointer' }}
+              >
                 <div className="recent-post-image">
                   <img 
                     src={post.thumbnailUrl || "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop"} 
@@ -69,6 +92,15 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
           </div>
         )}
       </div>
+      
+      {/* 컨텐츠 모달 */}
+      <ContentModal
+        isOpen={isOpen}
+        data={modalData}
+        isLoading={modalLoading}
+        error={modalError}
+        onClose={closeModal}
+      />
     </div>
   );
 };
