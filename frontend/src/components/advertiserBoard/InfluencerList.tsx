@@ -15,17 +15,12 @@ export default function InfluencerList({ search }: InfluencerListProps) {
 
   return (
     <>
-      {loading && (
-        <div className="il-message-container">
-          <div className="il-message">검색 중...</div>
-        </div>
-      )}
       {error && (
         <div className="il-message-container">
           <div className="il-message il-error">오류: {error}</div>
         </div>
       )}
-      {!loading && !error && influencers.length === 0 && (
+      {!error && influencers.length === 0 && (
         <div className="il-message-container">
           <div className="il-message">검색 결과가 없습니다.</div>
         </div>
