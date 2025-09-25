@@ -90,17 +90,22 @@ export const useContentModal = () => {
         ]);
         
         // 댓글 인사이트와 유사 컨텐츠 데이터를 컨텐츠 데이터에 병합
+        console.log('Comment Insight Data:', commentInsight);
+        console.log('Similar Content Data:', similarContent);
+        
         const enrichedContentData: ContentModalData = {
           ...contentData,
           aiAnalysis: {
-            carrotFeedback: commentInsight.positiveComments,
-            stickFeedback: commentInsight.negativeComments,
-            sentimentFeedback: [commentInsight.summaryText],
-            likeScore: commentInsight.likeScore,
-            sentimentDescription: commentInsight.summaryText
+            carrotFeedback: commentInsight.positiveComments || [],
+            stickFeedback: commentInsight.negativeComments || [],
+            sentimentFeedback: [commentInsight.summaryText || '인사이트가 준비중입니다...'],
+            likeScore: commentInsight.likeScore || 0,
+            sentimentDescription: commentInsight.summaryText || '인사이트가 준비중입니다...'
           },
-          similarContent: similarContent.contents
+          similarContent: similarContent.contents || []
         };
+        
+        console.log('Enriched Content Data:', enrichedContentData);
 
         // 업데이트된 데이터로 모달 다시 열기
         openModal(enrichedContentData);
