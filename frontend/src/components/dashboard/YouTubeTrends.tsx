@@ -1,7 +1,71 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { insightApi } from '../../api/insight';
+import type { PopularContentItem, PopularInfluencerItem, TrendingContentItem, TrendingInfluencerItem } from '../../api/insight';
 import '../../styles/dashboard/YouTubeTrends.css';
 
 const YouTubeTrends: React.FC = () => {
+  const [popularContents, setPopularContents] = useState<PopularContentItem[]>([]);
+  const [popularInfluencers, setPopularInfluencers] = useState<PopularInfluencerItem[]>([]);
+  const [trendingContents, setTrendingContents] = useState<TrendingContentItem[]>([]);
+  const [trendingInfluencers, setTrendingInfluencers] = useState<TrendingInfluencerItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPopularData = async () => {
+      try {
+        setLoading(true);
+
+        // API 호출을 개별적으로 처리해서 하나가 실패해도 다른 건 성공할 수 있게 함
+        const [contents, influencers, trendingContent, trendingInfluencer] = await Promise.allSettled([
+          insightApi.getDailyPopularContent('YOUTUBE', 1),
+          insightApi.getDailyPopularInfluencer('YOUTUBE', 1),
+          insightApi.getDailyTrendingContent('YOUTUBE', 1),
+          insightApi.getDailyTrendingInfluencer('YOUTUBE', 1),
+        ]);
+
+        if (contents.status === 'fulfilled') {
+          setPopularContents(contents.value);
+        } else {
+          console.error('인기 콘텐츠 조회 실패:', contents.reason);
+        }
+
+        if (influencers.status === 'fulfilled') {
+          setPopularInfluencers(influencers.value);
+        } else {
+          console.error('인기 인플루언서 조회 실패:', influencers.reason);
+        }
+
+        if (trendingContent.status === 'fulfilled') {
+          setTrendingContents(trendingContent.value);
+        } else {
+          console.error('트렌딩 콘텐츠 조회 실패:', trendingContent.reason);
+        }
+
+        if (trendingInfluencer.status === 'fulfilled') {
+          setTrendingInfluencers(trendingInfluencer.value);
+        } else {
+          console.error('트렌딩 인플루언서 조회 실패:', trendingInfluencer.reason);
+        }
+      } catch (error) {
+        console.error('인기 데이터 조회 실패:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPopularData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="youtube-trends">
+        <div className="trends-content">
+          <div className="trends-loading">인기 콘텐츠를 불러오는 중...</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="youtube-trends">
       <div className="trends-content">
@@ -12,18 +76,19 @@ const YouTubeTrends: React.FC = () => {
               <span className="trend-title">인기있는 콘텐츠</span>
             </div>
             <div className="trend-items">
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">무한성 커버영상입니다</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">무한성 커버영상입니다</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">무한성 커버영상입니다</span>
-              </div>
+              {popularContents.length > 0 ? (
+                popularContents.slice(0, 3).map((content) => (
+                  <div key={content.contentId} className="trend-item">
+                    <span className="trend-keyword">{content.accountNickname}</span>
+                    <span className="trend-desc">{content.title}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="trend-item">
+                  <span className="trend-keyword">데이터 없음</span>
+                  <span className="trend-desc">인기 콘텐츠가 없습니다</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -33,18 +98,19 @@ const YouTubeTrends: React.FC = () => {
               <span className="trend-title">인기있는 인플루언서</span>
             </div>
             <div className="trend-items">
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">151212명</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">151212명</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">151212명</span>
-              </div>
+              {popularInfluencers.length > 0 ? (
+                popularInfluencers.slice(0, 3).map((influencer) => (
+                  <div key={influencer.influencerId} className="trend-item">
+                    <span className="trend-keyword">{influencer.accountNickname}</span>
+                    <span className="trend-desc">{influencer.totalFollowers.toLocaleString()}명</span>
+                  </div>
+                ))
+              ) : (
+                <div className="trend-item">
+                  <span className="trend-keyword">데이터 없음</span>
+                  <span className="trend-desc">인기 인플루언서가 없습니다</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -54,18 +120,19 @@ const YouTubeTrends: React.FC = () => {
               <span className="trend-title">요즘 뜨는 콘텐츠</span>
             </div>
             <div className="trend-items">
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">무한성 커버영상입니다</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">무한성 커버영상입니다</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">무한성 커버영상입니다</span>
-              </div>
+              {trendingContents.length > 0 ? (
+                trendingContents.slice(0, 3).map((content) => (
+                  <div key={content.contentId} className="trend-item">
+                    <span className="trend-keyword">{content.accountNickname}</span>
+                    <span className="trend-desc">{content.title}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="trend-item">
+                  <span className="trend-keyword">데이터 없음</span>
+                  <span className="trend-desc">트렌딩 콘텐츠가 없습니다</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -75,18 +142,19 @@ const YouTubeTrends: React.FC = () => {
               <span className="trend-title">요즘 뜨는 인플루언서</span>
             </div>
             <div className="trend-items">
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">151212명</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">151212명</span>
-              </div>
-              <div className="trend-item">
-                <span className="trend-keyword">커버링</span>
-                <span className="trend-desc">151212명</span>
-              </div>
+              {trendingInfluencers.length > 0 ? (
+                trendingInfluencers.slice(0, 3).map((influencer) => (
+                  <div key={influencer.influencerId} className="trend-item">
+                    <span className="trend-keyword">{influencer.accountNickname}</span>
+                    <span className="trend-desc">{influencer.totalFollowers.toLocaleString()}명</span>
+                  </div>
+                ))
+              ) : (
+                <div className="trend-item">
+                  <span className="trend-keyword">데이터 없음</span>
+                  <span className="trend-desc">트렌딩 인플루언서가 없습니다</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
