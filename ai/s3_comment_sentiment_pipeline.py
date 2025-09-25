@@ -391,7 +391,7 @@ class OptimizedCommentSentimentPipeline:
         # 4. 호감도 점수 계산 (-100~100)
         if len(analyzed_comments) > 0:
             positive_ratio = len(positive_comments) / len(analyzed_comments)
-            like_score = (positive_ratio - 0.5) * 200  # -100~100 범위로 변환
+            like_score = positive_ratio * 100  # 0 ~ 100
         else:
             like_score = 0.0
 
@@ -404,11 +404,13 @@ class OptimizedCommentSentimentPipeline:
 
         insight = {
             'content_id': content_id,
-            'positive_comment_json': json.dumps(positive_top3, ensure_ascii=False) if positive_top3 else None,
-            'negative_comment_json': json.dumps(negative_top3, ensure_ascii=False) if negative_top3 else None,
+            'positive_comment_json': json.dumps([c['text'] for c in positive_top3],
+                                                ensure_ascii=False) if positive_top3 else None,
+            'negative_comment_json': json.dumps([c['text'] for c in negative_top3],
+                                                ensure_ascii=False) if negative_top3 else None,
             'like_score': round(like_score, 2),
             'summary_text': summary,
-            'keywords_json': json.dumps(keywords, ensure_ascii=False) if keywords else None,
+            'keywords_json': None,
             'model_version': 'checkpoint-18000',
             'snapshot_date': date.today()
         }
@@ -447,11 +449,13 @@ class OptimizedCommentSentimentPipeline:
         pos_ratio = len(positive_comments) / total_comments * 100
         neg_ratio = len(negative_comments) / total_comments * 100
 
-        if like_score > 50:
+        if like_score >= 80:
             overall = "매우 긍정적"
-        elif like_score > 0:
+        elif like_score >= 60:
             overall = "긍정적"
-        elif like_score > -50:
+        elif like_score >= 40:
+            overall = "중립적"
+        elif like_score >= 20:
             overall = "부정적"
         else:
             overall = "매우 부정적"
