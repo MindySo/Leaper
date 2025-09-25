@@ -89,7 +89,7 @@ const YouTubeTrends: React.FC = () => {
                 popularContents.slice(0, 3).map((content) => (
                   <div key={content.contentId} className="trend-item">
                     <span className="trend-keyword">{content.accountNickname}</span>
-                    <span className="trend-desc">{content.title}</span>
+                    <span className="trend-desc">{content.title.length > 10 ? content.title.substring(0, 10) + '...' : content.title}</span>
                   </div>
                 ))
               ) : (
@@ -133,7 +133,7 @@ const YouTubeTrends: React.FC = () => {
                 trendingContents.slice(0, 3).map((content) => (
                   <div key={content.contentId} className="trend-item">
                     <span className="trend-keyword">{content.accountNickname}</span>
-                    <span className="trend-desc">{content.title}</span>
+                    <span className="trend-desc">{content.title.length > 10 ? content.title.substring(0, 10) + '...' : content.title}</span>
                   </div>
                 ))
               ) : (
