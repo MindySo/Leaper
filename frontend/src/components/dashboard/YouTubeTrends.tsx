@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { insightApi } from '../../api/insight';
 import type { PopularContentItem, PopularInfluencerItem, TrendingContentItem, TrendingInfluencerItem } from '../../api/insight';
+import { useUserInfo } from '../../hooks/useUserInfo';
 import '../../styles/dashboard/YouTubeTrends.css';
 
 const YouTubeTrends: React.FC = () => {
@@ -10,17 +11,25 @@ const YouTubeTrends: React.FC = () => {
   const [trendingInfluencers, setTrendingInfluencers] = useState<TrendingInfluencerItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { platformAccounts } = useUserInfo();
+
   useEffect(() => {
     const fetchPopularData = async () => {
       try {
         setLoading(true);
 
+        // YouTube 계정에서 categoryTypeId 찾기 (기본값 1)
+        const youtubeAccount = platformAccounts?.find(account => account.platformTypeId === 'YOUTUBE');
+        const categoryTypeId = youtubeAccount?.categoryTypeId || 1;
+
+        console.log('YouTube 카테고리 ID:', categoryTypeId);
+
         // API 호출을 개별적으로 처리해서 하나가 실패해도 다른 건 성공할 수 있게 함
         const [contents, influencers, trendingContent, trendingInfluencer] = await Promise.allSettled([
-          insightApi.getDailyPopularContent('YOUTUBE', 1),
-          insightApi.getDailyPopularInfluencer('YOUTUBE', 1),
-          insightApi.getDailyTrendingContent('YOUTUBE', 1),
-          insightApi.getDailyTrendingInfluencer('YOUTUBE', 1),
+          insightApi.getDailyPopularContent('YOUTUBE', categoryTypeId),
+          insightApi.getDailyPopularInfluencer('YOUTUBE', categoryTypeId),
+          insightApi.getDailyTrendingContent('YOUTUBE', categoryTypeId),
+          insightApi.getDailyTrendingInfluencer('YOUTUBE', categoryTypeId),
         ]);
 
         if (contents.status === 'fulfilled') {
@@ -54,7 +63,7 @@ const YouTubeTrends: React.FC = () => {
     };
 
     fetchPopularData();
-  }, []);
+  }, [platformAccounts]);
 
   if (loading) {
     return (

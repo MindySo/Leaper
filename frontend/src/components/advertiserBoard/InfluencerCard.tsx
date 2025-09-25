@@ -57,6 +57,13 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
 }) => {
   const navigate = useNavigate();
 
+  console.log('InfluencerCard props:', {
+    influencerId,
+    nickname,
+    influencerProfileImageUrl,
+    platformAccounts: platformAccounts.length
+  });
+
   const handleConnect = () => {
     // 연결 콜백이 있으면 실행
     onConnect?.(influencerId, nickname);
@@ -73,9 +80,17 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
   return (
     <div className="ic-card">
       <div className="ic-left">
-        <img src={influencerProfileImageUrl} alt={nickname} className="ic-avatar" />
+        <img
+          src={influencerProfileImageUrl || '/default-profile.png'}
+          alt={nickname || '인플루언서'}
+          className="ic-avatar"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.src = '/default-profile.png';
+          }}
+        />
         <div className="ic-info">
-          <h4 className="ic-displayName">{nickname}</h4>
+          <h4 className="ic-displayName">{nickname || '닉네임 없음'}</h4>
         </div>
       </div>
 

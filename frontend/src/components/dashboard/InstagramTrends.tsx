@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { insightApi } from '../../api/insight';
 import type { PopularContentItem, PopularInfluencerItem, TrendingContentItem, TrendingInfluencerItem } from '../../api/insight';
+import { useUserInfo } from '../../hooks/useUserInfo';
 import '../../styles/dashboard/InstagramTrends.css';
 
 const InstagramTrends: React.FC = () => {
@@ -10,17 +11,25 @@ const InstagramTrends: React.FC = () => {
   const [trendingInfluencers, setTrendingInfluencers] = useState<TrendingInfluencerItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { platformAccounts } = useUserInfo();
+
   useEffect(() => {
     const fetchPopularData = async () => {
       try {
         setLoading(true);
 
+        // Instagram 계정에서 categoryTypeId 찾기 (기본값 1)
+        const instagramAccount = platformAccounts?.find(account => account.platformTypeId === 'INSTAGRAM');
+        const categoryTypeId = instagramAccount?.categoryTypeId || 1;
+
+        console.log('Instagram 카테고리 ID:', categoryTypeId);
+
         // API 호출을 개별적으로 처리해서 하나가 실패해도 다른 건 성공할 수 있게 함
         const [contents, influencers, trendingContent, trendingInfluencer] = await Promise.allSettled([
-          insightApi.getDailyPopularContent('INSTAGRAM', 1),
-          insightApi.getDailyPopularInfluencer('INSTAGRAM', 1),
-          insightApi.getDailyTrendingContent('INSTAGRAM', 1),
-          insightApi.getDailyTrendingInfluencer('INSTAGRAM', 1),
+          insightApi.getDailyPopularContent('INSTAGRAM', categoryTypeId),
+          insightApi.getDailyPopularInfluencer('INSTAGRAM', categoryTypeId),
+          insightApi.getDailyTrendingContent('INSTAGRAM', categoryTypeId),
+          insightApi.getDailyTrendingInfluencer('INSTAGRAM', categoryTypeId),
         ]);
 
         if (contents.status === 'fulfilled') {
@@ -54,7 +63,7 @@ const InstagramTrends: React.FC = () => {
     };
 
     fetchPopularData();
-  }, []);
+  }, [platformAccounts]);
 
   if (loading) {
     return (
