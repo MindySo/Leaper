@@ -1,4 +1,5 @@
 
+import React from 'react';
 import SearchBarUI from "../../components/advertiserBoard/SearchBarUI";
 import FilterChipsUI from "../../components/advertiserBoard/FilterChipsUI";
 import InfluencerList from "../../components/advertiserBoard/InfluencerList"
@@ -18,6 +19,7 @@ export default function InfluencerSearchPage(){
       )
     );
 
+    // 키워드가 있으면 포함, 없으면 전체 조회
     const searchParams = {
       ...cleanedFilters,
       ...(keyword.trim() && { keyword: keyword.trim() })

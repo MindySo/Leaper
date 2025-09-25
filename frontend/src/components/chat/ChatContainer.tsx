@@ -182,19 +182,21 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
     [isAuthenticated, chatRooms, userRole, currentChatRoomId, connectToPartner]
   );
 
-  // 메시지를 UI 타입으로 변환
+  // 메시지를 UI 타입으로 변환 (JOIN/LEAVE 타입 제외)
   const convertedMessages: Message[] =
-    (messages ?? []).map((msg) => ({
-      id: msg.messageId, // string
-      senderId: msg.senderId,
-      userRole: msg.userRole,
-      content: msg.content,
-      messageType: msg.messageType,
-      createdAt: msg.createdAt,
-      isMyMessage: !!msg.isMyMessage,
-      fileName: msg.fileName ?? undefined,
-      fileSize: msg.fileSize ?? undefined,
-    })) || [];
+    (messages ?? [])
+      .filter((msg) => msg.messageType !== 'JOIN' && msg.messageType !== 'LEAVE')
+      .map((msg) => ({
+        id: msg.messageId, // string
+        senderId: msg.senderId,
+        userRole: msg.userRole,
+        content: msg.content,
+        messageType: msg.messageType,
+        createdAt: msg.createdAt,
+        isMyMessage: !!msg.isMyMessage,
+        fileName: msg.fileName ?? undefined,
+        fileSize: msg.fileSize ?? undefined,
+      })) || [];
 
   // 현재 사용자 정보 (UI용)
   const currentUser: User = {
