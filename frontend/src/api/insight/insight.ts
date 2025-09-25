@@ -9,11 +9,11 @@ export interface PopularContentItem {
 }
 
 export interface PopularContentResponse {
-  success: boolean;
+  status: 'SUCCESS' | 'ERROR';
   data: {
     popularContents: PopularContentItem[];
   };
-  code: string | null;
+  code?: string | null;
 }
 
 export interface PopularInfluencerItem {
@@ -24,11 +24,11 @@ export interface PopularInfluencerItem {
 }
 
 export interface PopularInfluencerResponse {
-  success: boolean;
+  status: 'SUCCESS' | 'ERROR';
   data: {
     popularInfluencers: PopularInfluencerItem[];
   };
-  code: string | null;
+  code?: string | null;
 }
 
 export interface TrendingContentItem {
@@ -80,9 +80,10 @@ export const insightApi = {
         }
       );
 
-      if (response.data.success && response.data.data?.popularContents) {
+      if (response.data.status === 'SUCCESS' && response.data.data?.popularContents) {
         return response.data.data.popularContents;
       }
+
 
       console.error('인기 콘텐츠 조회 실패:', response.data);
       return [];
@@ -111,7 +112,7 @@ export const insightApi = {
         }
       );
 
-      if (response.data.success && response.data.data?.popularInfluencers) {
+      if (response.data.status === 'SUCCESS' && response.data.data?.popularInfluencers) {
         return response.data.data.popularInfluencers;
       }
 
@@ -133,7 +134,7 @@ export const insightApi = {
   ): Promise<TrendingContentItem[]> {
     try {
       const response = await apiClient.get<TrendingContentResponse>(
-        `/insight/dailyTrendingContent`,
+        `/insight/dailyTrendingContent/content`,
         {
           params: {
             platformType,

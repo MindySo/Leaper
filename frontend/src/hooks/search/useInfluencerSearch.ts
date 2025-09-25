@@ -74,6 +74,11 @@ export function useInfluencerSearch() {
 
       const data: SearchResponse = response.data;
       console.log('API 응답 데이터:', data);
+      console.log('인플루언서 데이터:', data.data.influencers.map(inf => ({
+        id: inf.influencerId,
+        nickname: inf.nickname,
+        profileImage: inf.influencerProfileImageUrl
+      })));
 
       // 중복된 인플루언서 제거 및 플랫폼 계정 중복 제거
       const uniqueInfluencers = data.data.influencers
