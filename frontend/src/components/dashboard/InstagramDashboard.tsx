@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
 import { CONTENT_TYPE_LABELS } from '../../utils/contentTypeUtils';
+import { getAccountViewsChart } from '../../api/channel/channel';
+import { AccountViewsData } from '../../types/dashboard';
 import '../../styles/dashboard/InstagramDashboard.css';
 import PopularContentWithTrends from './PopularContentWithTrends';
 import AllContent from './AllContent';
@@ -10,6 +12,10 @@ const InstagramDashboard: React.FC = () => {
   const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
   const { channelsData, getPostsByPlatform } = useChannelData(platformAccounts);
   const instagramPosts = getPostsByPlatform('INSTAGRAM');
+  
+  // 조회수 차트 데이터 상태
+  const [monthlyViewsData, setMonthlyViewsData] = useState<AccountViewsData[]>([]);
+  const [isChartLoading, setIsChartLoading] = useState(false);
 
   useEffect(() => {
     fetchUserInfo();
@@ -22,6 +28,31 @@ const InstagramDashboard: React.FC = () => {
   const instagramData = channelsData.find(
     channel => channel.platformType === 'INSTAGRAM'
   );
+
+  // 조회수 차트 데이터 가져오기
+  useEffect(() => {
+    const fetchViewsChartData = async () => {
+      if (!instagramAccount?.platformAccountId) return;
+      
+      try {
+        setIsChartLoading(true);
+        const response = await getAccountViewsChart(instagramAccount.platformAccountId);
+        
+        if (response.success && response.data?.monthlyAccountViews) {
+          setMonthlyViewsData(response.data.monthlyAccountViews);
+        } else {
+          console.error('조회수 차트 데이터 조회 실패:', response);
+        }
+      } catch (error) {
+        console.error('조회수 차트 API 오류:', error);
+        setMonthlyViewsData([]);
+      } finally {
+        setIsChartLoading(false);
+      }
+    };
+
+    fetchViewsChartData();
+  }, [instagramAccount?.platformAccountId]);
 
   // 상수 정의 (컴포넌트 외부로 이동 가능)
   const CHART_COLORS = ['#8B5FBF', '#A78BFA', '#C4B5FD', '#DDD6FE', '#F3E8FF'];
@@ -44,6 +75,44 @@ const InstagramDashboard: React.FC = () => {
 
     return analysis.sort((a, b) => b.count - a.count);
   }, [instagramPosts]);
+
+  // 조회수 차트 데이터 처리 (useMemo로 최적화)
+  const chartData = useMemo(() => {
+    if (!monthlyViewsData.length) return { points: '', months: [] };
+
+    // 데이터를 날짜순으로 정렬
+    const sortedData = [...monthlyViewsData].sort((a, b) => 
+      new Date(a.snapshotDate).getTime() - new Date(b.snapshotDate).getTime()
+    );
+
+    // 최대 조회수 찾기 (Y축 스케일링용)
+    const maxViews = Math.max(...sortedData.map(item => item.totalViews));
+    const minViews = Math.min(...sortedData.map(item => item.totalViews));
+    const viewsRange = maxViews - minViews || 1;
+
+    // SVG 좌표 계산 (400x200 viewBox 기준)
+    const chartWidth = 320; // 360 - 40 (여백)
+    const chartHeight = 120; // 160 - 40 (여백)
+    const startX = 40;
+    const startY = 40;
+
+    const points = sortedData.map((item, index) => {
+      const x = startX + (index / (sortedData.length - 1)) * chartWidth;
+      const y = startY + chartHeight - ((item.totalViews - minViews) / viewsRange) * chartHeight;
+      return `${x},${y}`;
+    }).join(' ');
+
+    // 월 표시용 데이터
+    const months = sortedData.map(item => {
+      const date = new Date(item.snapshotDate);
+      return {
+        month: `${String(date.getMonth() + 1).padStart(2, '0')}`,
+        x: startX + (sortedData.indexOf(item) / (sortedData.length - 1)) * chartWidth
+      };
+    });
+
+    return { points, months, maxViews, minViews };
+  }, [monthlyViewsData]);
 
   return (
     <div className="insta-dash-container">
@@ -199,45 +268,83 @@ const InstagramDashboard: React.FC = () => {
           <div className="insta-card insta-chart-card">
             <h3 className="insta-card-title">인스타그램 조회수 차트</h3>
             <div className="insta-line-chart">
-              <svg viewBox="0 0 400 200" className="insta-chart-svg">
-                {/* 그리드 라인 */}
-                {[0, 1, 2, 3, 4].map(i => (
-                  <line
-                    key={i}
-                    x1="40"
-                    y1={40 + i * 30}
-                    x2="360"
-                    y2={40 + i * 30}
-                    stroke="#f0f0f0"
-                    strokeWidth="1"
-                  />
-                ))}
-                <polyline
-                  fill="none"
-                  stroke="#9CA3AF"
-                  strokeWidth="2"
-                  points="40,160 70,150 100,140 130,130 160,120 190,110 220,100 250,90 280,80 310,70 340,60 360,50"
-                />
-                {['01','02','03','04','05','06','07','08','09','10','11','12'].map((month, index) => (
-                  <text
-                    key={index}
-                    x={40 + index * 27}
-                    y="195"
-                    textAnchor="middle"
-                    fontSize="10"
-                    fill="#666"
-                  >
-                    {month}
-                  </text>
-                ))}
-              </svg>
+              {isChartLoading ? (
+                <div className="insta-chart-loading">
+                  <div className="insta-loading-spinner"></div>
+                  <p>차트 데이터를 불러오는 중...</p>
+                </div>
+              ) : (
+                <svg viewBox="0 0 400 200" className="insta-chart-svg">
+                  {/* 그리드 라인 */}
+                  {[0, 1, 2, 3, 4].map(i => (
+                    <line
+                      key={i}
+                      x1="40"
+                      y1={40 + i * 30}
+                      x2="360"
+                      y2={40 + i * 30}
+                      stroke="#f0f0f0"
+                      strokeWidth="1"
+                    />
+                  ))}
+                  
+                  {/* 실제 데이터 차트 */}
+                  {chartData.points && (
+                    <polyline
+                      fill="none"
+                      stroke="#8B5FBF"
+                      strokeWidth="3"
+                      points={chartData.points}
+                    />
+                  )}
+                  
+                  {/* 월 표시 */}
+                  {chartData.months.map((monthData, index) => (
+                    <text
+                      key={index}
+                      x={monthData.x}
+                      y="195"
+                      textAnchor="middle"
+                      fontSize="10"
+                      fill="#666"
+                    >
+                      {monthData.month}
+                    </text>
+                  ))}
+                  
+                  {/* Y축 라벨 (최대/최소 조회수) */}
+                  {chartData.maxViews && (
+                    <>
+                      <text
+                        x="35"
+                        y="45"
+                        textAnchor="end"
+                        fontSize="8"
+                        fill="#999"
+                      >
+                        {chartData.maxViews.toLocaleString()}
+                      </text>
+                      <text
+                        x="35"
+                        y="165"
+                        textAnchor="end"
+                        fontSize="8"
+                        fill="#999"
+                      >
+                        {chartData.minViews.toLocaleString()}
+                      </text>
+                    </>
+                  )}
+                </svg>
+              )}
+              
               <div className="insta-chart-legend">
                 <div className="insta-legend-item">
                   <span
                     className="insta-legend-dot"
-                    style={{ backgroundColor: '#9CA3AF' }}
+                    style={{ backgroundColor: '#8B5FBF' }}
                   ></span>
-                  <span className="insta-legend-text">인스타</span>
+                  <span className="insta-legend-text">월별 조회수</span>
                 </div>
               </div>
             </div>
