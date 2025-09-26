@@ -48,6 +48,7 @@ const ChatRoomPanel: React.FC<ChatRoomPanelProps> = ({
         partnerNickname={chatRoom.partnerNickname}
         partnerProfileImage={chatRoom.partnerProfileImage}
         isConnected={chatRoom.isConnected}
+        partnerId={chatRoom.partnerId}
       />
 
       <MessageList

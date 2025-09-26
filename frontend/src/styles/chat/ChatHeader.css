@@ -48,6 +48,286 @@
   flex-shrink: 0;
 }
 
+.partner-avatar-container.hoverable {
+  cursor: pointer;
+}
+
+.partner-avatar-container.hoverable:hover .partner-avatar {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}
+
+/* 프로필 호버 카드 스타일 */
+.profile-hover-card {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  width: 480px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e5e7eb;
+  z-index: 9999 !important;
+  padding: 20px;
+  animation: fadeInUp 0.2s ease-out;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.profile-left-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-right-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.profile-card-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.profile-card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-card-avatar-fallback {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-card-info {
+  flex: 1;
+}
+
+.profile-card-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.profile-card-status {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.profile-card-status.online {
+  color: #10b981;
+}
+
+.profile-card-status.offline {
+  color: #6b7280;
+}
+
+.profile-card-bio {
+  background: #f9fafb;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.4;
+}
+
+.profile-card-details {
+  margin-bottom: 16px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 13px;
+  color: #374151;
+  font-weight: 500;
+}
+
+.profile-card-platforms {
+  margin-bottom: 16px;
+}
+
+.platforms-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 10px 0;
+}
+
+.profile-platform-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.profile-platform-item:last-child {
+  border-bottom: none;
+}
+
+.platform-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 80px;
+}
+
+.platform-icon {
+  font-size: 14px;
+}
+
+.platform-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.platform-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.platform-nickname {
+  font-size: 12px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.platform-followers {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.platform-category {
+  font-size: 10px;
+  color: #9ca3af;
+  padding: 2px 6px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.profile-card-ai-analysis {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 16px;
+}
+
+.ai-analysis-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-analysis-title:before {
+  content: '🤖';
+  font-size: 14px;
+}
+
+.ai-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.score-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: #f9fafb;
+  border-radius: 6px;
+}
+
+.score-item.overall {
+  grid-column: 1 / -1;
+  background: #f0f9ff;
+  border: 1px solid #e0f2fe;
+}
+
+.score-label {
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.score-value {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ai-summary {
+  background: #f0f9ff;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #374151;
+  line-height: 1.4;
+  border-left: 3px solid #3b82f6;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
 .partner-avatar {
   width: 44px;
   height: 44px;
