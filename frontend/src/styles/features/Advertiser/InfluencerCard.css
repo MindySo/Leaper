@@ -23,11 +23,24 @@
   min-width: 280px;
 }
 
+.ic-avatar-container {
+  position: relative;
+}
+
 .ic-avatar {
   width: 60px;
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2px solid #f0f0f0;
+}
+
+.ic-avatar-fallback {
+  background: #6366f1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 2px solid #f0f0f0;
 }
 
@@ -184,7 +197,8 @@
     gap: 12px;
   }
 
-  .ic-avatar {
+  .ic-avatar,
+  .ic-avatar-fallback {
     width: 50px;
     height: 50px;
   }

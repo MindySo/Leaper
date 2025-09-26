@@ -122,6 +122,11 @@
   font-size: 17px;
 }
 
+.chat-avatar-fallback {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
 .online-indicator {
   position: absolute;
   bottom: 0;

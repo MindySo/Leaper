@@ -208,15 +208,12 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
   };
 
   // 현재 채팅방 정보 (UI용)
-  const chatRoom: ChatRoom | null = currentChatRoomId
+  const chatRoom: ChatRoom | null = currentChatRoomId && partnerId
     ? {
         id: currentChatRoomId,
-        partnerId: partnerId ?? 0,
-        partnerNickname:
-          partnerInfo?.nickname || (userRole === 'ADVERTISER' ? '인플루언서' : '광고주'),
-        partnerProfileImage:
-          partnerInfo?.profileImage ||
-          'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
+        partnerId: partnerId,
+        partnerNickname: partnerInfo?.nickname || '상대방',
+        partnerProfileImage: partnerInfo?.profileImage,
         isConnected: isConnected && isJoined,
       }
     : null;

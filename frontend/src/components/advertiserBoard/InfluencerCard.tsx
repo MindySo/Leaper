@@ -80,19 +80,29 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
   return (
     <div className="ic-card">
       <div className="ic-left">
-        <img
-          src={influencerProfileImageUrl || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face'}
-          alt={nickname || '인플루언서'}
-          className="ic-avatar"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            console.warn('이미지 로딩 실패 (404 또는 CORS 오류):', target.src);
-            // 무한 루프 방지: 기본 이미지로 한 번만 대체
-            if (!target.src.includes('unsplash.com')) {
-              target.src = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face';
-            }
-          }}
-        />
+        <div className="ic-avatar-container">
+          {influencerProfileImageUrl ? (
+            <img
+              src={influencerProfileImageUrl}
+              alt={nickname || '인플루언서'}
+              className="ic-avatar"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+                const fallback = target.nextSibling as HTMLDivElement;
+                if (fallback) fallback.style.display = 'flex';
+              }}
+            />
+          ) : null}
+          <div
+            className="ic-avatar ic-avatar-fallback"
+            style={{ display: influencerProfileImageUrl ? 'none' : 'flex' }}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          </div>
+        </div>
         <div className="ic-info">
           <h4 className="ic-displayName">{nickname || '닉네임 없음'}</h4>
         </div>
