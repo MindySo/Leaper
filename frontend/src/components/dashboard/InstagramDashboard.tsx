@@ -3,7 +3,7 @@ import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelData } from '../../hooks/useChannelData';
 import { CONTENT_TYPE_LABELS } from '../../utils/contentTypeUtils';
 import { getAccountViewsChart } from '../../api/channel/channel';
-import { AccountViewsData } from '../../types/dashboard';
+import type { AccountViewsData } from '../../types/dashboard';
 import '../../styles/dashboard/InstagramDashboard.css';
 import PopularContentWithTrends from './PopularContentWithTrends';
 import AllContent from './AllContent';
@@ -38,7 +38,7 @@ const InstagramDashboard: React.FC = () => {
         setIsChartLoading(true);
         const response = await getAccountViewsChart(instagramAccount.platformAccountId);
         
-        if (response.success && response.data?.monthlyAccountViews) {
+        if (response.status === 'SUCCESS' && response.data?.monthlyAccountViews) {
           setMonthlyViewsData(response.data.monthlyAccountViews);
         } else {
           console.error('조회수 차트 데이터 조회 실패:', response);
@@ -121,11 +121,12 @@ const InstagramDashboard: React.FC = () => {
         <div className="insta-dash-left">
           {/* 프로필 이미지 카드 */}
           <div className="insta-card insta-image-card">
-            {instagramAccount?.accountProfileImageUrl || userInfo?.influencerProfileImageUrl ? (
+            {instagramAccount?.accountProfileImageUrl || 
+             (userInfo && 'influencerProfileImageUrl' in userInfo ? userInfo.influencerProfileImageUrl : null) ? (
               <img
                 src={
                   instagramAccount?.accountProfileImageUrl ||
-                  userInfo?.influencerProfileImageUrl
+                  (userInfo && 'influencerProfileImageUrl' in userInfo ? userInfo.influencerProfileImageUrl : '')
                 }
                 alt="프로필 이미지"
                 className="insta-profile-img"
@@ -139,11 +140,12 @@ const InstagramDashboard: React.FC = () => {
           <div className="insta-card insta-info-card">
             <h2 className="insta-profile-name">
               {instagramAccount?.accountNickname ||
-                userInfo?.nickname ||
-                'Unknown'}
+                (userInfo && 'nickname' in userInfo ? userInfo.nickname : 
+                 userInfo && 'brandName' in userInfo ? userInfo.brandName : 'Unknown')}
             </h2>
             <p className="insta-profile-category">
-              {userInfo?.bio || 'IT 크리에이터'}
+              {(userInfo && 'bio' in userInfo ? userInfo.bio : 
+                userInfo && 'companyName' in userInfo ? userInfo.companyName : 'IT 크리에이터')}
             </p>
             <div className="insta-stats">
               <div className="insta-stat">
