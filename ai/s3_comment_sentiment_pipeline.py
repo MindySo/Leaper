@@ -442,9 +442,6 @@ class OptimizedCommentSentimentPipeline:
         print(f"💾 Saving {len(insights)} insights to {self.mysql_connector.get_db_type().upper()} database...")
         
         try:
-            # 기존 데이터 삭제 (테스트용)
-            self.db_manager.execute("DELETE FROM content_comment_insight")
-            
             # 배치 삽입을 위한 데이터 준비
             insert_data = []
             for insight in insights:

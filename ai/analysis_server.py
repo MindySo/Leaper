@@ -92,8 +92,34 @@ class IntegratedCommentAnalysisServer:
             }
             
             if previous_analysis:
-                result['previous_positive'] = json.loads(previous_analysis[0]) if previous_analysis[0] else []
-                result['previous_negative'] = json.loads(previous_analysis[1]) if previous_analysis[1] else []
+                # JSON 문자열을 파싱하여 리스트로 변환
+                try:
+                    if previous_analysis[0]:  # positive_comment_json
+                        positive_json = json.loads(previous_analysis[0])
+                        # 문자열 리스트를 딕셔너리 형태로 변환
+                        if isinstance(positive_json, list):
+                            result['previous_positive'] = [
+                                {'text': text, 'sentiment': 'positive', 'likesCount': 0} 
+                                for text in positive_json if isinstance(text, str)
+                            ]
+                        else:
+                            result['previous_positive'] = []
+                            
+                    if previous_analysis[1]:  # negative_comment_json  
+                        negative_json = json.loads(previous_analysis[1])
+                        # 문자열 리스트를 딕셔너리 형태로 변환
+                        if isinstance(negative_json, list):
+                            result['previous_negative'] = [
+                                {'text': text, 'sentiment': 'negative', 'likesCount': 0}
+                                for text in negative_json if isinstance(text, str)
+                            ]
+                        else:
+                            result['previous_negative'] = []
+                            
+                except json.JSONDecodeError as e:
+                    print(f"⚠️ Error parsing previous analysis JSON: {e}")
+                    result['previous_positive'] = []
+                    result['previous_negative'] = []
                 result['last_crawled_date'] = last_crawled_date  # snapshot_date 사용
                 
             print(f"✅ Previous analysis loaded for content {content_id}")
@@ -367,10 +393,10 @@ class IntegratedCommentAnalysisServer:
             total_analyzed = len(current_analysis)
             if total_analyzed > 0:
                 positive_ratio = len(current_positive) / total_analyzed
-                like_score = (positive_ratio - 0.5) * 200
+                like_score = positive_ratio * 100  # 0 ~ 100
             else:
                 like_score = 0.0
-            
+
             # 기존 모듈의 메소드들 사용
             all_texts = [c['text'] for c in current_analysis]
             keywords = self.sentiment_pipeline.extract_keywords(all_texts)
@@ -1322,7 +1348,7 @@ class IntegratedCommentAnalysisServer:
                 print(f"✅ Batch {batch_num} completed: {len(batch_insights)} insights generated")
                 
                 # 배치마다 중간 저장 (선택사항)
-                if len(all_insights) >= 100:
+                if len(all_insights) >= 50:
                     print(f"💾 Saving intermediate results ({len(all_insights)} insights)...")
                     if self.save_insights_to_database(all_insights):
                         total_stats['insights_generated'] += len(all_insights)
@@ -1453,7 +1479,7 @@ def main():
             print(f"🚀 Processing platform: {platform}")
             print(f"{'='*50}")
             
-            result = server.run_batch_optimized_pipeline(platform='instagram', 
+            result = server.run_batch_optimized_pipeline(platform, 
                                                          target_date=date.fromisoformat('2025-09-25'), 
                                                          batch_size=20)
 
