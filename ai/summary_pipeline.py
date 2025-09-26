@@ -24,7 +24,8 @@ class InstagramVectorDBManager:
         self.s3_bucket = s3_bucket
         self.embedding_model = SentenceTransformer('jhgan/ko-sroberta-multitask')
         self.openai_api_key = os.getenv('GMS_API_KEY')  # GMS API 키로 사용
-        
+        self._chroma_clients = {}  # ChromaDB 클라이언트들 추적
+        self._active_collections = {}  # 활성 컬렉션들 추적
         # 로컬 임시 디렉토리
         self.local_temp_dir = "/tmp/vector_dbs"
         os.makedirs(self.local_temp_dir, exist_ok=True)
@@ -58,9 +59,7 @@ class InstagramVectorDBManager:
         return summary
     
     def get_or_create_vectordb(self, account_id: int):
-        """
-        계정의 벡터 DB를 로드하거나 새로 생성
-        """
+        """계정의 벡터 DB를 로드하거나 새로 생성 - 메모리 관리 강화"""
         s3_key = f"vector_dbs/account_{account_id}.gz"
         local_path = f"{self.local_temp_dir}/account_{account_id}"
         local_gz_path = f"{local_path}.gz"
@@ -74,12 +73,15 @@ class InstagramVectorDBManager:
                 with gzip.open(local_gz_path, 'rb') as f:
                     db_data = pickle.load(f)
                 
-                # ChromaDB 클라이언트 생성
+                # ChromaDB 클라이언트 생성 및 추적
                 client = chromadb.PersistentClient(path=local_path)
+                self._chroma_clients[account_id] = client
+                
                 collection = client.get_or_create_collection(
                     name=f"account_{account_id}",
                     metadata={"account_id": account_id}
                 )
+                self._active_collections[account_id] = collection
                 
                 # 기존 데이터 복원
                 if db_data and db_data.get('ids'):
@@ -104,37 +106,15 @@ class InstagramVectorDBManager:
             # 벡터 DB가 없거나 S3 접근 실패 시 새로 생성
             print(f"Creating new vector DB for account {account_id} (reason: {e})")
             
-            # 로컬에 기존 파일이 있는지 확인
-            if os.path.exists(local_gz_path):
-                try:
-                    print(f"Found local backup, attempting to load...")
-                    with gzip.open(local_gz_path, 'rb') as f:
-                        db_data = pickle.load(f)
-                    
-                    client = chromadb.PersistentClient(path=local_path)
-                    collection = client.get_or_create_collection(
-                        name=f"account_{account_id}",
-                        metadata={"account_id": account_id}
-                    )
-                    
-                    if db_data and db_data.get('ids'):
-                        collection.add(
-                            ids=db_data['ids'],
-                            embeddings=db_data['embeddings'],
-                            documents=db_data['documents'],
-                            metadatas=db_data['metadatas']
-                        )
-                        print(f"Loaded from local backup with {collection.count()} items")
-                        return collection
-                except Exception as local_error:
-                    print(f"Local backup also failed: {local_error}")
-            
             # 완전히 새로운 DB 생성
             client = chromadb.PersistentClient(path=local_path)
+            self._chroma_clients[account_id] = client
+            
             collection = client.get_or_create_collection(
                 name=f"account_{account_id}",
                 metadata={"account_id": account_id}
             )
+            self._active_collections[account_id] = collection
             print(f"Created new vector DB for account {account_id}")
         
         return collection
@@ -813,15 +793,47 @@ class InstagramVectorDBManager:
             return None
 
     def cleanup_local_temp_files(self):
-        """로컬 임시 파일들 정리"""
+        """로컬 임시 파일들 정리 - 메모리 관리 강화"""
         try:
             import shutil
+            
+            # 활성 컬렉션들 정리
+            for account_id, collection in self._active_collections.items():
+                try:
+                    # 컬렉션 메모리 해제는 ChromaDB가 자동 처리
+                    pass
+                except Exception as e:
+                    print(f"Warning: Collection cleanup error for {account_id}: {e}")
+            
+            # ChromaDB 클라이언트들 정리
+            for account_id, client in self._chroma_clients.items():
+                try:
+                    # 클라이언트 정리 (ChromaDB 0.4.0+ 에서는 자동)
+                    del client
+                except Exception as e:
+                    print(f"Warning: Client cleanup error for {account_id}: {e}")
+            
+            self._active_collections.clear()
+            self._chroma_clients.clear()
+            
+            # 임시 디렉토리 정리
             if os.path.exists(self.local_temp_dir):
                 shutil.rmtree(self.local_temp_dir)
                 os.makedirs(self.local_temp_dir, exist_ok=True)
                 print(f"Cleaned up local temp directory: {self.local_temp_dir}")
+                
+            # S3 커넥터 임시 파일 정리
+            self.s3_connector.cleanup_temp_files()
+            
         except Exception as e:
             print(f"Failed to cleanup local temp files: {e}")
+
+    def __del__(self):
+        """소멸자에서 리소스 정리"""
+        try:
+            self.cleanup_local_temp_files()
+        except:
+            pass
 
 # 테스트 함수들
 def test_s3_integration():

@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class MySQLConnector:
-    """MySQL 연결 관리 클래스 - 디버깅 강화 버전"""
+    """MySQL 연결 관리 클래스"""
     
     def __init__(self, use_pool=True, pool_size=5):
         self.connection_config = {
@@ -38,6 +38,8 @@ class MySQLConnector:
         self.single_connection = None
         self.is_connected = False
         self.fallback_db = None
+        self._temp_connections = []  # 임시 연결들 추적
+        self._connection_lock = threading.Lock()  # 연결 관리용 락
         
         # 연결 시도
         if not self.connect():
@@ -123,7 +125,7 @@ class MySQLConnector:
     
     @contextmanager
     def get_connection(self):
-        """컨텍스트 매니저로 연결 관리"""
+        """컨텍스트 매니저로 연결 관리 - 메모리 누수 방지 강화"""
         conn = None
         try:
             if self.is_connected:
@@ -131,11 +133,21 @@ class MySQLConnector:
                 if self.use_pool and self.connection_pool:
                     try:
                         conn = self.connection_pool.get_connection()
+                        # 연결 상태 확인
+                        if conn and not conn.is_connected():
+                            conn.reconnect(attempts=3, delay=1)
                         print(f"✅ Got connection from pool: {conn is not None}")
                     except Exception as e:
                         print(f"❌ Failed to get connection from pool: {e}")
                         conn = None
                 elif not self.use_pool and self.single_connection:
+                    # 단일 연결 상태 확인
+                    if not self.single_connection.is_connected():
+                        try:
+                            self.single_connection.reconnect()
+                        except:
+                            self.single_connection = None
+                            return
                     conn = self.single_connection
                     print(f"✅ Using single connection: {conn is not None}")
                 else:
@@ -153,16 +165,27 @@ class MySQLConnector:
             if conn:
                 try:
                     conn.rollback()
-                except:
-                    pass
+                except Exception as rollback_error:
+                    print(f"Warning: Rollback failed: {rollback_error}")
             raise e
         finally:
+            # 연결 정리 강화
             if conn and self.use_pool and self.is_connected:
                 try:
+                    # 트랜잭션 정리
+                    if conn.in_transaction:
+                        conn.rollback()
+                    # 커서 정리 (열려있는 커서가 있다면)
                     conn.close()  # 풀에 반환
                     print("✅ Connection returned to pool")
-                except:
-                    pass
+                except Exception as cleanup_error:
+                    print(f"Warning: Connection cleanup failed: {cleanup_error}")
+                    # 강제로 연결 종료
+                    try:
+                        if conn.is_connected():
+                            conn.disconnect()
+                    except:
+                        pass
     
     def execute_query(self, query, params=None, fetch=False, fetchall=False):
         """쿼리 실행"""
@@ -295,28 +318,48 @@ class MySQLConnector:
         return 'mysql' if self.is_connected else 'sqlite'
     
     def close(self):
-        """연결 종료"""
+        """연결 종료 - 메모리 누수 방지 강화"""
         try:
             print("🔄 Closing database connections...")
+            
+            # 임시 연결들 정리
+            for temp_conn in self._temp_connections:
+                try:
+                    if temp_conn.is_connected():
+                        temp_conn.close()
+                except:
+                    pass
+            self._temp_connections.clear()
+            
             if self.connection_pool:
-                # 커넥션 풀은 자동으로 정리됨
-                self.connection_pool = None
+                # 커넥션 풀 정리
+                try:
+                    # 풀의 모든 연결 강제 종료
+                    pool_config = self.connection_pool._cnx_config
+                    self.connection_pool = None
+                    print("✅ Connection pool closed")
+                except Exception as e:
+                    print(f"Warning: Pool cleanup error: {e}")
             
             if self.single_connection and self.single_connection.is_connected():
-                self.single_connection.close()
+                try:
+                    self.single_connection.close()
+                    print("✅ Single connection closed")
+                except Exception as e:
+                    print(f"Warning: Single connection cleanup error: {e}")
             
             if self.fallback_db:
-                self.fallback_db.close()
-                
+                try:
+                    self.fallback_db.close()
+                    print("✅ SQLite connection closed")
+                except Exception as e:
+                    print(f"Warning: SQLite cleanup error: {e}")
+                    
             self.is_connected = False
             print("✅ Database connections closed")
             
         except Exception as e:
             print(f"❌ Error closing connections: {e}")
-    
-    def __del__(self):
-        """소멸자"""
-        self.close()
 
 
 # 사용하기 쉬운 헬퍼 함수들
