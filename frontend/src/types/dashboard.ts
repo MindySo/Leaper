@@ -74,6 +74,23 @@ export interface PopularContentResponse {
   };
 }
 
+// 조회수 차트 데이터 인터페이스
+export interface AccountViewsData {
+  platformAccountId: number;
+  platformTypeId: string;
+  totalViews: number;
+  snapshotDate: string;
+}
+
+export interface ViewsChartResponse {
+  success: boolean;
+  data: {
+    dailyAccountViews: AccountViewsData[];
+    monthlyAccountViews: AccountViewsData[];
+  };
+  code: null;
+}
+
 // 컴포넌트 Props 인터페이스들
 export interface ChannelBasicInfoProps {
   platformType: PlatformType;
