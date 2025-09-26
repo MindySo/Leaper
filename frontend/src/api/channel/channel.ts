@@ -1,5 +1,5 @@
 import { apiClient } from '../client';
-import type { ChannelPostsResponse, ChannelStatsResponse } from '../../types';
+import type { ChannelPostsResponse, ChannelStatsResponse, ViewsChartResponse } from '../../types';
 
 // 채널 게시물 조회
 export const getChannelPosts = async (platformAccountId: number): Promise<ChannelPostsResponse> => {
@@ -22,5 +22,11 @@ export const getDailyAccountInsight = async (influencerId: number) => {
 // 나의 인기 게시물 조회
 export const getDailyMyPopularContent = async (platformAccountId: number) => {
   const response = await apiClient.get(`/insight/dailyMyPopularContent/platformAccount/${platformAccountId}`);
+  return response.data;
+};
+
+// 계정 조회수 차트 데이터 조회
+export const getAccountViewsChart = async (platformAccountId: number): Promise<ViewsChartResponse> => {
+  const response = await apiClient.get(`/insight/dailyAccountInsight/platformAccount/${platformAccountId}/view`);
   return response.data;
 };
