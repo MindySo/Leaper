@@ -65,12 +65,7 @@ export function useInfluencerSearch() {
       console.log('변환된 API 파라미터:', apiParams);
 
       // API 클라이언트의 인터셉터가 자동으로 토큰을 헤더에 추가함
-      const response = await apiClient.post('/search', apiParams, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const response = await apiClient.post('/search', apiParams);
 
       const data: SearchResponse = response.data;
       console.log('API 응답 데이터:', data);

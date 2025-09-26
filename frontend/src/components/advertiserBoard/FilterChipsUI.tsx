@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import '../../styles/features/Advertiser/FilterChipsUI.css';
 import { useSearchFilters } from '../../hooks/search/useSearchFilters';
+import { CATEGORIES } from '../../types/category';
 
 type PanelKey = null | 'platform' | 'size' | 'ad' | 'category';
 type MetricType = 'followers' | 'subscribers' | 'neighbors';
@@ -70,7 +71,7 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
               {[
                 { name: '인스타그램', value: 'INSTAGRAM' },
                 { name: '유튜브', value: 'YOUTUBE' },
-                { name: '네이버블로그', value: 'NAVER_BLOG' }
+                { name: '네이버블로그', value: 'NAVER' }
               ].map((p) => (
                 <button
                   key={p.value}
@@ -81,7 +82,6 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                     } else {
                       filters.updateFilter('platform', p.value);
                     }
-                    onFilterChange();
                   }}
                 >
                   {p.name}
@@ -142,7 +142,6 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                             const counts = followerCounts[v as keyof typeof followerCounts];
                             if (counts) {
                               filters.updateFilter('minFollowers', counts.min);
-                              onFilterChange();
                               setShowCustomInput(false);
                             }
                           }
@@ -179,7 +178,6 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                       onClick={() => {
                         if (minCustom) filters.updateFilter('minFollowers', parseInt(minCustom));
                         if (maxCustom) filters.updateFilter('maxFollowers', parseInt(maxCustom));
-                        onFilterChange();
                       }}
                     >
                       적용
@@ -193,8 +191,8 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
           {open === 'ad' && (
             <div className="chipRow">
               {[
-                { name: '영상', value: 'VIDEO' },
-                { name: '짧은영상(숏츠·릴스·클립)', value: 'SHORT_VIDEO' },
+                { name: '영상', value: 'VIDEO_LONG' },
+                { name: '짧은영상(숏츠·릴스·클립)', value: 'VIDEO_SHORT' },
                 { name: '게시물(카드)', value: 'POST' }
               ].map((ad) => (
                 <button
@@ -206,7 +204,6 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
                     } else {
                       filters.updateFilter('contentType', ad.value);
                     }
-                    onFilterChange();
                   }}
                 >
                   {ad.name}
@@ -217,20 +214,19 @@ export default function FilterChipsUI({ filters, onFilterChange }: FilterChipsUI
 
           {open === 'category' && (
             <div className="chipRow">
-              {['생활','패션','뷰티','게임','여행','리뷰','교육','푸드'].map((c) => (
+              {CATEGORIES.map((category) => (
                 <button
-                  key={c}
-                  className={`chip ${filters.getFilterValue('category') === c ? 'chip--active' : ''}`}
+                  key={category.code}
+                  className={`chip ${filters.getFilterValue('category') === category.name ? 'chip--active' : ''}`}
                   onClick={() => {
-                    if (filters.getFilterValue('category') === c) {
+                    if (filters.getFilterValue('category') === category.name) {
                       filters.removeFilter('category');
                     } else {
-                      filters.updateFilter('category', c);
+                      filters.updateFilter('category', category.name);
                     }
-                    onFilterChange();
                   }}
                 >
-                  {c}
+                  {category.name}
                 </button>
               ))}
             </div>

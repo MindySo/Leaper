@@ -1,11 +1,10 @@
-
-import React from 'react';
 import SearchBarUI from "../../components/advertiserBoard/SearchBarUI";
 import FilterChipsUI from "../../components/advertiserBoard/FilterChipsUI";
 import InfluencerList from "../../components/advertiserBoard/InfluencerList"
 import { useInfluencerSearch } from "../../hooks/search/useInfluencerSearch";
 import { useSearchFilters } from "../../hooks/search/useSearchFilters";
 import DashboardLayout from "../../components/layout/AdvertiserLayout";
+import { getCategoryCode } from "../../types/category";
 
 export default function InfluencerSearchPage(){
   const search = useInfluencerSearch();
@@ -18,6 +17,14 @@ export default function InfluencerSearchPage(){
         value !== undefined && value !== null && value !== ''
       )
     );
+
+    // 카테고리가 있으면 한글 → 영문 코드로 변환
+    if (cleanedFilters.category) {
+      const categoryCode = getCategoryCode(cleanedFilters.category as string);
+      if (categoryCode) {
+        cleanedFilters.category = categoryCode;
+      }
+    }
 
     // 키워드가 있으면 포함, 없으면 전체 조회
     const searchParams = {

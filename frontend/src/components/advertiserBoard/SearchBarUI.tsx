@@ -6,12 +6,10 @@ interface SearchBarUIProps {
 }
 
 export default function SearchBarUI({ onSearch }: SearchBarUIProps) {
-  const { keyword, updateKeyword, hasKeyword } = useSearchBar();
+  const { keyword, updateKeyword } = useSearchBar();
 
   const handleSearch = () => {
-    if (hasKeyword()) {
       onSearch(keyword);
-    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
