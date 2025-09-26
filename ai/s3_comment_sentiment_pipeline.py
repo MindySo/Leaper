@@ -33,7 +33,7 @@ class OptimizedCommentSentimentPipeline:
         """감성분석 모델 로드"""
         print("Loading sentiment analysis model...")
         try:
-            model_path = "./checkpoint-18000"
+            model_path = "./checkpoint-800"
             tokenizer = AutoTokenizer.from_pretrained("beomi/kcbert-base")
             model = AutoModelForSequenceClassification.from_pretrained(model_path)
 
@@ -213,24 +213,14 @@ class OptimizedCommentSentimentPipeline:
             return {}
 
     def load_all_comment_data_for_content(self, content_id, platform_type, created_at, target_date):
-        """
-        특정 content의 created_at부터 target_date까지의 모든 댓글 데이터 로드
-        
-        Args:
-            content_id (int): 컨텐츠 ID
-            platform_type (str): 플랫폼 타입
-            created_at (date): 시작 날짜
-            target_date (date): 종료 날짜
-        
-        Returns:
-            list: 모든 기간의 댓글 데이터
-        """
+        """특정 content의 모든 댓글 데이터 로드 - 메모리 관리 강화"""
         print(f"📥 Loading all comment data for content_id: {content_id}")
         print(f"   Period: {created_at} ~ {target_date}")
         
         try:
             bucket_name = os.getenv('S3_BUCKET_NAME', 'your-bucket-name')
             all_comments_data = []
+            temp_files_created = []  # 생성된 임시 파일들 추적
             
             # 시작 날짜 처리
             if isinstance(created_at, str):
@@ -244,51 +234,58 @@ class OptimizedCommentSentimentPipeline:
             current_date = start_date
             found_files = 0
             
-            while current_date <= target_date:
-                # S3 경로 패턴: raw_data/{platform}/comment/yyyy/MM/dd
-                year = current_date.strftime('%Y')
-                month = current_date.strftime('%m')
-                day = current_date.strftime('%d')
-                
-                s3_prefix = f"raw_data/{platform_type.lower()}/comment/{year}/{month}/{day}/"
-                
-                # 해당 날짜의 파일 목록 조회
-                objects = self.s3_connector.list_objects(bucket_name, s3_prefix)
-                
-                for obj_key in objects:
-                    # 파일명 패턴: content_{content_id}_1758549426874.json
-                    if obj_key.endswith('.json') and f"content_{content_id}_" in obj_key:
-                        try:
-                            # 로컬 임시 파일로 다운로드
-                            local_temp_file = f"temp_{content_id}_{current_date.strftime('%Y%m%d')}.json"
+            try:
+                while current_date <= target_date:
+                    # S3 경로 패턴: raw_data/{platform}/comment/yyyy/MM/dd
+                    year = current_date.strftime('%Y')
+                    month = current_date.strftime('%m')
+                    day = current_date.strftime('%d')
+                    
+                    s3_prefix = f"raw_data/{platform_type.lower()}/comment/{year}/{month}/{day}/"
+                    
+                    # 해당 날짜의 파일 목록 조회
+                    objects = self.s3_connector.list_objects(bucket_name, s3_prefix)
+                    
+                    for obj_key in objects:
+                        # 파일명 패턴: content_{content_id}_1758549426874.json
+                        if obj_key.endswith('.json') and f"content_{content_id}_" in obj_key:
+                            local_temp_file = f"temp_{content_id}_{current_date.strftime('%Y%m%d')}_{hash(obj_key) % 10000}.json"
+                            temp_files_created.append(local_temp_file)
                             
-                            if self.s3_connector.download_file(bucket_name, obj_key, local_temp_file):
-                                # JSON 파일 읽기
-                                with open(local_temp_file, 'r', encoding='utf-8') as f:
-                                    daily_data = json.load(f)
-                                
-                                # 데이터 구조에 따라 처리
-                                if isinstance(daily_data, list):
-                                    for item in daily_data:
-                                        if item.get('contentId') == content_id:
-                                            all_comments_data.append(item)
-                                elif daily_data.get('contentId') == content_id:
-                                    all_comments_data.append(daily_data)
-                                else:
-                                    # 파일 전체가 해당 content의 데이터라고 가정
-                                    all_comments_data.append(daily_data)
-                                
-                                found_files += 1
-                                # 임시 파일 삭제
-                                if os.path.exists(local_temp_file):
-                                    os.remove(local_temp_file)
-                                
-                        except Exception as e:
-                            print(f"⚠️ Error processing {obj_key}: {e}")
-                            continue
-                
-                # 다음 날짜로
-                current_date += timedelta(days=1)
+                            try:
+                                if self.s3_connector.download_file(bucket_name, obj_key, local_temp_file):
+                                    # JSON 파일 읽기
+                                    with open(local_temp_file, 'r', encoding='utf-8') as f:
+                                        daily_data = json.load(f)
+                                    
+                                    # 데이터 구조에 따라 처리
+                                    if isinstance(daily_data, list):
+                                        for item in daily_data:
+                                            if item.get('contentId') == content_id:
+                                                all_comments_data.append(item)
+                                    elif daily_data.get('contentId') == content_id:
+                                        all_comments_data.append(daily_data)
+                                    else:
+                                        # 파일 전체가 해당 content의 데이터라고 가정
+                                        all_comments_data.append(daily_data)
+                                    
+                                    found_files += 1
+                                    
+                            except Exception as e:
+                                print(f"⚠️ Error processing {obj_key}: {e}")
+                                continue
+                    
+                    # 다음 날짜로
+                    current_date += timedelta(days=1)
+                    
+            finally:
+                # 임시 파일들 정리
+                for temp_file in temp_files_created:
+                    try:
+                        if os.path.exists(temp_file):
+                            os.remove(temp_file)
+                    except Exception as e:
+                        print(f"Warning: Failed to clean temp file {temp_file}: {e}")
             
             print(f"✅ Loaded {len(all_comments_data)} comment data items from {found_files} files")
             return all_comments_data
@@ -350,7 +347,7 @@ class OptimizedCommentSentimentPipeline:
                 label = result[0]['label']
                 confidence = result[0]['score']
 
-                sentiment = "positive" if label == 'LABEL_1' or label == '1' else "negative"
+                sentiment = "positive" if label == '긍정' or label == 'LABEL_1' or label == '1' else "negative"
 
                 comment_result = {
                     **comment,  # 기존 댓글 정보 포함
@@ -409,7 +406,7 @@ class OptimizedCommentSentimentPipeline:
             'like_score': round(like_score, 2),
             'summary_text': None,
             'keywords_json': None,
-            'model_version': 'checkpoint-18000',
+            'model_version': os.getenv('MODEL_VERSION'),
             'snapshot_date': date.today()
         }
 
@@ -452,7 +449,7 @@ class OptimizedCommentSentimentPipeline:
                     insight.get('like_score', 0.0),
                     insight.get('summary_text', ''),
                     insight.get('keywords_json'),
-                    insight.get('model_version', 'checkpoint-18000'),
+                    insight.get('model_version', os.getenv('MODEL_VERSION')),
                     insight.get('snapshot_date', date.today())
                 ))
             
@@ -656,11 +653,45 @@ class OptimizedCommentSentimentPipeline:
             }
 
     def cleanup(self):
-        """리소스 정리"""
-        if self.mysql_connector:
-            self.mysql_connector.close()
-        print("🧹 Pipeline cleanup completed")
-
+        """리소스 정리 - 메모리 누수 방지 강화"""
+        try:
+            print("🧹 Starting pipeline cleanup...")
+            
+            # S3 커넥터 임시 파일 정리
+            if hasattr(self, 's3_connector'):
+                self.s3_connector.cleanup_temp_files()
+            
+            # MySQL 연결 정리
+            if hasattr(self, 'mysql_connector') and self.mysql_connector:
+                self.mysql_connector.close()
+            
+            # 감성분석 모델 메모리 해제
+            if hasattr(self, 'sentiment_model'):
+                del self.sentiment_model
+                self.sentiment_model = None
+            
+            # 임시 파일들 일괄 정리
+            import glob
+            temp_files = glob.glob("temp_*")
+            cleaned_count = 0
+            for temp_file in temp_files:
+                try:
+                    os.remove(temp_file)
+                    cleaned_count += 1
+                except:
+                    pass
+            
+            if cleaned_count > 0:
+                print(f"🧹 Cleaned {cleaned_count} temporary files")
+            
+            # 가비지 컬렉션 실행
+            import gc
+            gc.collect()
+            
+            print("✅ Pipeline cleanup completed")
+            
+        except Exception as e:
+            print(f"Warning: Pipeline cleanup error: {e}")
 
 def main():
     """메인 실행 함수"""

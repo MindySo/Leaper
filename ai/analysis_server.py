@@ -413,7 +413,7 @@ class IntegratedCommentAnalysisServer:
                 'like_score': round(like_score, 2),
                 'summary_text': summary_text,
                 'keywords_json': None, # 추후 변경
-                'model_version': 'checkpoint-18000',
+                'model_version': os.getenv('MODEL_VERSION'),
                 'snapshot_date': date.today()
             }
             
@@ -1062,71 +1062,6 @@ class IntegratedCommentAnalysisServer:
         
         print(f"📊 Account processing completed: {len(account_summaries)}/{len(account_list)} successful")
         return account_summaries
-
-    def resume_pipeline_from_checkpoint(self, platform, target_date=None, checkpoint_file="pipeline_checkpoint.json"):
-        """
-        체크포인트에서 파이프라인 재시작
-        
-        Args:
-            platform (str): 플랫폼 타입
-            target_date (date): 대상 날짜
-            checkpoint_file (str): 체크포인트 파일명
-        
-        Returns:
-            dict: 처리 결과
-        """
-        try:
-            if os.path.exists(checkpoint_file):
-                with open(checkpoint_file, 'r') as f:
-                    checkpoint = json.load(f)
-                
-                start_index = checkpoint.get('last_processed_index', 0) + 1
-                batch_size = checkpoint.get('batch_size', 10)
-                
-                print(f"📁 Resuming from checkpoint: index {start_index}, batch size {batch_size}")
-                
-                # 체크포인트에서 재시작
-                return self.run_integrated_pipeline_batched(
-                    platform=platform,
-                    target_date=target_date,
-                    batch_size=batch_size,
-                    start_index=start_index
-                )
-            else:
-                print("📁 No checkpoint found, starting fresh")
-                return self.run_integrated_pipeline_batched(platform=platform, target_date=target_date)
-                
-        except Exception as e:
-            print(f"ERROR: Resuming from checkpoint - {e}")
-            return self.run_integrated_pipeline_batched(platform=platform, target_date=target_date)
-
-    def save_checkpoint(self, platform, target_date, processed_index, batch_size, checkpoint_file="pipeline_checkpoint.json"):
-        """
-        진행 상황 체크포인트 저장
-        
-        Args:
-            platform (str): 플랫폼 타입
-            target_date (date): 대상 날짜
-            processed_index (int): 마지막 처리된 인덱스
-            batch_size (int): 배치 크기
-            checkpoint_file (str): 체크포인트 파일명
-        """
-        try:
-            checkpoint = {
-                'platform': platform,
-                'target_date': str(target_date),
-                'last_processed_index': processed_index,
-                'batch_size': batch_size,
-                'timestamp': datetime.now().isoformat()
-            }
-            
-            with open(checkpoint_file, 'w') as f:
-                json.dump(checkpoint, f, indent=2)
-            
-            print(f"💾 Checkpoint saved: processed up to index {processed_index}")
-            
-        except Exception as e:
-            print(f"ERROR: Saving checkpoint - {e}")
 # analysis_server.py에 추가할 최적화된 메소드들
     def build_period_content_index(self, platform, start_date, end_date):
         """

@@ -20,7 +20,8 @@ class S3Connector:
         self.aws_secret_key = aws_secret_key or os.getenv('AWS_SECRET_ACCESS_KEY')
         self.region = region
         self.s3_client = None
-        
+        self._temp_files = []  # 임시 파일들 추적
+
         # S3 클라이언트 초기화
         if self.aws_access_key and self.aws_secret_key:
             self._init_s3_client()
@@ -151,7 +152,9 @@ class S3Connector:
 
         try:
             self.s3_client.download_file(bucket_name, s3_key, local_file_path)
-            print(f"'s3://{bucket_name}/{s3_key}'를 '{local_file_path}'에 다운로드했습니다.")
+            # 임시 파일 추적에 추가
+            if local_file_path.startswith('temp_'):
+                self._temp_files.append(local_file_path)
             return True
         except Exception as e:
             print(f"S3 파일 다운로드 실패: {e}")
@@ -230,3 +233,25 @@ class S3Connector:
             tuple: (access_key, secret_key, region)
         """
         return self.aws_access_key, self.aws_secret_key, self.region
+    
+    def cleanup_temp_files(self):
+        """임시 파일들 정리"""
+        cleaned_count = 0
+        for temp_file in self._temp_files[:]:  # 복사본으로 순회
+            try:
+                if os.path.exists(temp_file):
+                    os.remove(temp_file)
+                    cleaned_count += 1
+                self._temp_files.remove(temp_file)
+            except Exception as e:
+                print(f"Warning: Failed to clean temp file {temp_file}: {e}")
+        
+        if cleaned_count > 0:
+            print(f"🧹 Cleaned up {cleaned_count} temporary files")
+
+    def __del__(self):
+        """소멸자에서 임시 파일 정리"""
+        try:
+            self.cleanup_temp_files()
+        except:
+            pass
