@@ -43,7 +43,7 @@ const Sidebar: React.FC = () => {
       label: `${getPlatformLabel(account.platformTypeId)} 대시보드`,
       path: `/dashboard/${getPlatformPath(account.platformTypeId)}`
     })),
-    { id: 'chat', label: '채팅', path: '/dashboard/chat' },
+    { id: 'chat', label: '비즈니스 컨택', path: '/dashboard/chat' },
   ];
 
   // 현재 경로에 따라 활성 메뉴 결정
@@ -61,7 +61,6 @@ const Sidebar: React.FC = () => {
     <div className="sidebar">
       {/* 메뉴 섹션 */}
       <div className="sidebar-menu">
-        <div className="menu-title">메뉴</div>
         <nav className="menu-items">
           {menuItems.map((item) => (
             <div
