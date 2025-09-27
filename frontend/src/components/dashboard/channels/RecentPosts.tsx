@@ -34,7 +34,7 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ platformType: _platformType, 
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
-    }).replace(/\./g, '/').replace(/\s/g, '');
+    }).replace(/\./g, '/').replace(/\s/g, '').replace(/\/$/, '');
   };
 
   return (

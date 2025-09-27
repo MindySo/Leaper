@@ -51,7 +51,7 @@ const ContentModal: React.FC<ContentModalProps> = ({
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
-    }).replace(/\./g, '/').replace(/\s/g, '');
+    }).replace(/\./g, '/').replace(/\s/g, '').replace(/\/$/, '');
   };
 
   // 지속시간 포맷팅
@@ -110,36 +110,69 @@ const ContentModal: React.FC<ContentModalProps> = ({
 
           {data && !isLoading && !error && (
             <div className="content-modal-content">
-              {/* 상단 섹션 - 썸네일과 기본 정보 */}
-              <div className="content-modal-top-section">
-                <div className="content-header-info">
-                  <span className="content-date">{formatDate(data.publishedAt)}</span>
-                </div>
-                
-                <div className="content-thumbnail-section">
-                  <div className="content-thumbnail">
-                    <img 
-                      src={data.thumbnailUrl} 
-                      alt={data.title}
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=300&fit=crop";
-                      }}
-                    />
-                    {data.durationSeconds > 0 && (
-                      <span className="content-duration">
-                        {formatDuration(data.durationSeconds)}
-                      </span>
-                    )}
+              {/* 기본정보와 호감도 - 같은 행 */}
+              <div className="content-top-grid">
+                {/* 기본정보 카드 */}
+                <div className="content-basic-info-card">
+                  <div className="content-header-info">
+                    <span className="content-date">{formatDate(data.publishedAt)}</span>
                   </div>
                   
-                  <div className="content-info">
-                    <h3 className="content-title">{data.title}</h3>
-                    <p className="content-description">{data.description}</p>
-                    <div className="content-stats">
-                      <span>조회수 {formatNumber(data.viewCount || 0)}</span>
-                      <span>좋아요 {formatNumber(data.likeCount || 0)}</span>
-                      <span>댓글 {formatNumber(data.commentCount || 0)}</span>
+                  <div className="content-thumbnail-section">
+                    <div className="content-thumbnail">
+                      <a 
+                        href={data.contentUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="content-thumbnail-link"
+                      >
+                        <img 
+                          src={data.thumbnailUrl} 
+                          alt={data.title}
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=300&fit=crop";
+                          }}
+                        />
+                        {data.durationSeconds > 0 && (
+                          <span className="content-duration">
+                            {formatDuration(data.durationSeconds)}
+                          </span>
+                        )}
+                      </a>
+                    </div>
+                    
+                    <div className="content-info">
+                      <h3 className="content-title">{data.title}</h3>
+                      <p className="content-description">{data.description}</p>
+                      <div className="content-stats">
+                        <span>조회수 {formatNumber(data.viewCount || 0)}</span>
+                        <span>좋아요 {formatNumber(data.likeCount || 0)}</span>
+                        <span>댓글 {formatNumber(data.commentCount || 0)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 호감도 카드 */}
+                <div className="content-sentiment-card">
+                  <h4 className="sentiment-card-title">호감도 수준</h4>
+                  <div className="sentiment-display">
+                    <span className="sentiment-score">
+                      {data.aiAnalysis?.likeScore !== null && data.aiAnalysis?.likeScore !== undefined 
+                        ? `${data.aiAnalysis.likeScore}점` 
+                        : '--점'
+                      }
+                    </span>
+                    <div className="sentiment-bar">
+                      <div 
+                        className="sentiment-fill" 
+                        style={{ 
+                          height: `${data.aiAnalysis?.likeScore !== null && data.aiAnalysis?.likeScore !== undefined 
+                            ? data.aiAnalysis.likeScore 
+                            : 0}%` 
+                        }}
+                      ></div>
                     </div>
                   </div>
                 </div>
@@ -147,75 +180,54 @@ const ContentModal: React.FC<ContentModalProps> = ({
 
               {/* AI 분석 섹션 */}
               <div className="content-ai-analysis">
-                {/* AI로 분석한 당근과 채찍 - 제목과 당근/채찍이 같은 행 */}
-                <div className="carrot-stick-row">
-                  {/* 제목 섹션 */}
-                  <div className="title-section">
-                    <h3 className="ai-analysis-title">AI로 분석한 당근과 채찍</h3>
-                    <p className="ai-analysis-subtitle">
-                      좋아요수가 많은 댓글들 중 긍정 감정과 부정 감정을 분석해 정리하였습니다.
-                    </p>
-                  </div>
-                  
-                  {/* 당근과 채찍 섹션 */}
-                  <div className="analysis-sections">
-                    {/* 당근 섹션 */}
-                    <div className="carrot-section">
-                      <div className="carrot-header">
-                        <span className="carrot-emoji">🥕</span>
-                        <span className="carrot-title">당근!</span>
-                      </div>
-                      <ul className="carrot-list">
-                        {data.aiAnalysis?.carrotFeedback?.map((feedback, index) => (
-                          <li key={index}>{index + 1}. {feedback}</li>
-                        )) || (
-                          <li>인사이트가 준비중입니다...</li>
-                        )}
-                      </ul>
-                    </div>
-
-                    {/* 채찍 섹션 */}
-                    <div className="stick-section">
-                      <div className="stick-header">
-                        <span className="stick-emoji">🪒</span>
-                        <span className="stick-title">채찍!</span>
-                      </div>
-                      <ul className="stick-list">
-                        {data.aiAnalysis?.stickFeedback?.map((feedback, index) => (
-                          <li key={index}>{index + 1}. {feedback}</li>
-                        )) || (
-                          <li>인사이트가 준비중입니다...</li>
-                        )}
-                      </ul>
-                    </div>
-                  </div>
+                {/* AI가 분석한 당근과 채찍 */}
+                <div className="ai-analysis-header">
+                  <h3 className="ai-analysis-title">AI가 분석한 당근과 채찍</h3>
                 </div>
-
-                {/* 댓글 감정 분석 피드백과 호감도 수준 - 같은 선상 */}
-                <div className="bottom-analysis-grid">
-                  {/* 댓글 감정 분석 피드백 */}
-                  <div className="comment-analysis">
-                    <h4>댓글 감정 분석 피드백</h4>
-                    <ul className="analysis-feedback">
-                      {data.aiAnalysis?.sentimentFeedback?.map((feedback, index) => (
-                        <li key={index}>{feedback}</li>
+                
+                {/* 당근과 채찍 섹션 - 가로 배치 */}
+                <div className="analysis-sections-horizontal">
+                  {/* 당근 섹션 */}
+                  <div className="carrot-section">
+                    <div className="carrot-header">
+                      <span className="carrot-emoji">🥕</span>
+                      <span className="carrot-title">당근!</span>
+                    </div>
+                    <ul className="carrot-list">
+                      {data.aiAnalysis?.carrotFeedback?.map((feedback, index) => (
+                        <li key={index}>{index + 1}. {feedback}</li>
                       )) || (
                         <li>인사이트가 준비중입니다...</li>
                       )}
                     </ul>
                   </div>
 
-                  {/* 호감도 수준 */}
-                  <div className="sentiment-level">
-                    <h4>호감도 수준</h4>
-                    <div className="sentiment-display">
-                      <span className="sentiment-score">{data.aiAnalysis?.likeScore || '--'}점</span>
-                      <div className="sentiment-bar">
-                        <div className="sentiment-fill" style={{ height: `${data.aiAnalysis?.likeScore || 0}%` }}></div>
-                      </div>
+                  {/* 채찍 섹션 */}
+                  <div className="stick-section">
+                    <div className="stick-header">
+                      <span className="stick-emoji">🪒</span>
+                      <span className="stick-title">채찍!</span>
                     </div>
-                    <p className="sentiment-description">{data.aiAnalysis?.sentimentDescription || '인사이트가 준비중입니다...'}</p>
+                    <ul className="stick-list">
+                      {data.aiAnalysis?.stickFeedback?.map((feedback, index) => (
+                        <li key={index}>{index + 1}. {feedback}</li>
+                      )) || (
+                        <li>인사이트가 준비중입니다...</li>
+                      )}
+                    </ul>
                   </div>
+                </div>
+
+                {/* 댓글 감정 분석 피드백 */}
+                <div className="comment-analysis">
+                  <h4>댓글 감정 분석 피드백</h4>
+                  <ul className="analysis-feedback">
+                    {data.aiAnalysis?.sentimentFeedback?.map((feedback, index) => (
+                      <li key={index}>{feedback}</li>
+                    )) || (
+                      <li>인사이트가 준비중입니다...</li>
+                    )}
+                  </ul>
                 </div>
               </div>
 
@@ -224,9 +236,9 @@ const ContentModal: React.FC<ContentModalProps> = ({
                 <h3>나의 컨텐츠와 비슷한 컨텐츠</h3>
                 <div className="similar-content-list">
                   {data.similarContent && data.similarContent.length > 0 ? (
-                    data.similarContent.map((content) => (
+                    data.similarContent.map((content, index) => (
                       <ContentCard
-                        key={content.contentId}
+                        key={`${content.contentId}-${index}`}
                         contentId={content.contentId}
                         title={content.title}
                         description={content.description}
@@ -248,14 +260,6 @@ const ContentModal: React.FC<ContentModalProps> = ({
 
               {/* 액션 버튼 */}
               <div className="content-modal-actions">
-                <a 
-                  href={data.contentUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="content-modal-link-btn"
-                >
-                  원본 보기
-                </a>
                 <button 
                   onClick={onClose}
                   className="content-modal-close-action-btn"
