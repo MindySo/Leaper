@@ -99,58 +99,60 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
       ) : error ? (
         <div className="profile-error">{error}</div>
       ) : profileData ? (
-        <div className="profile-content">
-          <div className="profile-header">
-            <div className="profile-avatar">
-              {(profileData?.influencerProfileImageUrl || partnerProfileImage) ? (
-                <img
-                  src={profileData?.influencerProfileImageUrl || partnerProfileImage}
-                  alt={profileData?.nickname || partnerNickname}
-                />
-              ) : (
-                <div className="default-avatar">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                  </svg>
+        <>
+          <div className="profile-content">
+            <div className="profile-header">
+              <div className="profile-avatar">
+                {(profileData?.influencerProfileImageUrl || partnerProfileImage) ? (
+                  <img
+                    src={profileData?.influencerProfileImageUrl || partnerProfileImage}
+                    alt={profileData?.nickname || partnerNickname}
+                  />
+                ) : (
+                  <div className="default-avatar">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                  </div>
+                )}
+              </div>
+              <div className="profile-basic-info">
+                <h3 className="profile-name">
+                  {profileData ? profileData.nickname : partnerNickname}
+                </h3>
+                <span className="profile-type">
+                  {userType === 'advertiser' ? '인플루언서' : '광고주'}
+                </span>
+              </div>
+            </div>
+
+            {/* 한줄소개는 별도로 */}
+            {profileData && (
+              <div className="profile-bio">
+                {profileData.bio || '소개가 없습니다.'}
+              </div>
+            )}
+
+            {/* 각 정보를 독립적으로 배치 */}
+            {profileData && (
+              <>
+                <div className="info-item">
+                  <span className="label">이메일</span>
+                  <span className="value">{profileData.email}</span>
                 </div>
-              )}
-            </div>
-            <div className="profile-basic-info">
-              <h3 className="profile-name">
-                {profileData ? profileData.nickname : partnerNickname}
-              </h3>
-              <span className="profile-type">
-                {userType === 'advertiser' ? '인플루언서' : '광고주'}
-              </span>
-            </div>
+                <div className="info-item">
+                  <span className="label">성별</span>
+                  <span className="value">{profileData.gender === 'MALE' ? '남성' : '여성'}</span>
+                </div>
+                <div className="info-item">
+                  <span className="label">생년월일</span>
+                  <span className="value">{profileData.birthday}</span>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* 한줄소개는 별도로 */}
-          {profileData && (
-            <div className="profile-bio">
-              {profileData.bio || '소개가 없습니다.'}
-            </div>
-          )}
-
-          {/* 각 정보를 독립적으로 배치 */}
-          {profileData && (
-            <>
-              <div className="info-item">
-                <span className="label">이메일</span>
-                <span className="value">{profileData.email}</span>
-              </div>
-              <div className="info-item">
-                <span className="label">성별</span>
-                <span className="value">{profileData.gender === 'MALE' ? '남성' : '여성'}</span>
-              </div>
-              <div className="info-item">
-                <span className="label">생년월일</span>
-                <span className="value">{profileData.birthday}</span>
-              </div>
-            </>
-          )}
-
-          {/* 계정별 호감도 점수를 나란히 배치 */}
+          {/* 계정별 호감도 점수를 나란히 배치 - profile-content 밖으로 이동 */}
           {accountInsights.length > 0 && (
             <div className="profile-charts">
               <div className="charts-title">호감도</div>
@@ -159,16 +161,24 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
                   <div key={index} className="chart-item">
                     <CircularProgress
                       score={insight.likeScore}
-                      size={100}
-                      strokeWidth={8}
+                      size={80}
+                      strokeWidth={6}
                       label=""
+                      platform={insight.platformTypeId}
                     />
                     <div className="chart-platform">
                       {insight.platformTypeId === 'YOUTUBE' ? '유튜브' :
                        insight.platformTypeId === 'INSTAGRAM' ? '인스타그램' :
                        insight.platformTypeId === 'NAVER' ? '네이버' : insight.platformTypeId}
                     </div>
-                    <div className="chart-description">
+                    <div
+                      className="chart-description"
+                      style={{
+                        color: insight.likeScore >= 80 ? '#22c55e' :
+                               insight.likeScore >= 60 ? '#10b981' :
+                               insight.likeScore >= 40 ? '#eab308' : '#ef4444'
+                      }}
+                    >
                       {insight.likeScore >= 80 ? '매우 높음' :
                        insight.likeScore >= 60 ? '높음' :
                        insight.likeScore >= 40 ? '보통' : '낮음'}
@@ -176,10 +186,9 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
                   </div>
                 ))}
               </div>
-              <div className="charts-subtitle">AI 분석 결과</div>
-            </div>
+              </div>
           )}
-        </div>
+        </>
       ) : (
         <div className="profile-fallback">
           <div className="profile-header">
