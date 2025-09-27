@@ -4,6 +4,7 @@ import { useInfluencerSearch } from "../../hooks/search/useInfluencerSearch";
 import { useSearchFilters } from "../../hooks/search/useSearchFilters";
 import DashboardLayout from "../../components/layout/AdvertiserLayout";
 import { getCategoryCode } from "../../types/category";
+import { useEffect } from "react";
 
 export default function InfluencerSearchPage(){
   const search = useInfluencerSearch();
@@ -57,6 +58,11 @@ export default function InfluencerSearchPage(){
     console.log('필터 변경 검색 파라미터:', cleanedFilters);
     search.searchInfluencers({ ...cleanedFilters, limit: 50 });
   };
+
+  // 페이지 로드 시 전체 인플루언서 목록 자동 조회
+  useEffect(() => {
+    search.searchInfluencers({ limit: 50 });
+  }, []);
 
   return (
     <DashboardLayout>

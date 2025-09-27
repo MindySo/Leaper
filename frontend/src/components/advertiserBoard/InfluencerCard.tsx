@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import InfluencerDetailModal from './InfluencerDetailModal';
 import '../../styles/features/Advertiser/InfluencerCard.css';
 
 export type Platform = 'INSTAGRAM' | 'YOUTUBE' | 'NAVER_BLOG';
@@ -56,6 +57,7 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
   onConnect
 }) => {
   const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   console.log('InfluencerCard props:', {
     influencerId,
@@ -63,6 +65,10 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
     influencerProfileImageUrl,
     platformAccounts: platformAccounts.length
   });
+
+  const getAccountByPlatform = (platformType: Platform) => {
+    return platformAccounts.find(account => account.platformTypeId === platformType);
+  };
 
   const handleConnect = () => {
     // 연결 콜백이 있으면 실행
@@ -77,8 +83,14 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
       }
     });
   };
+
+  const handleCardClick = () => {
+    setIsModalOpen(true);
+  };
+
   return (
-    <div className="ic-card">
+    <>
+      <div className="ic-card" onClick={handleCardClick} style={{ cursor: 'pointer' }}>
       <div className="ic-left">
         <div className="ic-avatar-container">
           {influencerProfileImageUrl ? (
@@ -108,27 +120,67 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
         </div>
       </div>
 
-      <div className="ic-platforms">
-        {platformAccounts.map((account, index) => (
-          <div key={`${influencerId}-${account.platformAccountId}-${index}`} className="ic-platform">
-            <PlatformIcon platform={account.platformTypeId} />
-            <div className="ic-platform-info">
-              <div className="ic-platform-header">
-                <span className="ic-account-name">{account.accountNickname}</span>
-                <span className="ic-category">{account.categoryName}</span>
-              </div>
-              <div className="ic-platform-stats">
-                <span className="ic-followers">
-                  {account.platformTypeId === 'NAVER_BLOG' ? '이웃수' : '팔로워'} {account.totalFollowers}
-                </span>
+      {/* 인스타그램 칸 */}
+      {(() => {
+        const account = getAccountByPlatform('INSTAGRAM');
+        return account ? (
+          <div className="ic-platform-section ic-platform-instagram">
+            <div className="ic-platform">
+              <PlatformIcon platform="INSTAGRAM" />
+              <div className="ic-platform-info">
+                <div className="ic-platform-header">
+                  <span className="ic-account-name">{account.accountNickname}</span>
+                  <span className="ic-category">{account.categoryName}</span>
+                </div>
+                <div className="ic-platform-stats">
+                  <span className="ic-followers">팔로워 {account.totalFollowers}</span>
+                </div>
               </div>
             </div>
           </div>
-        ))}
+        ) : null;
+      })()}
+
+      {/* 유튜브 칸 */}
+      {(() => {
+        const account = getAccountByPlatform('YOUTUBE');
+        return account ? (
+          <div className="ic-platform-section ic-platform-youtube">
+            <div className="ic-platform">
+              <PlatformIcon platform="YOUTUBE" />
+              <div className="ic-platform-info">
+                <div className="ic-platform-header">
+                  <span className="ic-account-name">{account.accountNickname}</span>
+                  <span className="ic-category">{account.categoryName}</span>
+                </div>
+                <div className="ic-platform-stats">
+                  <span className="ic-followers">팔로워 {account.totalFollowers}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null;
+      })()}
+
+        <button
+          className="ic-connect"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleConnect();
+          }}
+        >
+          채팅
+        </button>
       </div>
 
-      <button className="ic-connect" onClick={handleConnect}>채팅</button>
-    </div>
+      <InfluencerDetailModal
+        influencerId={influencerId}
+        nickname={nickname}
+        profileImage={influencerProfileImageUrl}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
+    </>
   );
 };
 
