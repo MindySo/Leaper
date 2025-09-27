@@ -2,6 +2,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { useWebSocket } from './useWebSocket';
 import { chatApiService } from '../services/chatApi';
+import { containsProfanity } from '../utils/profanityFilter';
 import type { ChatMessage, WebSocketMessage } from '../types/chat';
 
 interface UseChatProps {
@@ -268,6 +269,29 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
       if (!content.trim()) {
         console.error('메시지 내용이 비어있습니다');
         return false;
+      }
+
+      // 욕설 필터링 체크
+      if (containsProfanity(content.trim())) {
+        // 욕설 감지 시 안내 메시지를 채팅창에 표시
+        const warningMessage: ChatMessage = {
+          messageId: `warning-${Date.now()}` as MessageId,
+          senderId: 0, // 시스템 메시지로 표시
+          userRole: 'SYSTEM' as any,
+          content: '⚠️ 부적절한 언어가 포함되어 메시지를 전송할 수 없습니다. 비즈니스 채팅에 적합한 언어를 사용해 주세요.',
+          messageType: 'TEXT',
+          fileName: null,
+          fileSize: null,
+          createdAt: new Date().toISOString(),
+          isMyMessage: false,
+        };
+
+        setMessages((prev) => {
+          const next = sortAscByCreatedAt([...(prev ?? []), warningMessage]);
+          return next;
+        });
+
+        return false; // 전송 실패로 처리
       }
 
       // 낙관적 업데이트: 메시지를 즉시 화면에 표시

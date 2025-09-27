@@ -209,6 +209,53 @@
   text-align: right;
 }
 
+/* 시스템 메시지 스타일 */
+.message-wrapper.system-message {
+  align-self: center;
+  max-width: 80%;
+  margin: 16px 0;
+}
+
+.system-message-content {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.system-message-bubble {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  border: 1px solid #dc2626;
+  border-radius: 16px;
+  padding: 12px 20px;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+  backdrop-filter: blur(10px);
+  animation: systemMessagePulse 0.5s ease-out;
+}
+
+.system-message-text {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7f1d1d;
+  text-align: center;
+  line-height: 1.4;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes systemMessagePulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 @media (max-width: 768px) {
   .message-list {
     padding: 16px;

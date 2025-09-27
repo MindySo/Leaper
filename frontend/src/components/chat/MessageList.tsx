@@ -46,6 +46,20 @@ const MessageList: React.FC<MessageListProps> = ({
 
   const renderMessage = (message: Message) => {
     const isMine = isMyMessage(message);
+    const isSystemMessage = message.senderId === 0; // 시스템 메시지 체크
+
+    // 시스템 메시지인 경우 다른 스타일로 렌더링
+    if (isSystemMessage) {
+      return (
+        <div key={message.id} className="message-wrapper system-message">
+          <div className="system-message-content">
+            <div className="system-message-bubble">
+              <p className="system-message-text">{message.content}</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div key={message.id} className={`message-wrapper ${isMine ? 'my-message' : 'partner-message'}`}>
