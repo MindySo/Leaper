@@ -85,6 +85,22 @@ const InstagramDashboard: React.FC = () => {
       new Date(a.snapshotDate).getTime() - new Date(b.snapshotDate).getTime()
     );
 
+    // 데이터가 1개인 경우 처리
+    if (sortedData.length === 1) {
+      const item = sortedData[0];
+      const x = 200; // 중앙
+      const y = 100; // 중앙
+      return {
+        points: `${x},${y}`,
+        months: [{
+          month: `${String(new Date(item.snapshotDate).getMonth() + 1).padStart(2, '0')}`,
+          x: 200
+        }],
+        maxViews: item.totalViews,
+        minViews: item.totalViews
+      };
+    }
+
     // 최대 조회수 찾기 (Y축 스케일링용)
     const maxViews = Math.max(...sortedData.map(item => item.totalViews));
     const minViews = Math.min(...sortedData.map(item => item.totalViews));
