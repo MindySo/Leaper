@@ -60,6 +60,7 @@ const ChatRoomPanel: React.FC<ChatRoomPanelProps> = ({
 
       <MessageInput
         onSendMessage={onSendMessage}
+        onSendFile={onSendFile}
       />
     </div>
   );

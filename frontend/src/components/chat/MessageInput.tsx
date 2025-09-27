@@ -27,7 +27,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !isComposing) {
       e.preventDefault();
       handleSubmit(e);
@@ -36,12 +36,19 @@ const MessageInput: React.FC<MessageInputProps> = ({
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    console.log('파일 선택됨:', file);
+    console.log('onSendFile 함수 존재 여부:', !!onSendFile);
+
     if (file && onSendFile) {
+      console.log('파일 전송 시작:', file.name, file.size, file.type);
       onSendFile(file);
       // 파일 입력 초기화
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+    } else {
+      if (!file) console.warn('파일이 선택되지 않음');
+      if (!onSendFile) console.warn('onSendFile 함수가 없음');
     }
   };
 
@@ -90,7 +97,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
             ref={textareaRef}
             value={message}
             onChange={handleInputChange}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             onCompositionStart={() => setIsComposing(true)}
             onCompositionEnd={() => setIsComposing(false)}
             placeholder="메시지를 입력하세요..."
