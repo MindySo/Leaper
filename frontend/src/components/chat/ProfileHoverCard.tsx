@@ -55,7 +55,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
       setLoading(true);
       setError(null);
 
-      // 현재 사용자가 광고주이면 상대방은 인플루언서
+      // 현재 사용자가 광고주일 때만 상대방 인플루언서 프로필 조회
       if (userType === 'advertiser') {
         console.log('인플루언서 프로필 조회 중:', partnerId);
         const profileData = await getInfluencerProfile(partnerId);
@@ -80,10 +80,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
           console.log('호감도 점수 조회 실패:', insightError);
           // 호감도 점수 조회 실패는 전체 에러로 처리하지 않음
         }
-      } else {
-        console.log('현재 사용자가 인플루언서이므로 API 호출하지 않음');
       }
-      // 현재 사용자가 인플루언서이면 상대방은 광고주 (아직 API 없음)
     } catch (err) {
       setError('프로필 정보를 불러올 수 없습니다.');
       console.error('Failed to fetch profile data:', err);
