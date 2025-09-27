@@ -40,31 +40,33 @@ const AdvertiserHeader: React.FC = () => {
         <span className="logo" onClick={() => navigate("/influencer/search")}>LEAPER</span>
       </div>
 
-      <div className="user-profile">
-        <div className="avatar-container">
-          {advertiserInfo?.companyProfileImageUrl ? (
-            <img
-              src={advertiserInfo.companyProfileImageUrl}
-              alt={advertiserInfo?.brandName ?? "사용자 아바타"}
-              className="avatar"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-                const fallback = target.nextSibling as HTMLDivElement;
-                if (fallback) fallback.style.display = 'flex';
-              }}
-            />
-          ) : null}
-          <div
-            className="avatar default-avatar"
-            style={{ display: advertiserInfo?.companyProfileImageUrl ? 'none' : 'flex' }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
+      <div className="header-right">
+        <div className="user-profile" onClick={() => navigate("/influencer/search")}>
+          <div className="avatar-container">
+            {advertiserInfo?.companyProfileImageUrl ? (
+              <img
+                src={advertiserInfo.companyProfileImageUrl}
+                alt={advertiserInfo?.brandName ?? "사용자 아바타"}
+                className="avatar"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const fallback = target.nextSibling as HTMLDivElement;
+                  if (fallback) fallback.style.display = 'flex';
+                }}
+              />
+            ) : null}
+            <div
+              className="avatar default-avatar"
+              style={{ display: advertiserInfo?.companyProfileImageUrl ? 'none' : 'flex' }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </div>
           </div>
+          <span className="username">{advertiserInfo?.brandName ?? "게스트"}</span>
         </div>
-        <span className="username">{advertiserInfo?.brandName ?? "게스트"}</span>
         {advertiserInfo && (
           <button className="logout-btn" onClick={handleLogout} title="로그아웃">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">

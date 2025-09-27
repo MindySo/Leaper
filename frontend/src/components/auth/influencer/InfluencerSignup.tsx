@@ -148,6 +148,7 @@ const InfluencerSignup = ({ onSignupSuccess, registrationToken }: InfluencerSign
                   onChange={(e) => handleInputChange('nickname', e.target.value)}
                   placeholder="Leaper 서비스에서 사용할 닉네임을 입력해주세요"
                   required={true}
+                  maxLength={8}
                 />
                 <Button
                   type="button"

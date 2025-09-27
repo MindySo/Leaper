@@ -37,7 +37,6 @@ const ChannelList: React.FC = () => {
 
   return (
     <div className="channel-list">
-      <h2 className="channel-list-title">연결된 채널</h2>
       {channelsData.map((channel, index) => (
         <div key={`${channel.platformType}-${index}`} className="channel-section">
           <div className="channel-layout">

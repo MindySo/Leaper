@@ -2,7 +2,13 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useUserInfo } from '../../../hooks/useUserInfo';
 import { useInfluencerAuth } from '../../../hooks/auth/influencer';
 import ChannelConnectModal from '../../auth/influencer/ChannelConnectModal';
+import type { InfluencerInfo } from '../../../types/auth';
 import '../../../styles/dashboard/UserProfileCard.css';
+
+// 타입 가드 함수
+const isInfluencerInfo = (user: any): user is InfluencerInfo => {
+  return user && 'nickname' in user && 'influencerProfileImageUrl' in user;
+};
 
 const UserProfileCard: React.FC = () => {
   const { userInfo, platformAccounts, isLoading, error, fetchUserInfo } = useUserInfo();
@@ -19,6 +25,7 @@ const UserProfileCard: React.FC = () => {
     gender: 'MALE' as 'MALE' | 'FEMALE',
     profileImage: null as File | null
   });
+  const [nicknameError, setNicknameError] = useState('');
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -42,7 +49,7 @@ const UserProfileCard: React.FC = () => {
 
   // 수정 모드 시작
   const handleEditStart = () => {
-    if (userInfo) {
+    if (userInfo && isInfluencerInfo(userInfo)) {
       setEditData({
         nickname: userInfo.nickname || '',
         email: userInfo.email || '',
@@ -66,10 +73,30 @@ const UserProfileCard: React.FC = () => {
       gender: 'MALE',
       profileImage: null
     });
+    setNicknameError('');
+  };
+
+  // 닉네임 변경 핸들러
+  const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setEditData(prev => ({ ...prev, nickname: value }));
+    
+    // 닉네임 길이 검증
+    if (value.length > 8) {
+      setNicknameError('닉네임은 8자 이하로 입력해주세요.');
+    } else {
+      setNicknameError('');
+    }
   };
 
   // 수정 저장
   const handleEditSave = async () => {
+    // 닉네임 길이 검증
+    if (editData.nickname.length > 8) {
+      setNicknameError('닉네임은 8자 이하로 입력해주세요.');
+      return;
+    }
+
     // null을 undefined로 변환하여 타입 호환성 확보
     const updateData = {
       ...editData,
@@ -79,6 +106,7 @@ const UserProfileCard: React.FC = () => {
     const success = await updateProfile(updateData);
     if (success) {
       setIsEditing(false);
+      setNicknameError('');
     }
   };
 
@@ -113,10 +141,10 @@ const UserProfileCard: React.FC = () => {
     );
   }
 
-  if (!userInfo) {
+  if (!userInfo || !isInfluencerInfo(userInfo)) {
     return (
       <div className="user-profile-card">
-        <div className="error">사용자 정보가 없습니다.</div>
+        <div className="error">인플루언서 정보를 불러올 수 없습니다.</div>
       </div>
     );
   }
@@ -163,12 +191,18 @@ const UserProfileCard: React.FC = () => {
           </div>
           <div className="profile-nickname">
             {isEditing ? (
-              <input
-                type="text"
-                value={editData.nickname}
-                onChange={(e) => setEditData(prev => ({ ...prev, nickname: e.target.value }))}
-                className="edit-input"
-              />
+              <div className="nickname-edit-container">
+                <input
+                  type="text"
+                  value={editData.nickname}
+                  onChange={handleNicknameChange}
+                  className="edit-input"
+                  maxLength={8}
+                />
+                {nicknameError && (
+                  <div className="nickname-error">{nicknameError}</div>
+                )}
+              </div>
             ) : (
               userInfo.nickname
             )}
@@ -263,9 +297,18 @@ const UserProfileCard: React.FC = () => {
                       </span>
                     </div>
                     <div className="account-info">
-                      <span className="account-name">
-                        {isConnected ? connectedAccount.accountNickname : '미연결'}
-                      </span>
+                      {isConnected ? (
+                        <a 
+                          href={connectedAccount.accountUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="account-link"
+                        >
+                          {connectedAccount.accountNickname}
+                        </a>
+                      ) : (
+                        <span className="account-name">미연결</span>
+                      )}
                     </div>
                   </div>
                 );

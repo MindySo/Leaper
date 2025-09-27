@@ -12,6 +12,7 @@ interface InputProps {
   id?: string;
   min?: string;
   max?: string;
+  maxLength?: number;
 }
 
 const Input = ({
@@ -24,7 +25,8 @@ const Input = ({
   className = '',
   id,
   min,
-  max
+  max,
+  maxLength
 }: InputProps) => {
   return (
     <div className={`input-group ${className}`}>
@@ -44,6 +46,7 @@ const Input = ({
         id={id}
         min={min}
         max={max}
+        maxLength={maxLength}
       />
     </div>
   );

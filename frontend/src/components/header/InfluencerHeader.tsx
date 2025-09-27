@@ -39,13 +39,15 @@ const InfluencerHeader: React.FC = () => {
         <span className="logo" onClick={() => navigate("/")}>LEAPER</span>
       </div>
 
-      <div className="user-profile">
-        <img
-          src={influencerInfo?.influencerProfileImageUrl ?? "/images/avatar.png"}
-          alt={influencerInfo?.nickname ?? "사용자 아바타"}
-          className="avatar"
-        />
-        <span className="username">{influencerInfo?.nickname ?? "게스트"}</span>
+      <div className="header-right">
+        <div className="user-profile" onClick={() => navigate("/dashboard")}>
+          <img
+            src={influencerInfo?.influencerProfileImageUrl ?? "/images/avatar.png"}
+            alt={influencerInfo?.nickname ?? "사용자 아바타"}
+            className="avatar"
+          />
+          <span className="username">{influencerInfo?.nickname ?? "게스트"}</span>
+        </div>
         {influencerInfo && (
           <button className="logout-btn" onClick={handleLogout} title="로그아웃">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
