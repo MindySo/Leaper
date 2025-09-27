@@ -1,12 +1,13 @@
 .user-profile-card {
   background: white;
   border-radius: 12px;
-  padding: 28px 30px;
+  padding: 16px 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 0;
+  margin-bottom: 8px;
   height: auto;
   display: flex;
   flex-direction: column;
+  min-height: 440px;
 }
 
 .card-header {
@@ -101,14 +102,17 @@
 .profile-content {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 16px;
+  flex: 1;
+  justify-content: space-between;
+  height: 100%;
 }
 
 .profile-top {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
 }
 
 .profile-image {
@@ -164,6 +168,7 @@
 
 .profile-bio {
   width: 100%;
+  margin: 16px 0;
 }
 
 .bio-textarea {
@@ -194,10 +199,10 @@
 .personal-info {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
   flex: 1;
   justify-content: flex-start;
-  min-height: 100px;
+  min-height: 140px;
   margin-top: 40px;
 }
 
@@ -211,7 +216,7 @@
 .info-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .info-item .label {
@@ -229,10 +234,11 @@
 
 .connected-accounts {
   flex: 1;
-  min-height: 120px;
+  min-height: 160px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  gap: 12px;
 }
 
 .connected-accounts h4 {

@@ -82,6 +82,44 @@ export interface AccountViewsData {
   snapshotDate: string;
 }
 
+export interface DailyTypeInsightData {
+  platformAccountId: number;
+  platformTypeId: string;
+  contentTypeId: string;
+  todayViews: number;
+  todayContents: number;
+  todayLikes: number;
+  monthViews: number;
+  monthContents: number;
+  monthLikes: number;
+  totalViews: number;
+  totalContents: number;
+  totalLikes: number;
+  snapshotDate: string;
+}
+
+export interface MonthlyTypeInsightData {
+  platformAccountId: number;
+  platformTypeId: string;
+  contentTypeId: string;
+  monthViews: number;
+  monthContents: number;
+  monthLikes: number;
+  totalViews: number;
+  totalContents: number;
+  totalLikes: number;
+  snapshotDate: string;
+}
+
+export interface TypeInsightResponse {
+  status: string;
+  data: {
+    dailyTypeInsights: DailyTypeInsightData[];
+    monthlyTypeInsights: MonthlyTypeInsightData[];
+  };
+  code: string | null;
+}
+
 export interface ViewsChartResponse {
   status: string;
   data: {

@@ -1,66 +1,53 @@
 .channel-views-chart {
   background: white;
   border-radius: 12px;
-  padding: 12px;
+  padding: 16px 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 8px;
   height: auto;
   display: flex;
   flex-direction: column;
+  min-height: 300px;
 }
 
 .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2px;
+  margin-bottom: 12px;
 }
 
 .chart-title {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: bold;
   color: #273240;
   margin: 0;
 }
 
-.next-button {
-  background: none;
-  border: none;
-  font-size: 16px;
-  color: #6c757d;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-}
-
-.next-button:hover {
-  background: #f8f9fa;
-}
-
 .chart-container {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 12px;
 }
 
 .chart-area {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 60px;
-  padding: 1px 0;
+  height: 300px;
+  padding: 20px 0;
+  min-width: 30px;
 }
 
 .y-label {
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-size: 9px;
+  font-size: 12px;
   color: #6c757d;
   font-weight: 500;
 }
@@ -72,29 +59,72 @@
   flex-direction: column;
 }
 
-.chart-content svg {
+.chart-svg {
   width: 100%;
-  flex: 1;
-  min-height: 0;
+  height: 300px;
 }
 
-.x-axis {
+.chart-loading {
   display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  padding: 0 15px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  gap: 12px;
 }
 
-.x-tick {
-  font-size: 10px;
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.chart-loading p {
+  font-size: 14px;
   color: #6c757d;
+  margin: 0;
+}
+
+.chart-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+.chart-error p {
+  font-size: 14px;
+  color: #dc3545;
+  margin: 0;
+}
+
+.chart-no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+.chart-no-data p {
+  font-size: 14px;
+  color: #6c757d;
+  margin: 0;
   text-align: center;
 }
 
 .chart-legend {
   display: flex;
-  gap: 12px;
+  gap: 20px;
   justify-content: center;
+  margin-top: 8px;
 }
 
 .legend-item {
@@ -104,13 +134,87 @@
 }
 
 .legend-color {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
 }
 
 .legend-item span {
-  font-size: 12px;
+  font-size: 14px;
   color: #273240;
   font-weight: 500;
+}
+
+/* 차트 타입 버튼 스타일 */
+.chart-type-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.chart-type-btn {
+  padding: 6px 12px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #6b7280;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chart-type-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.chart-type-btn.active {
+  background: #5A6ACF;
+  color: white;
+  border-color: #5A6ACF;
+}
+
+.chart-type-btn.active:hover {
+  background: #4a5bb8;
+  border-color: #4a5bb8;
+}
+
+/* 차트 제목 섹션 */
+.chart-title-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chart-navigation {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-btn {
+  padding: 4px 8px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #6b7280;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.nav-btn.active {
+  background: #10b981;
+  color: white;
+  border-color: #10b981;
+}
+
+.nav-btn.active:hover {
+  background: #059669;
+  border-color: #059669;
 }
