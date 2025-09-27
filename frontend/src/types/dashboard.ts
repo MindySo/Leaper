@@ -83,12 +83,12 @@ export interface AccountViewsData {
 }
 
 export interface ViewsChartResponse {
-  success: boolean;
+  status: string;
   data: {
     dailyAccountViews: AccountViewsData[];
     monthlyAccountViews: AccountViewsData[];
   };
-  code: null;
+  code: string | null;
 }
 
 // 컴포넌트 Props 인터페이스들
