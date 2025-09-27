@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelBasicData } from '../../hooks/useChannelBasicData';
+import { useViewsChart } from '../../hooks/useViewsChart';
 import { CONTENT_TYPE_LABELS } from '../../utils/contentTypeUtils';
-import { getAccountViewsChart } from '../../api/channel/channel';
 import type { AccountViewsData } from '../../types/dashboard';
 import '../../styles/dashboard/InstagramDashboard.css';
 import PopularContentWithTrends from './PopularContentWithTrends';
@@ -13,46 +13,24 @@ const InstagramDashboard: React.FC = () => {
   const { channelsData, getPostsByPlatform } = useChannelBasicData(platformAccounts);
   const instagramPosts = getPostsByPlatform('INSTAGRAM');
   
-  // 조회수 차트 데이터 상태
-  const [monthlyViewsData, setMonthlyViewsData] = useState<AccountViewsData[]>([]);
-  const [isChartLoading, setIsChartLoading] = useState(false);
+  // 인스타그램 계정 및 데이터
+  const instagramAccount = platformAccounts.find(
+    account => account.platformTypeId === 'INSTAGRAM'
+  );
+  
+  // 조회수 차트 데이터 훅 사용
+  const { monthlyViewsData, dailyViewsData, isLoading: isChartLoading, error: chartError } = useViewsChart({
+    platformAccountId: instagramAccount?.platformAccountId,
+    autoFetch: !!instagramAccount?.platformAccountId
+  });
 
   useEffect(() => {
     fetchUserInfo();
   }, [fetchUserInfo]);
 
-  // 인스타그램 계정 및 데이터
-  const instagramAccount = platformAccounts.find(
-    account => account.platformTypeId === 'INSTAGRAM'
-  );
   const instagramData = channelsData.find(
     channel => channel.platformType === 'INSTAGRAM'
   );
-
-  // 조회수 차트 데이터 가져오기
-  useEffect(() => {
-    const fetchViewsChartData = async () => {
-      if (!instagramAccount?.platformAccountId) return;
-      
-      try {
-        setIsChartLoading(true);
-        const response = await getAccountViewsChart(instagramAccount.platformAccountId);
-        
-        if (response.status === 'SUCCESS' && response.data?.monthlyAccountViews) {
-          setMonthlyViewsData(response.data.monthlyAccountViews);
-        } else {
-          console.error('조회수 차트 데이터 조회 실패:', response);
-        }
-      } catch (error) {
-        console.error('조회수 차트 API 오류:', error);
-        setMonthlyViewsData([]);
-      } finally {
-        setIsChartLoading(false);
-      }
-    };
-
-    fetchViewsChartData();
-  }, [instagramAccount?.platformAccountId]);
 
   // 상수 정의 (컴포넌트 외부로 이동 가능)
   const CHART_COLORS = ['#8B5FBF', '#A78BFA', '#C4B5FD', '#DDD6FE', '#F3E8FF'];

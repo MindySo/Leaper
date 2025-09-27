@@ -34,8 +34,8 @@ const ConnectedAccountsCard: React.FC = () => {
 
 
     const platformColors = {
-      'YOUTUBE': '#EE3E37',
-      'INSTAGRAM': '#6C4FE5',
+      'YOUTUBE': '#FF2E31',
+      'INSTAGRAM': '#C13584',
       'NAVER': '#03C75A'
     };
 

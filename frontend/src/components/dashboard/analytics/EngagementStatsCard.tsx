@@ -76,9 +76,9 @@ const EngagementStatsCard: React.FC = () => {
           // 플랫폼별 색상 설정
           const getBarColor = (platformType: string) => {
             switch (platformType) {
-              case 'YOUTUBE': return '#53BBD9';
-              case 'INSTAGRAM': return '#53BBD9';
-              case 'NAVER': return '#53BBD9';
+              case 'YOUTUBE': return '#FF6EAA';
+              case 'INSTAGRAM': return '#FF6EAA';
+              case 'NAVER': return '#FF6EAA';
               default: return '#6C757D';
             }
           };
