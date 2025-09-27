@@ -4,21 +4,23 @@ import { useSearchBar } from '../../hooks/search/useSearchBar';
 import { useSearchFilters } from '../../hooks/search/useSearchFilters';
 import { CATEGORIES } from '../../types/category';
 
-type ActiveSection = null | 'keyword' | 'platform' | 'size' | 'category';
+type ActiveSection = null | 'keyword' | 'platform' | 'size' | 'ad' | 'category';
 
 interface UnifiedSearchBarProps {
   onSearch: (keyword: string) => void;
   onFilterChange: () => void;
+  filters: ReturnType<typeof useSearchFilters>;
 }
 
-export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSearchBarProps) {
+export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: UnifiedSearchBarProps) {
   const [activeSection, setActiveSection] = useState<ActiveSection>(null);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const { keyword, updateKeyword } = useSearchBar();
-  const filters = useSearchFilters();
 
   const handleSearch = () => {
+    console.log('키워드 검색:', keyword);
+    console.log('현재 필터 상태:', filters.selectedFilters);
     onSearch(keyword);
     setActiveSection(null);
   };
@@ -44,8 +46,13 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
     };
   }, []);
 
-  const getDisplayText = (section: 'platform' | 'size' | 'category') => {
-    const value = filters.getFilterValue(section === 'size' ? 'minFollowers' : section === 'platform' ? 'platform' : 'category');
+  const getDisplayText = (section: 'platform' | 'size' | 'ad' | 'category') => {
+    const value = filters.getFilterValue(
+      section === 'size' ? 'minFollowers' :
+      section === 'platform' ? 'platform' :
+      section === 'ad' ? 'contentType' :
+      'category'
+    );
 
     if (section === 'platform') {
       const platformMap: Record<string, string> = {
@@ -69,6 +76,15 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
       return '규모';
     }
 
+    if (section === 'ad') {
+      const adMap: Record<string, string> = {
+        'VIDEO_LONG': '영상',
+        'VIDEO_SHORT': '짧은영상',
+        'POST': '게시물'
+      };
+      return value ? adMap[value as string] || value : '광고형태';
+    }
+
     if (section === 'category') {
       return value || '카테고리';
     }
@@ -78,8 +94,8 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
 
   const resetFilters = () => {
     filters.clearAllFilters();
-    onFilterChange();
     setActiveSection(null);
+    onFilterChange();
   };
 
   return (
@@ -125,6 +141,17 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
 
           <div className="usb__divider"></div>
 
+          {/* 광고형태 섹션 */}
+          <div
+            className={`usb__section ${activeSection === 'ad' ? 'usb__section--active' : ''}`}
+            onClick={() => setActiveSection(activeSection === 'ad' ? null : 'ad')}
+          >
+            <div className="usb__section-label">광고형태</div>
+            <div className="usb__section-value">{getDisplayText('ad')}</div>
+          </div>
+
+          <div className="usb__divider"></div>
+
           {/* 카테고리 섹션 */}
           <div
             className={`usb__section ${activeSection === 'category' ? 'usb__section--active' : ''}`}
@@ -166,6 +193,8 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
                       } else {
                         filters.updateFilter('platform', platform.value);
                       }
+                      console.log('플랫폼 필터 변경:', platform.value);
+                      setActiveSection(null);
                       onFilterChange();
                     }}
                   >
@@ -195,6 +224,7 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
                       className={`usb__option ${filters.getFilterValue('minFollowers') === count ? 'usb__option--active' : ''}`}
                       onClick={() => {
                         filters.updateFilter('minFollowers', count);
+                        setActiveSection(null);
                         onFilterChange();
                       }}
                     >
@@ -202,6 +232,35 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
                     </button>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'ad' && (
+            <div className="usb__panel-content">
+              <div className="usb__panel-title">광고형태 선택</div>
+              <div className="usb__options">
+                {[
+                  { name: '영상', value: 'VIDEO_LONG' },
+                  { name: '짧은영상(숏츠·릴스·클립)', value: 'VIDEO_SHORT' },
+                  { name: '게시물(카드)', value: 'POST' }
+                ].map((ad) => (
+                  <button
+                    key={ad.value}
+                    className={`usb__option ${filters.getFilterValue('contentType') === ad.value ? 'usb__option--active' : ''}`}
+                    onClick={() => {
+                      if (filters.getFilterValue('contentType') === ad.value) {
+                        filters.removeFilter('contentType');
+                      } else {
+                        filters.updateFilter('contentType', ad.value);
+                      }
+                      setActiveSection(null);
+                      onFilterChange();
+                    }}
+                  >
+                    {ad.name}
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -220,6 +279,7 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange }: UnifiedSe
                       } else {
                         filters.updateFilter('category', category.name);
                       }
+                      setActiveSection(null);
                       onFilterChange();
                     }}
                   >

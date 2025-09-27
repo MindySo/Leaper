@@ -8,6 +8,8 @@ export interface SearchParams {
   contentType?: string;
   minFollowers?: number;
   maxFollowers?: number;
+  limit?: number;
+  offset?: number;
 }
 
 export interface InfluencerData {
@@ -37,11 +39,17 @@ export function useInfluencerSearch() {
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [lastSearchParams, setLastSearchParams] = useState<SearchParams | null>(null);
 
-  const searchInfluencers = async (searchParams: SearchParams) => {
+  const searchInfluencers = async (searchParams: SearchParams, append = false) => {
     setLoading(true);
     setHasSearched(true);
     setError(null);
+
+    if (!append) {
+      setLastSearchParams(searchParams);
+    }
 
     try {
       // localStorage에서 토큰 확인
@@ -52,15 +60,17 @@ export function useInfluencerSearch() {
 
       console.log('검색 파라미터:', searchParams);
 
-      // API 형식에 맞게 파라미터 변환 (빈 객체면 전체 조회)
-      const apiParams = Object.keys(searchParams).length === 0 ? {} : {
-        keyword: searchParams.keyword,
-        platform: searchParams.platform,
-        category: searchParams.category,
-        contentType: searchParams.contentType,
-        minFollowers: searchParams.minFollowers,
-        maxFollowers: searchParams.maxFollowers
-      };
+      // API 형식에 맞게 파라미터 변환 (undefined 값 제거)
+      const apiParams: Record<string, any> = {};
+
+      if (searchParams.keyword) apiParams.keyword = searchParams.keyword;
+      if (searchParams.platform) apiParams.platform = searchParams.platform;
+      if (searchParams.category) apiParams.category = searchParams.category;
+      if (searchParams.contentType) apiParams.contentType = searchParams.contentType;
+      if (searchParams.minFollowers) apiParams.minFollowers = searchParams.minFollowers;
+      if (searchParams.maxFollowers) apiParams.maxFollowers = searchParams.maxFollowers;
+      if (searchParams.limit) apiParams.limit = searchParams.limit;
+      if (searchParams.offset) apiParams.offset = searchParams.offset;
 
       console.log('변환된 API 파라미터:', apiParams);
 
@@ -92,7 +102,15 @@ export function useInfluencerSearch() {
         console.log(`인플루언서 중복 제거: ${data.data.influencers.length} → ${uniqueInfluencers.length}`);
       }
 
-      setInfluencers(uniqueInfluencers);
+      if (append) {
+        setInfluencers(prev => [...prev, ...uniqueInfluencers]);
+      } else {
+        setInfluencers(uniqueInfluencers);
+      }
+
+      // 더 로드할 수 있는지 확인 (받은 결과가 요청한 limit보다 적으면 더 없음)
+      const limit = searchParams.limit || 50;
+      setHasMore(uniqueInfluencers.length >= limit);
     } catch (err) {
       console.error('검색 실패:', err);
       setError(err instanceof Error ? err.message : '검색 중 오류가 발생했습니다.');
@@ -102,10 +120,24 @@ export function useInfluencerSearch() {
     }
   };
 
+  const loadMore = async () => {
+    if (!lastSearchParams || !hasMore || loading) return;
+
+    const currentOffset = influencers.length;
+    const loadMoreParams = {
+      ...lastSearchParams,
+      offset: currentOffset
+    };
+
+    await searchInfluencers(loadMoreParams, true);
+  };
+
   const resetSearch = () => {
     setInfluencers([]);
     setHasSearched(false);
     setError(null);
+    setHasMore(false);
+    setLastSearchParams(null);
   };
 
   return {
@@ -113,7 +145,9 @@ export function useInfluencerSearch() {
     loading,
     hasSearched,
     error,
+    hasMore,
     searchInfluencers,
+    loadMore,
     resetSearch
   };
 }
