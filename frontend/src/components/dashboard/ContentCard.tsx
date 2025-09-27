@@ -40,7 +40,7 @@ const ContentCard: React.FC<ContentCardProps> = ({
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
-    }).replace(/\./g, '/').replace(/\s/g, '');
+    }).replace(/\./g, '/').replace(/\s/g, '').replace(/\/$/, '');
   };
 
 

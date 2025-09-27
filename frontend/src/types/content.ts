@@ -27,7 +27,7 @@ export interface ContentModalData {
     carrotFeedback: string[];
     stickFeedback: string[];
     sentimentFeedback: string[];
-    likeScore: number;
+    likeScore: number | null;
     sentimentDescription: string;
   };
   // 유사 컨텐츠 데이터
