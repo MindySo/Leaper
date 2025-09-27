@@ -12,6 +12,8 @@ import ChatPage from './pages/influencer/ChatPage'
 import AdvertiserChatPage from './pages/advertiser/ChatPage'
 import { ProtectedRoute } from './components/common'
 import InfluencerSearchPage from './pages/advertiser/InfluencerSearchPage'
+import PrivacyPolicyPage from './pages/legal/PrivacyPolicyPage'
+import TermsOfServicePage from './pages/legal/TermsOfServicePage'
 
 
 function App() {
@@ -25,6 +27,8 @@ function App() {
           <Route path="/advertiser/login" element={<AdvertiserLoginPage />} />
           <Route path="/advertiser/signup" element={<AdvertiserSignupPage />} />
           <Route path="/auth/callback" element={<AuthCallBack />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
           
           {/* 보호된 라우트 (토큰 필요) */}
           <Route path="/dashboard" element={
