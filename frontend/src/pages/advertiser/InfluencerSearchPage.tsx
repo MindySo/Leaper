@@ -1,5 +1,4 @@
-import SearchBarUI from "../../components/advertiserBoard/SearchBarUI";
-import FilterChipsUI from "../../components/advertiserBoard/FilterChipsUI";
+import UnifiedSearchBar from "../../components/advertiserBoard/UnifiedSearchBar";
 import InfluencerList from "../../components/advertiserBoard/InfluencerList"
 import { useInfluencerSearch } from "../../hooks/search/useInfluencerSearch";
 import { useSearchFilters } from "../../hooks/search/useSearchFilters";
@@ -45,9 +44,8 @@ export default function InfluencerSearchPage(){
   return (
     <DashboardLayout>
     <div style={{padding:'24px'}}>
-      <SearchBarUI onSearch={handleSearch} />
-      <FilterChipsUI
-        filters={filters}
+      <UnifiedSearchBar
+        onSearch={handleSearch}
         onFilterChange={handleFilterChange}
       />
       <InfluencerList search={search} />
