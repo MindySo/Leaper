@@ -107,9 +107,9 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
           ) : error ? (
             <div className="influencer-modal-error">{error}</div>
           ) : profileData ? (
-            <div className="profile-content">
-              <div className="profile-header">
-                <div className="profile-avatar">
+            <div className="modal-profile-content">
+              <div className="modal-profile-header">
+                <div className="modal-profile-avatar">
                   {(profileData?.influencerProfileImageUrl || profileImage) ? (
                     <img
                       src={profileData?.influencerProfileImageUrl || profileImage}
@@ -123,16 +123,16 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
                     </div>
                   )}
                 </div>
-                <div className="profile-basic-info">
-                  <h3 className="profile-name">
+                <div className="modal-profile-basic-info">
+                  <h3 className="modal-profile-name">
                     {profileData ? profileData.nickname : nickname}
                   </h3>
-                  <span className="profile-type">인플루언서</span>
+                  <span className="modal-profile-type">인플루언서</span>
                 </div>
               </div>
 
               {profileData && (
-                <div className="profile-bio">
+                <div className="modal-profile-bio">
                   {profileData.bio || '소개가 없습니다.'}
                 </div>
               )}
@@ -167,6 +167,7 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
                       size={60}
                       strokeWidth={6}
                       label=""
+                      platform={insight.platformTypeId}
                     />
                     <div className="insight-score-text">
                       {insight.likeScore}점
@@ -183,8 +184,8 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
             </div>
           ) : (
             <div className="profile-fallback">
-              <div className="profile-header">
-                <div className="profile-avatar">
+              <div className="modal-profile-header">
+                <div className="modal-profile-avatar">
                   {profileImage ? (
                     <img src={profileImage} alt={nickname} />
                   ) : (
@@ -195,9 +196,9 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
                     </div>
                   )}
                 </div>
-                <div className="profile-basic-info">
-                  <h3 className="profile-name">{nickname}</h3>
-                  <span className="profile-type">인플루언서</span>
+                <div className="modal-profile-basic-info">
+                  <h3 className="modal-profile-name">{nickname}</h3>
+                  <span className="modal-profile-type">인플루언서</span>
                 </div>
               </div>
             </div>
