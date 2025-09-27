@@ -13,6 +13,11 @@ interface ProfileHoverCardProps {
   isVisible: boolean;
 }
 
+interface AccountInsight {
+  platformTypeId: string;
+  likeScore: number;
+}
+
 const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
   partnerNickname,
   partnerProfileImage,
@@ -21,7 +26,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
   isVisible
 }) => {
   const [profileData, setProfileData] = useState<InfluencerInfo | null>(null);
-  const [favorabilityScore, setFavorabilityScore] = useState<number | null>(null);
+  const [accountInsights, setAccountInsights] = useState<AccountInsight[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +39,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
   // partnerId가 바뀔 때마다 데이터 초기화
   useEffect(() => {
     setProfileData(null);
-    setFavorabilityScore(null);
+    setAccountInsights([]);
     setError(null);
   }, [partnerId]);
 
@@ -57,17 +62,19 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
         console.log('조회된 프로필 데이터:', profileData);
         setProfileData(profileData);
 
-        // 호감도 점수 가져오기
+        // 계정별 호감도 점수 가져오기
         try {
           console.log('호감도 점수 조회 중:', partnerId);
           const insightResponse = await getDailyAccountInsight(partnerId);
           console.log('조회된 인사이트 데이터:', insightResponse);
 
           if (insightResponse.status === 'SUCCESS' && insightResponse.data.length > 0) {
-            // 여러 플랫폼이 있을 경우 평균 likeScore 계산
-            const totalScore = insightResponse.data.reduce((sum: number, account: any) => sum + (account.likeScore || 0), 0);
-            const averageScore = Math.round(totalScore / insightResponse.data.length);
-            setFavorabilityScore(averageScore);
+            // 각 계정별 호감도 점수 저장
+            const insights: AccountInsight[] = insightResponse.data.map((account: any) => ({
+              platformTypeId: account.platformTypeId || account.platformType || '알 수 없음',
+              likeScore: account.likeScore || 0
+            }));
+            setAccountInsights(insights);
           }
         } catch (insightError) {
           console.log('호감도 점수 조회 실패:', insightError);
@@ -145,22 +152,33 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
             </>
           )}
 
-          {/* 호감도 점수를 오른쪽에 독립적으로 배치 */}
-          {favorabilityScore !== null && (
-            <div className="profile-chart">
-              <div className="chart-title">호감도</div>
-              <CircularProgress
-                score={favorabilityScore}
-                size={130}
-                strokeWidth={10}
-                label=""
-              />
-              <div className="chart-description">
-                {favorabilityScore >= 80 ? '매우 높음' :
-                 favorabilityScore >= 60 ? '높음' :
-                 favorabilityScore >= 40 ? '보통' : '낮음'}
+          {/* 계정별 호감도 점수를 나란히 배치 */}
+          {accountInsights.length > 0 && (
+            <div className="profile-charts">
+              <div className="charts-title">호감도</div>
+              <div className="charts-container">
+                {accountInsights.map((insight, index) => (
+                  <div key={index} className="chart-item">
+                    <CircularProgress
+                      score={insight.likeScore}
+                      size={100}
+                      strokeWidth={8}
+                      label=""
+                    />
+                    <div className="chart-platform">
+                      {insight.platformTypeId === 'YOUTUBE' ? '유튜브' :
+                       insight.platformTypeId === 'INSTAGRAM' ? '인스타그램' :
+                       insight.platformTypeId === 'NAVER' ? '네이버' : insight.platformTypeId}
+                    </div>
+                    <div className="chart-description">
+                      {insight.likeScore >= 80 ? '매우 높음' :
+                       insight.likeScore >= 60 ? '높음' :
+                       insight.likeScore >= 40 ? '보통' : '낮음'}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="chart-subtitle">AI 분석 결과</div>
+              <div className="charts-subtitle">AI 분석 결과</div>
             </div>
           )}
         </div>
