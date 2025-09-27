@@ -1,6 +1,6 @@
 import React from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
-import { useChannelData } from '../../hooks/useChannelData';
+import { useChannelPopularData } from '../../hooks/useChannelPopularData';
 import ContentCard from './ContentCard';
 import '../../styles/dashboard/AllContent.css';
 
@@ -10,7 +10,7 @@ interface MyPopularContentProps {
 
 const MyPopularContent: React.FC<MyPopularContentProps> = ({ platformType = 'INSTAGRAM' }) => {
   const { platformAccounts } = useUserInfo();
-  const { getPopularContentByPlatform, isLoading } = useChannelData(platformAccounts);
+  const { getPopularContentByPlatform, isLoading } = useChannelPopularData(platformAccounts);
   const allPopularContents = getPopularContentByPlatform(platformType);
   const popularContents = allPopularContents.slice(0, 4); // 최대 4개만 표시
 

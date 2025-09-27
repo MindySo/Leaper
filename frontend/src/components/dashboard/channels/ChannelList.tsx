@@ -1,12 +1,13 @@
 import React from 'react';
-import { useUserInfo, useChannelData } from '../../../hooks';
+import { useUserInfo } from '../../../hooks/useUserInfo';
+import { useChannelBasicData } from '../../../hooks/useChannelBasicData';
 import ChannelBasicInfo from './ChannelBasicInfo';
 import RecentPosts from './RecentPosts';
 import '../../../styles/dashboard/ChannelList.css';
 
 const ChannelList: React.FC = () => {
   const { platformAccounts } = useUserInfo();
-  const { channelsData, isLoading, error } = useChannelData(platformAccounts);
+  const { channelsData, isLoading, error } = useChannelBasicData(platformAccounts);
 
   if (isLoading) {
     return (

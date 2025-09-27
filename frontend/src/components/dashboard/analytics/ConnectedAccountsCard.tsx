@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useUserInfo, useChannelData } from '../../../hooks';
+import { useUserInfo } from '../../../hooks/useUserInfo';
+import { useChannelBasicData } from '../../../hooks/useChannelBasicData';
 import '../../../styles/dashboard/ConnectedAccountsCard.css';
 
 interface AccountData {
@@ -11,7 +12,7 @@ interface AccountData {
 
 const ConnectedAccountsCard: React.FC = () => {
   const { platformAccounts } = useUserInfo();
-  const { channelsData, isLoading } = useChannelData(platformAccounts);
+  const { channelsData, isLoading } = useChannelBasicData(platformAccounts);
   const [isAnimated, setIsAnimated] = useState(false);
 
   // 애니메이션 트리거

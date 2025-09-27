@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
-import { useChannelData } from '../../hooks/useChannelData';
+import { useChannelBasicData } from '../../hooks/useChannelBasicData';
 import { CONTENT_TYPE_LABELS } from '../../utils/contentTypeUtils';
 import { getAccountViewsChart } from '../../api/channel/channel';
 import type { AccountViewsData } from '../../types/dashboard';
@@ -10,7 +10,7 @@ import AllContent from './AllContent';
 
 const YouTubeDashboard: React.FC = () => {
   const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
-  const { channelsData, getPostsByPlatform } = useChannelData(platformAccounts);
+  const { channelsData, getPostsByPlatform } = useChannelBasicData(platformAccounts);
   const youtubePosts = getPostsByPlatform('YOUTUBE');
   
   // 조회수 차트 데이터 상태
