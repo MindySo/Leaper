@@ -98,11 +98,14 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
               const filteredPrev = prev.filter(msg => {
                 // 임시 메시지 ID 패턴 체크
                 const isTempMsg = msg.messageId.toString().startsWith('temp-');
-                // 같은 내용의 내 메시지인지 체크
+
+                // 파일/이미지 메시지의 경우 fileName으로도 비교
                 const isSameContent = msg.senderId === newMsg.senderId &&
                                     msg.userRole === newMsg.userRole &&
-                                    msg.content === newMsg.content &&
-                                    msg.messageType === newMsg.messageType;
+                                    msg.messageType === newMsg.messageType &&
+                                    (msg.messageType === 'TEXT' ?
+                                      msg.content === newMsg.content :
+                                      msg.fileName === newMsg.fileName);
 
                 // 임시 메시지이면서 같은 내용이면 제거
                 return !(isTempMsg && isSameContent);
@@ -338,6 +341,25 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   const sendFileMessage = useCallback(
     async (file: File, messageType: 'IMAGE' | 'FILE'): Promise<boolean> => {
       if (!currentChatRoomId) return false;
+
+      // 낙관적 업데이트: 파일을 즉시 화면에 표시
+      const optimisticMessage: ChatMessage = {
+        messageId: `temp-file-${Date.now()}` as MessageId,
+        senderId: userId,
+        userRole,
+        content: messageType === 'IMAGE' ? URL.createObjectURL(file) : '', // 이미지는 미리보기 URL
+        messageType,
+        fileName: file.name,
+        fileSize: file.size,
+        createdAt: new Date().toISOString(),
+        isMyMessage: true,
+      };
+
+      setMessages((prev) => {
+        const next = sortAscByCreatedAt([...(prev ?? []), optimisticMessage]);
+        return next;
+      });
+
       try {
         const ok = await chatApiService.sendFileMessage(
           currentChatRoomId,
@@ -349,6 +371,10 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
         return !!ok;
       } catch (e) {
         console.error('파일 전송 실패:', e);
+        // 전송 실패 시 낙관적 메시지 제거
+        setMessages((prev) =>
+          prev.filter(msg => msg.messageId !== optimisticMessage.messageId)
+        );
         return false;
       }
     },
