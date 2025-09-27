@@ -179,13 +179,27 @@ const UserProfileCard: React.FC = () => {
       <div className="profile-content">
         <div className="profile-top">
           <div className="profile-image" onClick={handleProfileImageClick}>
-            <img 
+            <img
               src={
-                editData.profileImage 
+                editData.profileImage
                   ? URL.createObjectURL(editData.profileImage)
                   : userInfo.influencerProfileImageUrl || "/images/avatar.png"
-              } 
-              alt="프로필" 
+              }
+              alt="프로필"
+              onError={async (e) => {
+                // presigned URL 만료로 인한 에러인지 확인
+                if (e.currentTarget.src === userInfo.influencerProfileImageUrl) {
+                  // 일단 기본 이미지로 대체
+                  e.currentTarget.src = "/images/avatar.png";
+
+                  // 새로운 프로필 정보 가져오기 (forceRefresh = true)
+                  try {
+                    await fetchUserInfo(true);
+                  } catch (error) {
+                    console.log('프로필 갱신 실패:', error);
+                  }
+                }
+              }}
             />
             {isEditing && <div className="camera-icon">📷</div>}
           </div>
