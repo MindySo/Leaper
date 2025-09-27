@@ -91,8 +91,23 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
               createdAt: message.createdAt || new Date().toISOString(), // 백엔드에서 안보내면 현재 시간 사용
               isMyMessage: toMyFlag(message.senderId, message.userRole),
             };
+
             setMessages((prev) => {
-              const next = sortAscByCreatedAt([...(prev ?? []), newMsg]);
+              // 중복 메시지 체크 (내가 보낸 메시지의 경우 임시 메시지 제거)
+              const filteredPrev = prev.filter(msg => {
+                // 임시 메시지 ID 패턴 체크
+                const isTempMsg = msg.messageId.toString().startsWith('temp-');
+                // 같은 내용의 내 메시지인지 체크
+                const isSameContent = msg.senderId === newMsg.senderId &&
+                                    msg.userRole === newMsg.userRole &&
+                                    msg.content === newMsg.content &&
+                                    msg.messageType === newMsg.messageType;
+
+                // 임시 메시지이면서 같은 내용이면 제거
+                return !(isTempMsg && isSameContent);
+              });
+
+              const next = sortAscByCreatedAt([...filteredPrev, newMsg]);
               oldestMessageIdRef.current = (next[0]?.messageId as MessageId) ?? null;
               return next;
             });
@@ -255,6 +270,24 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
         return false;
       }
 
+      // 낙관적 업데이트: 메시지를 즉시 화면에 표시
+      const optimisticMessage: ChatMessage = {
+        messageId: `temp-${Date.now()}` as MessageId,
+        senderId: userId,
+        userRole,
+        content: content.trim(),
+        messageType: 'TEXT',
+        fileName: null,
+        fileSize: null,
+        createdAt: new Date().toISOString(),
+        isMyMessage: true,
+      };
+
+      setMessages((prev) => {
+        const next = sortAscByCreatedAt([...(prev ?? []), optimisticMessage]);
+        return next;
+      });
+
       try {
         const requestData = {
           senderId: userId,
@@ -267,6 +300,10 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
         return !!ok;
       } catch (e) {
         console.error('메시지 전송 실패:', e);
+        // 전송 실패 시 낙관적 메시지 제거
+        setMessages((prev) =>
+          prev.filter(msg => msg.messageId !== optimisticMessage.messageId)
+        );
         return false;
       }
     },
