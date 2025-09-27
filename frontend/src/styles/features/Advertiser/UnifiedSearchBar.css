@@ -1,0 +1,319 @@
+/* 에어비앤비 스타일 통합 검색바 */
+.usb {
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.usb__container {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.usb__container:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+/* 섹션들 */
+.usb__sections {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.usb__section {
+  flex: 1;
+  padding: 10px 16px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.2s ease;
+  border-radius: 20px;
+  margin: 2px;
+}
+
+.usb__section:hover {
+  background-color: #f7f7f7;
+}
+
+.usb__section--active {
+  background-color: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.usb__section:first-child {
+  flex: 2; /* 키워드 섹션을 더 넓게 */
+}
+
+.usb__section-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 1px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.usb__section-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #717171;
+  background: transparent;
+  font-weight: 400;
+}
+
+.usb__section-input::placeholder {
+  color: #717171;
+}
+
+.usb__section-value {
+  font-size: 14px;
+  color: #717171;
+  font-weight: 400;
+  min-height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.usb__section-value:empty::before {
+  content: attr(data-placeholder);
+  color: #b0b0b0;
+}
+
+/* 구분선 */
+.usb__divider {
+  width: 1px;
+  height: 24px;
+  background-color: #ddd;
+  margin: 0 0px;
+}
+
+/* 검색 버튼 */
+.usb__search-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #A855F7 100%);
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px;
+  transition: transform 0.1s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.usb__search-btn:hover {
+  transform: scale(1.04);
+}
+
+.usb__search-btn:active {
+  transform: scale(0.96);
+}
+
+/* 필터 패널 */
+.usb__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 200px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15), 0 3px 8px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  overflow: hidden;
+  animation: panelSlideUp 0.2s ease-out;
+}
+
+@keyframes panelSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.usb__panel-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #f7f7f7;
+  border-radius: 50%;
+  font-size: 18px;
+  color: #717171;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.usb__panel-close:hover {
+  background: #e7e7e7;
+  color: #484848;
+}
+
+.usb__panel-content {
+  padding: 32px;
+  padding-right: 70px; /* 닫기 버튼 공간 확보 */
+}
+
+.usb__panel-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 24px;
+}
+
+.usb__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.usb__option {
+  padding: 16px 20px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  color: #484848;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  font-weight: 400;
+}
+
+.usb__option:hover {
+  border-color: #222;
+  background: #f7f7f7;
+}
+
+.usb__option--active {
+  border-color: #222;
+  background: #f7f7f7;
+  color: #222;
+  font-weight: 600;
+}
+
+.usb__panel-header {
+  padding: 20px 32px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.usb__reset-btn {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #f8f9fa;
+  color: #666;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.usb__reset-btn:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .usb__container {
+    border-radius: 20px;
+  }
+
+  .usb__section {
+    padding: 12px 16px;
+  }
+
+  .usb__section-label {
+    font-size: 11px;
+  }
+
+  .usb__section-input,
+  .usb__section-value {
+    font-size: 13px;
+  }
+
+  .usb__search-btn {
+    width: 40px;
+    height: 40px;
+    margin: 4px;
+  }
+
+  .usb__panel {
+    border-radius: 20px;
+  }
+
+  .usb__panel-content {
+    padding: 24px 20px;
+    padding-right: 60px;
+  }
+
+  .usb__panel-title {
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+
+  .usb__options {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .usb__option {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .usb__sections {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .usb__section {
+    flex: none;
+    padding: 12px 20px;
+  }
+
+  .usb__section:first-child {
+    flex: none;
+  }
+
+  .usb__divider {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+  }
+
+  .usb__container {
+    flex-direction: column;
+    border-radius: 16px;
+  }
+
+  .usb__search-btn {
+    align-self: center;
+    margin: 10px;
+  }
+}

@@ -7,10 +7,23 @@ interface InfluencerListProps {
 }
 
 export default function InfluencerList({ search }: InfluencerListProps) {
-  const { influencers, loading, hasSearched, error } = search;
+  const { influencers, loading, hasSearched, error, hasMore, loadMore } = search;
 
   if (!hasSearched) {
     return <div className="il-list"></div>;
+  }
+
+  if (loading) {
+    return (
+      <div className="il-message-container">
+        <div className="il-message">
+          <div className="il-loading">
+            <div className="il-loading-spinner"></div>
+            인플루언서 검색 중...
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -30,6 +43,23 @@ export default function InfluencerList({ search }: InfluencerListProps) {
           <InfluencerCard key={influencer.influencerId} {...influencer} />
         ))}
       </div>
+      {hasMore && !loading && (
+        <div className="il-load-more-container">
+          <button className="il-load-more-btn" onClick={loadMore}>
+            더 많은 인플루언서 보기
+          </button>
+        </div>
+      )}
+      {loading && influencers.length > 0 && (
+        <div className="il-message-container">
+          <div className="il-message">
+            <div className="il-loading">
+              <div className="il-loading-spinner"></div>
+              추가 인플루언서 로딩 중...
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
