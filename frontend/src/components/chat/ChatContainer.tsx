@@ -232,8 +232,21 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
   };
 
   const handleSendFile = async (file: File) => {
+    console.log('ChatContainer - handleSendFile 호출됨:', {
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      currentChatRoomId,
+      isConnected,
+      isJoined
+    });
+
     const messageType = file.type.startsWith('image/') ? 'IMAGE' : 'FILE';
+    console.log('ChatContainer - 메시지 타입 결정:', messageType);
+
     const success = await sendFileMessage(file, messageType);
+    console.log('ChatContainer - 파일 전송 결과:', success);
+
     if (!success) {
       console.error('파일 전송 실패');
       // TODO: 사용자에게 에러 알림 표시
