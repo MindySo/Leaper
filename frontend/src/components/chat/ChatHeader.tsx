@@ -1,22 +1,33 @@
-import React from 'react';
+import React, { useState } from 'react';
+import ProfileHoverCard from './ProfileHoverCard';
 import '../../styles/chat/ChatHeader.css';
 
 interface ChatHeaderProps {
   partnerNickname: string;
   partnerProfileImage?: string;
   isConnected: boolean;
+  userType?: 'influencer' | 'advertiser';
+  partnerId?: number;
 }
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
   partnerNickname,
   partnerProfileImage,
-  isConnected
+  isConnected,
+  userType = 'influencer',
+  partnerId
 }) => {
+  const [showHoverCard, setShowHoverCard] = useState(false);
   return (
     <div className="chat-header">
       <div className="chat-header-left">
         <div className="partner-info">
-          <div className="partner-avatar-container">
+          <div
+            className="partner-avatar-container"
+            onMouseEnter={() => setShowHoverCard(true)}
+            onMouseLeave={() => setShowHoverCard(false)}
+            style={{ position: 'relative' }}
+          >
             {partnerProfileImage ? (
               <img
                 src={partnerProfileImage}
@@ -38,6 +49,14 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
               </svg>
             </div>
+
+            <ProfileHoverCard
+              partnerNickname={partnerNickname}
+              partnerProfileImage={partnerProfileImage}
+              userType={userType}
+              partnerId={partnerId}
+              isVisible={showHoverCard}
+            />
           </div>
           <div className="partner-details">
             <h3 className="partner-name">{partnerNickname}</h3>
