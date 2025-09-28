@@ -835,6 +835,656 @@ class IntegratedCommentAnalysisServer:
         
         return batch_insights
 
+    def run_platform_account_analysis_pipeline(self, platform_account_id, target_date=None):
+        """
+        1. platformAccountId를 파라미터로 받아서 해당 계정의 모든 컨텐츠 분석
+        
+        Args:
+            platform_account_id (int): 플랫폼 계정 ID
+            target_date (date): 분석할 날짜 (기본값: 오늘)
+        
+        Returns:
+            dict: 분석 결과 및 통계
+        """
+        print("=" * 70)
+        print(f"🚀 PLATFORM ACCOUNT ANALYSIS PIPELINE")
+        print(f"📊 Account ID: {platform_account_id}")
+        print("=" * 70)
+        
+        if target_date is None:
+            target_date = datetime.now().date()
+        
+        try:
+            # 초기 파일 핸들 상태 확인
+            initial_handles = self.check_and_cleanup_file_handles()
+            
+            # 1. 해당 계정의 모든 content_id 조회
+            content_ids = self.get_content_ids_by_platform_account(platform_account_id)
+            
+            if not content_ids:
+                return {
+                    'success': False, 
+                    'processed': 0, 
+                    'message': f'No contents found for platform_account_id: {platform_account_id}'
+                }
+            
+            print(f"📋 Found {len(content_ids)} contents for account {platform_account_id}")
+            
+            # 2. 각 content에 대해 오늘자 S3 파일 확인 및 분석
+            processed_insights = []
+            processed_count = 0
+            total_stats = {
+                'total_contents': len(content_ids),
+                'files_found': 0,
+                'processed': 0,
+                'insights_generated': 0
+            }
+            
+            for i, content_id in enumerate(content_ids):
+                try:
+                    # 파일 핸들 상태 주기적 확인 (10개마다)
+                    if i % 10 == 0:
+                        current_handles = self.check_and_cleanup_file_handles()
+                        if current_handles > 800:
+                            import time
+                            time.sleep(1)
+                    
+                    # S3에서 해당 content의 오늘자 파일 검색
+                    today_files = self.find_content_files_by_path(content_id, target_date=target_date)
+                    
+                    if not today_files:
+                        print(f"  ⚠️ No files found for content {content_id} on {target_date}")
+                        continue
+                    
+                    total_stats['files_found'] += 1
+                    print(f"  📁 Processing content {content_id} ({len(today_files)} files)")
+                    
+                    # Content 정보 조회
+                    content_info = self.get_content_info_single(content_id)
+                    if not content_info:
+                        print(f"  ⚠️ No content info found for {content_id}")
+                        continue
+                    
+                    # S3에서 해당 content의 오늘자 댓글 데이터 로드
+                    platform_type = content_info['platform_type_id'].lower()
+                    all_comment_data = self.load_comment_data_from_files(today_files, content_id)
+                    
+                    if not all_comment_data:
+                        print(f"  ⚠️ No comment data for content {content_id}")
+                        continue
+                    
+                    # 댓글 데이터 병합
+                    merged_data = self.sentiment_pipeline.merge_content_data(all_comment_data)
+                    if not merged_data or not merged_data.get('comments'):
+                        print(f"  ⚠️ No valid comments for content {content_id}")
+                        continue
+                    
+                    # 벡터 DB 업데이트 및 요약 생성
+                    crawled_date = datetime.now().isoformat()
+                    content_summary = self.update_vector_db_and_generate_summary(
+                        content_id, all_comment_data, crawled_date
+                    )
+                    
+                    # 플랫폼 계정 벡터 DB 업데이트
+                    self.update_platform_account_vector_db(
+                        platform_account_id, all_comment_data, crawled_date
+                    )
+                    
+                    # 감정 분석 및 인사이트 생성
+                    insight = self.sentiment_pipeline.process_content_insights(
+                        merged_data, content_summary
+                    )
+                    
+                    if insight:
+                        processed_insights.append(insight)
+                        total_stats['processed'] += 1
+                        processed_count += 1
+                        print(f"  ✅ Content {content_id} processed successfully")
+                    
+                except Exception as e:
+                    print(f"  ❌ Error processing content {content_id}: {e}")
+                    continue
+                finally:
+                    # 각 content 처리 후 리소스 정리
+                    self.cleanup_vector_resources_immediately(content_id)
+                    
+                    # 주기적 가비지 컬렉션 (5개마다)
+                    if processed_count % 5 == 0:
+                        import gc
+                        gc.collect()
+            
+            # 3. 인사이트 데이터베이스 저장
+            if processed_insights:
+                if self.save_insights_to_database(processed_insights):
+                    total_stats['insights_generated'] = len(processed_insights)
+                    print(f"✅ Saved {len(processed_insights)} insights to database")
+            
+            # 4. 플랫폼 계정 요약 생성 및 저장
+            account_summary = self.generate_platform_account_summary(platform_account_id)
+            if account_summary:
+                summary_dict = {platform_account_id: account_summary}
+                if self.save_platform_account_summary_to_database(summary_dict):
+                    print(f"✅ Platform account summary saved for {platform_account_id}")
+            
+            # 최종 파일 핸들 상태 확인
+            final_handles = self.check_and_cleanup_file_handles()
+            print(f"📊 File handles: {initial_handles} → {final_handles}")
+            
+            print(f"\n🎉 PLATFORM ACCOUNT ANALYSIS COMPLETED!")
+            print(f"📊 Results: {total_stats}")
+            
+            return {
+                'success': total_stats['processed'] > 0,
+                'platform_account_id': platform_account_id,
+                'target_date': str(target_date),
+                **total_stats
+            }
+            
+        except Exception as e:
+            print(f"💥 Platform account analysis error: {e}")
+            import traceback
+            traceback.print_exc()
+            return {
+                'success': False, 
+                'processed': 0, 
+                'message': f'Pipeline error: {str(e)}'
+            }
+        finally:
+            # 최종 정리
+            self.check_and_cleanup_file_handles()
+
+    def find_existing_content_ids_in_s3(self, platform, target_date, start_content_id, max_count=200):
+        """
+        S3에서 실제 존재하는 content ID들을 찾아서 반환
+        
+        Args:
+            platform (str): 플랫폼 이름
+            target_date (date): 대상 날짜
+            start_content_id (int): 시작 content ID
+            max_count (int): 최대 찾을 개수
+        
+        Returns:
+            list: 실제 존재하는 content ID 리스트
+        """
+        print(f"🔍 Finding existing content IDs in S3 starting from {start_content_id}")
+        
+        try:
+            bucket_name = os.getenv('S3_BUCKET_NAME', 'your-bucket-name')
+            
+            # 날짜별 S3 경로 패턴
+            year = target_date.strftime('%Y')
+            month = target_date.strftime('%m')
+            day = target_date.strftime('%d')
+            
+            s3_prefix = f"raw_data/{platform.lower()}/comment/{year}/{month}/{day}/"
+            
+            print(f"🔍 Scanning S3 path: {s3_prefix}")
+            
+            # 해당 날짜의 모든 파일 목록 조회
+            objects = self.sentiment_pipeline.s3_connector.list_objects(bucket_name, s3_prefix)
+            
+            existing_content_ids = set()
+            
+            for obj_key in objects:
+                if obj_key.endswith('.json') and 'content_' in obj_key:
+                    try:
+                        # 파일명에서 content ID 추출
+                        filename = obj_key.split('/')[-1]
+                        if filename.startswith('content_'):
+                            parts = filename.split('_')
+                            if len(parts) >= 2:
+                                content_id = int(parts[1])
+                                
+                                # start_content_id 이상인 것만 수집
+                                if content_id >= start_content_id:
+                                    existing_content_ids.add(content_id)
+                                    
+                    except (ValueError, IndexError):
+                        continue
+            
+            # 정렬해서 상위 max_count 개만 반환
+            sorted_content_ids = sorted(list(existing_content_ids))[:max_count]
+            
+            print(f"📊 Found {len(sorted_content_ids)} existing content IDs (showing first 10): {sorted_content_ids[:10]}")
+            
+            return sorted_content_ids
+            
+        except Exception as e:
+            print(f"ERROR: Finding existing content IDs - {e}")
+            return []
+
+    def run_content_batch_analysis_pipeline(self, platform, start_content_id, max_count, target_date):
+        """
+        최적화된 컨텐츠 배치 분석 파이프라인 - S3에 실제 존재하는 content ID만 처리
+        
+        Args:
+            platform (str): 플랫폼 이름 
+            start_content_id (int): 시작 content ID
+            max_count (int): 최대 처리할 content 개수
+            target_date (date or str): 분석할 날짜 (YYYY-MM-DD)
+        
+        Returns:
+            dict: 분석 결과 및 통계
+        """
+        print("=" * 70)
+        print(f"🚀 OPTIMIZED CONTENT BATCH ANALYSIS PIPELINE")
+        print(f"📊 Platform: {platform}")
+        print(f"📊 Start Content ID: {start_content_id}")
+        print(f"📊 Max Count: {max_count}")
+        print(f"📅 Target Date: {target_date}")
+        print("=" * 70)
+        
+        # 날짜 형식 처리
+        if isinstance(target_date, str):
+            target_date = datetime.strptime(target_date, '%Y-%m-%d').date()
+        
+        try:
+            # 초기 파일 핸들 상태 확인
+            initial_handles = self.check_and_cleanup_file_handles()
+            
+            # 1. S3에서 실제 존재하는 content ID들 찾기
+            existing_content_ids = self.find_existing_content_ids_in_s3(
+                platform, target_date, start_content_id, max_count
+            )
+            
+            if not existing_content_ids:
+                return {
+                    'success': False,
+                    'processed': 0,
+                    'message': f'No content files found in S3 for {platform} on {target_date} starting from {start_content_id}'
+                }
+            
+            print(f"📋 Processing {len(existing_content_ids)} existing contents")
+            
+            # 2. 각 content에 대해 해당 날짜의 S3 파일 확인 및 분석
+            processed_insights = []
+            platform_account_ids = set()
+            total_stats = {
+                'found_in_s3': len(existing_content_ids),
+                'files_loaded': 0,
+                'processed': 0,
+                'insights_generated': 0,
+                'unique_accounts': 0,
+                'failed': 0
+            }
+            
+            for i, content_id in enumerate(existing_content_ids):
+                try:
+                    # 파일 핸들 상태 주기적 확인 (10개마다)
+                    if i % 10 == 0:
+                        current_handles = self.check_and_cleanup_file_handles()
+                        if current_handles > 800:
+                            import time
+                            time.sleep(1)
+                    
+                    print(f"  📄 Processing content {content_id} ({i+1}/{len(existing_content_ids)})")
+                    
+                    # S3에서 해당 content의 지정 날짜 파일 검색 (이미 존재한다는 것을 알고 있으므로 더 효율적)
+                    target_files = self.find_content_files_by_path(
+                        content_id, 
+                        platforms=[platform], 
+                        target_date=target_date
+                    )
+                    
+                    if not target_files:
+                        print(f"    ⚠️ No files found for content {content_id} (unexpected)")
+                        total_stats['failed'] += 1
+                        continue
+                    
+                    total_stats['files_loaded'] += 1
+                    
+                    # Content 정보 조회
+                    content_info = self.get_content_info_single(content_id)
+                    if not content_info:
+                        print(f"    ⚠️ No content info found for {content_id}")
+                        total_stats['failed'] += 1
+                        continue
+                    
+                    # Platform account ID 수집
+                    platform_account_id = self.get_platform_account_id_from_content(content_id)
+                    if platform_account_id:
+                        platform_account_ids.add(platform_account_id)
+                    
+                    # S3에서 해당 content의 지정 날짜 댓글 데이터 로드
+                    comment_data = self.load_comment_data_from_files(target_files, content_id)
+                    
+                    if not comment_data:
+                        print(f"    ⚠️ No comment data for content {content_id} on {target_date}")
+                        total_stats['failed'] += 1
+                        continue
+                    
+                    # 댓글 데이터 병합
+                    merged_data = self.sentiment_pipeline.merge_content_data(comment_data)
+                    if not merged_data or not merged_data.get('comments'):
+                        print(f"    ⚠️ No valid comments for content {content_id}")
+                        total_stats['failed'] += 1
+                        continue
+                    
+                    # 벡터 DB 업데이트 및 요약 생성
+                    crawled_date = target_date.isoformat()
+                    content_summary = self.update_vector_db_and_generate_summary(
+                        content_id, comment_data, crawled_date
+                    )
+                    
+                    # 플랫폼 계정 벡터 DB 업데이트
+                    if platform_account_id:
+                        self.update_platform_account_vector_db(
+                            platform_account_id, comment_data, crawled_date
+                        )
+                    
+                    # 감정 분석 및 인사이트 생성
+                    insight = self.sentiment_pipeline.process_content_insights(
+                        merged_data, content_summary
+                    )
+                    
+                    if insight:
+                        processed_insights.append(insight)
+                        total_stats['processed'] += 1
+                        print(f"    ✅ Content {content_id} processed successfully")
+                    else:
+                        total_stats['failed'] += 1
+                    
+                except Exception as e:
+                    print(f"    ❌ Error processing content {content_id}: {e}")
+                    total_stats['failed'] += 1
+                    continue
+                finally:
+                    # 각 content 처리 후 리소스 정리
+                    self.cleanup_vector_resources_immediately(content_id)
+                    
+                    # 주기적 가비지 컬렉션 (5개마다)
+                    if (i + 1) % 5 == 0:
+                        import gc
+                        gc.collect()
+            
+            # 3. 인사이트 데이터베이스 저장
+            if processed_insights:
+                if self.save_insights_to_database(processed_insights):
+                    total_stats['insights_generated'] = len(processed_insights)
+                    print(f"✅ Saved {len(processed_insights)} insights to database")
+            
+            # 4. 각 플랫폼 계정 요약 생성 및 저장
+            total_stats['unique_accounts'] = len(platform_account_ids)
+            if platform_account_ids:
+                account_summaries = self.process_platform_accounts_batch(platform_account_ids)
+                if account_summaries:
+                    if self.save_platform_account_summary_to_database(account_summaries):
+                        print(f"✅ Platform account summaries saved for {len(account_summaries)} accounts")
+            
+            # 최종 파일 핸들 상태 확인
+            final_handles = self.check_and_cleanup_file_handles()
+            print(f"📊 File handles: {initial_handles} → {final_handles}")
+            
+            print(f"\n🎉 OPTIMIZED CONTENT BATCH ANALYSIS COMPLETED!")
+            print(f"📊 Results: {total_stats}")
+            
+            return {
+                'success': total_stats['processed'] > 0,
+                'platform': platform,
+                'start_content_id': start_content_id,
+                'target_date': str(target_date),
+                'optimization': 'S3-scan-based',
+                **total_stats
+            }
+            
+        except Exception as e:
+            print(f"💥 Optimized content batch analysis error: {e}")
+            import traceback
+            traceback.print_exc()
+            return {
+                'success': False, 
+                'processed': 0, 
+                'message': f'Pipeline error: {str(e)}'
+            }
+        finally:
+            # 최종 정리
+            self.check_and_cleanup_file_handles()
+
+
+    # === 헬퍼 메소드들 ===
+    
+    def get_content_ids_by_platform_account(self, platform_account_id):
+        """플랫폼 계정 ID로 모든 content_id 조회"""
+        try:
+            query = """
+            SELECT content_id 
+            FROM content 
+            WHERE platform_account_id = %s
+            ORDER BY content_id ASC
+            """
+            results = self.db_manager.execute(query, (platform_account_id,), fetchall=True)
+            
+            if results:
+                content_ids = [row[0] for row in results]
+                print(f"📋 Found {len(content_ids)} contents for platform_account_id: {platform_account_id}")
+                return content_ids
+            else:
+                print(f"⚠️ No contents found for platform_account_id: {platform_account_id}")
+                return []
+                
+        except Exception as e:
+            print(f"ERROR: Getting content IDs by platform account - {e}")
+            return []
+
+    def get_content_info_single(self, content_id):
+        """단일 content ID에 대한 정보 조회"""
+        try:
+            query = """
+            SELECT content_id, published_at, platform_type_id, created_at
+            FROM content 
+            WHERE content_id = %s
+            """
+            result = self.db_manager.execute(query, (content_id,), fetch=True)
+            
+            if result:
+                return {
+                    'content_id': result[0],
+                    'published_at': result[1],
+                    'platform_type_id': result[2],
+                    'created_at': result[3]
+                }
+            else:
+                return None
+                
+        except Exception as e:
+            print(f"ERROR: Getting content info for {content_id} - {e}")
+            return None
+
+    def find_content_files_by_path(self, content_id, platforms=os.getenv('PLATFORM_TYPES').split(','), target_date=date.today):
+        """특정 날짜에 해당 content의 S3 파일들 검색"""
+        try:
+            bucket_name = os.getenv('S3_BUCKET_NAME', 'your-bucket-name')
+            
+            # 날짜별 S3 경로 패턴
+            year = target_date.strftime('%Y')
+            month = target_date.strftime('%m')
+            day = target_date.strftime('%d')
+            
+            # 모든 플랫폼에서 검색
+            found_files = []
+            
+            for platform in platforms:
+                s3_prefix = f"raw_data/{platform.lower()}/comment/{year}/{month}/{day}/"
+                
+                # 해당 경로의 파일 목록 조회
+                objects = self.sentiment_pipeline.s3_connector.list_objects(bucket_name, s3_prefix)
+                
+                for obj_key in objects:
+                    # content_{content_id}_ 패턴으로 시작하는 파일 찾기
+                    if obj_key.endswith('.json') and f"content_{content_id}_" in obj_key:
+                        found_files.append({
+                            'file_path': obj_key,
+                            'platform': platform,
+                            'date': target_date
+                        })
+            
+            return found_files
+            
+        except Exception as e:
+            print(f"ERROR: Finding content files for {content_id} on {target_date} - {e}")
+            return []
+
+    def load_comment_data_from_files(self, file_list, content_id):
+        """파일 목록을 받아서 실제 S3에서 댓글 데이터 로드 - 파일 핸들 관리 강화"""
+        print(f"📥 Loading comment data from {len(file_list)} files for content {content_id}")
+        
+        try:
+            bucket_name = os.getenv('S3_BUCKET_NAME', 'your-bucket-name')
+            all_comment_data = []
+            temp_files_created = []
+            loaded_files = 0
+            
+            try:
+                for file_info in file_list:
+                    obj_key = file_info['file_path']
+                    file_date = file_info['date']
+                    
+                    try:
+                        # 임시 파일명 생성
+                        local_temp_file = f"temp_{content_id}_{file_date.strftime('%Y%m%d')}_{hash(obj_key) % 10000}.json"
+                        temp_files_created.append(local_temp_file)
+                        
+                        # S3에서 파일 다운로드
+                        if self.sentiment_pipeline.s3_connector.download_file(bucket_name, obj_key, local_temp_file):
+                            # JSON 파일 읽기 - 명시적 파일 핸들 관리
+                            with open(local_temp_file, 'r', encoding='utf-8') as f:
+                                file_data = json.load(f)
+                            
+                            # 데이터 구조에 따라 처리
+                            if isinstance(file_data, list):
+                                for item in file_data:
+                                    if item.get('contentId') == content_id:
+                                        all_comment_data.append(item)
+                            elif file_data.get('contentId') == content_id:
+                                all_comment_data.append(file_data)
+                            else:
+                                # 파일 전체가 해당 content의 데이터라고 가정
+                                all_comment_data.append(file_data)
+                            
+                            loaded_files += 1
+                            
+                        else:
+                            print(f"⚠️ Failed to download {obj_key}")
+                            
+                    except Exception as file_error:
+                        print(f"⚠️ Error processing {obj_key}: {file_error}")
+                        continue
+                    finally:
+                        # 즉시 임시 파일 삭제
+                        self._safe_remove_temp_file(local_temp_file, temp_files_created)
+                
+            finally:
+                # 남은 임시 파일들 정리
+                self._cleanup_remaining_temp_files(temp_files_created)
+                
+                # S3 커넥터의 임시 파일도 정리
+                self.sentiment_pipeline.s3_connector.cleanup_temp_files()
+            
+            print(f"✅ Loaded {len(all_comment_data)} comment data items from {loaded_files} files")
+            return all_comment_data
+            
+        except Exception as e:
+            print(f"ERROR: Loading comment data from files - {e}")
+            return []
+
+    def check_and_cleanup_file_handles(self):
+        """파일 핸들 상태 확인 및 정리"""
+        try:
+            import psutil
+            import os
+            
+            # 현재 프로세스의 열린 파일 수 확인
+            process = psutil.Process(os.getpid())
+            open_files = process.open_files()
+            file_count = len(open_files)
+            
+            # 800개 이상이면 경고
+            if file_count > 800:
+                print(f"⚠️ High file handle count: {file_count}")
+                
+                # 임시 파일들 정리 시도
+                import glob
+                temp_files = glob.glob("temp_*")
+                cleaned = 0
+                for temp_file in temp_files:
+                    try:
+                        if os.path.exists(temp_file):
+                            os.remove(temp_file)
+                            cleaned += 1
+                    except:
+                        pass
+                
+                if cleaned > 0:
+                    print(f"🧹 Cleaned {cleaned} temp files")
+                
+                # 가비지 컬렉션 강제 실행
+                import gc
+                gc.collect()
+            
+            return file_count
+            
+        except ImportError:
+            # psutil이 없으면 기본값 반환
+            return 100
+        except Exception as e:
+            print(f"Warning: File handle check failed: {e}")
+            return 100
+
+    def cleanup_vector_resources_immediately(self, content_id):
+        """벡터 리소스 즉시 정리"""
+        try:
+            # ChromaDB 클라이언트 정리
+            if hasattr(self, 'vector_manager') and hasattr(self.vector_manager, '_chroma_clients'):
+                if content_id in self.vector_manager._chroma_clients:
+                    try:
+                        del self.vector_manager._chroma_clients[content_id]
+                    except:
+                        pass
+            
+            # 활성 컬렉션 정리
+            if hasattr(self, 'vector_manager') and hasattr(self.vector_manager, '_active_collections'):
+                if content_id in self.vector_manager._active_collections:
+                    try:
+                        del self.vector_manager._active_collections[content_id]
+                    except:
+                        pass
+            
+            # 임시 디렉토리 정리
+            import shutil
+            temp_dirs = [f"temp_chroma_{content_id}", f"/tmp/vector_dbs/content_{content_id}"]
+            for temp_dir in temp_dirs:
+                try:
+                    if os.path.exists(temp_dir):
+                        shutil.rmtree(temp_dir)
+                except:
+                    pass
+                    
+        except Exception as e:
+            print(f"Warning: Vector resource cleanup failed for {content_id}: {e}")
+
+    def _safe_remove_temp_file(self, temp_file, temp_files_list):
+        """안전한 임시 파일 제거"""
+        try:
+            if os.path.exists(temp_file):
+                os.remove(temp_file)
+                
+            # 리스트에서도 제거
+            if temp_file in temp_files_list:
+                temp_files_list.remove(temp_file)
+                
+        except Exception as e:
+            print(f"Warning: Failed to remove temp file {temp_file}: {e}")
+
+    def _cleanup_remaining_temp_files(self, temp_files_list):
+        """남은 임시 파일들 일괄 정리"""
+        for temp_file in temp_files_list[:]:  # 복사본으로 순회
+            try:
+                if os.path.exists(temp_file):
+                    os.remove(temp_file)
+                temp_files_list.remove(temp_file)
+            except Exception as e:
+                print(f"Warning: Failed to cleanup {temp_file}: {e}")
+    
 def main():
     """메인 실행 함수 - 배치 처리 버전"""
     server = IntegratedCommentAnalysisServer()
@@ -868,5 +1518,123 @@ def main():
         finally:
             server.cleanup()
 
+def main_platform_account_analysis():
+    """플랫폼 계정 기반 분석 메인 함수"""
+    server = IntegratedCommentAnalysisServer()
+
+    try:
+        # 감성분석 모델 설정
+        if not server.setup_sentiment_model():
+            print("❌ Failed to setup sentiment model")
+            return
+
+        print(f"\n{'='*50}")
+        print(f"🚀 PLATFORM ACCOUNT ANALYSIS")
+        print(f"{'='*50}")
+        
+        # 분석할 플랫폼 계정 ID들 (예시)
+        platform_account_ids = [12345, 67890, 11111]  # 실제 ID로 변경 필요
+        target_date = date.fromisoformat('2025-09-29')  # 분석할 날짜
+        
+        total_results = []
+        
+        for platform_account_id in platform_account_ids:
+            try:
+                print(f"\n🔍 Processing platform account: {platform_account_id}")
+                
+                result = server.run_platform_account_analysis_pipeline(
+                    platform_account_id=platform_account_id,
+                    target_date=target_date
+                )
+                
+                total_results.append(result)
+                
+                if result['success']:
+                    print(f"✅ Account {platform_account_id} completed successfully!")
+                    print(f"   - Processed: {result['processed']} contents")
+                    print(f"   - Insights: {result['insights_generated']}")
+                else:
+                    print(f"❌ Account {platform_account_id} failed: {result.get('message', 'Unknown error')}")
+                    
+            except Exception as e:
+                print(f"💥 Account {platform_account_id} error: {e}")
+                import traceback
+                traceback.print_exc()
+                continue
+        
+        # 전체 결과 요약
+        successful = [r for r in total_results if r['success']]
+        print(f"\n🎉 PLATFORM ACCOUNT ANALYSIS COMPLETED!")
+        print(f"📊 Summary: {len(successful)}/{len(platform_account_ids)} accounts processed successfully")
+        
+        for result in successful:
+            print(f"   - Account {result['platform_account_id']}: {result['processed']} contents")
+
+    except Exception as e:
+        print(f"💥 Platform account analysis error: {e}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        server.cleanup()
+
+
+def main_content_batch_analysis():
+    """컨텐츠 배치 분석 메인 함수"""
+    server = IntegratedCommentAnalysisServer()
+
+    try:
+        # 감성분석 모델 설정
+        if not server.setup_sentiment_model():
+            print("❌ Failed to setup sentiment model")
+            return
+
+        print(f"\n{'='*50}")
+        print(f"🚀 CONTENT BATCH ANALYSIS")
+        print(f"{'='*50}")
+        
+        # 배치 분석 설정
+        current_start_id = 3932     # 시작 content ID
+        max_count = 60             # 한 번에 처리할 컨텐츠 수
+        target_date = '2025-09-29'  # 분석할 날짜 (문자열 형식)
+        
+        total_results = []
+
+        try:
+            
+            result = server.run_content_batch_analysis_pipeline(
+                'youtube',
+                current_start_id,
+                max_count,
+                target_date
+            )
+            
+            total_results.append(result)
+            
+            if result['success']:
+                print(f"✅ Batch  completed successfully!")
+                print(f"   - Processed: {result['processed']} contents")
+                print(f"   - Insights: {result['insights_generated']}")
+                print(f"   - Unique accounts: {result['unique_accounts']}")
+            else:
+                print(f"❌ Batch failed: {result.get('message', 'Unknown error')}")
+                
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+    
+        # 전체 결과 요약
+        successful = [r for r in total_results if r['success']]
+        total_processed = sum(r['processed'] for r in successful)
+        total_insights = sum(r['insights_generated'] for r in successful)
+        
+        print(f"\n🎉 CONTENT BATCH ANALYSIS COMPLETED!")
+
+    except Exception as e:
+        print(f"💥 Content batch analysis error: {e}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        server.cleanup()
+
 if __name__ == "__main__":
-    main()
+    main_content_batch_analysis()
