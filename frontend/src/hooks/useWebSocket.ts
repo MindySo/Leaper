@@ -69,7 +69,7 @@ export const useWebSocket = ({
             }
           };
 
-          ws.onclose = (evt) => {
+          ws.onclose = () => {
             setIsConnected(false);
             onDisconnect?.();
           };

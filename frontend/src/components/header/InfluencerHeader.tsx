@@ -1,14 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import "../../styles/header/header.css";
-import { getHeaderInfo, clearHeaderInfo, getUserRole } from "../../utils/headerInfo";
+import { clearHeaderInfo } from "../../utils/headerInfo";
 import { useUserStore } from "../../store/userStore";
 import { useNavigate } from "react-router-dom";
 import type { InfluencerInfo } from "../../types/auth";
 
 const InfluencerHeader: React.FC = () => {
-  const [info, setInfo] = useState(() => getHeaderInfo());
   const { userInfo } = useUserStore();
-  const isLoggedIn = !!info;
   const navigate = useNavigate();
 
   // 타입 가드: InfluencerInfo 타입인지 확인
@@ -17,11 +15,6 @@ const InfluencerHeader: React.FC = () => {
   };
 
   const influencerInfo = isInfluencerInfo(userInfo) ? userInfo : null;
-
-  // 페이지 이동 시 헤더 정보 새로고침
-  useEffect(() => {
-    setInfo(getHeaderInfo());
-  }, [navigate]);
 
   const { clearUserInfo } = useUserStore();
   

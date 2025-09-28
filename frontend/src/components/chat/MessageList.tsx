@@ -14,7 +14,6 @@ const MessageList: React.FC<MessageListProps> = ({
   messages,
   currentUserId,
   currentUserRole,
-  onLoadMore,
   isLoading = false
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);

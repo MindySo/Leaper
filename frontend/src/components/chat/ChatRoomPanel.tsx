@@ -24,12 +24,6 @@ const ChatRoomPanel: React.FC<ChatRoomPanelProps> = ({
   currentUser,
   onSendMessage,
   onSendFile,
-  onLoadMore,
-  isLoadingMessages,
-  hasMoreMessages,
-  isAuthenticated,
-  isConnected,
-  isJoined
 }) => {
   if (!chatRoom) {
     return (
