@@ -10,7 +10,7 @@ interface UseChannelBasicDataReturn {
   getPostsByPlatform: (platformType: string) => Post[];
 }
 
-export const useChannelBasicData = (platformAccounts: PlatformAccount[]): UseChannelBasicDataReturn => {
+export const useChannelBasicData = (platformAccounts: PlatformAccount[], targetPlatform?: string): UseChannelBasicDataReturn => {
   const [channelsData, setChannelsData] = useState<ChannelData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +37,13 @@ export const useChannelBasicData = (platformAccounts: PlatformAccount[]): UseCha
       const insightResponse = await getDailyAccountInsight(parseInt(influencerId));
       const insightData = insightResponse.data;
       
+      // 특정 플랫폼만 필터링 (targetPlatform이 지정된 경우)
+      const filteredAccounts = targetPlatform 
+        ? platformAccounts.filter(account => account.platformTypeId === targetPlatform)
+        : platformAccounts;
+      
       const channelsData = await Promise.all(
-        platformAccounts.map(async (account) => {
+        filteredAccounts.map(async (account) => {
           try {
             // 컨텐츠 API 호출
             const postsResponse = await getChannelPosts(account.platformAccountId);
@@ -129,8 +134,11 @@ export const useChannelBasicData = (platformAccounts: PlatformAccount[]): UseCha
   };
 
   useEffect(() => {
-    fetchChannelsData();
-  }, [platformAccounts]);
+    // platformAccounts가 존재하고 길이가 0보다 클 때만 API 호출
+    if (platformAccounts && platformAccounts.length > 0) {
+      fetchChannelsData();
+    }
+  }, [platformAccounts?.length, targetPlatform]); // platformAccounts 배열의 길이만 의존성으로 설정
 
   // 플랫폼별 posts 데이터 반환 함수
   const getPostsByPlatform = (platformType: string): Post[] => {

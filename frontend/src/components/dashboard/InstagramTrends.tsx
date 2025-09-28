@@ -62,8 +62,11 @@ const InstagramTrends: React.FC = () => {
       }
     };
 
-    fetchPopularData();
-  }, [platformAccounts]);
+    // platformAccounts가 존재하고 Instagram 계정이 있을 때만 API 호출
+    if (platformAccounts && platformAccounts.length > 0) {
+      fetchPopularData();
+    }
+  }, [platformAccounts?.length]); // platformAccounts 배열의 길이만 의존성으로 설정
 
   if (loading) {
     return (

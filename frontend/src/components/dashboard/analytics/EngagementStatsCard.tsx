@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { useUserInfo } from '../../../hooks/useUserInfo';
-import { useChannelBasicData } from '../../../hooks/useChannelBasicData';
+import type { ChannelData } from '../../../types';
 import '../../../styles/dashboard/EngagementStatsCard.css';
 
-const EngagementStatsCard: React.FC = () => {
-  const { platformAccounts } = useUserInfo();
-  const { channelsData, isLoading } = useChannelBasicData(platformAccounts);
+interface EngagementStatsCardProps {
+  channelsData: ChannelData[];
+  isLoading: boolean;
+  error: string | null;
+}
+
+const EngagementStatsCard: React.FC<EngagementStatsCardProps> = ({ 
+  channelsData, 
+  isLoading 
+}) => {
   const [isAnimated, setIsAnimated] = useState(false);
 
   // 애니메이션 트리거

@@ -9,7 +9,7 @@ import PlatformViewsChart from './charts/PlatformViewsChart';
 
 const YouTubeDashboard: React.FC = () => {
   const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
-  const { channelsData, getPostsByPlatform } = useChannelBasicData(platformAccounts);
+  const { channelsData, getPostsByPlatform } = useChannelBasicData(platformAccounts, 'YOUTUBE');
   const youtubePosts = getPostsByPlatform('YOUTUBE');
   
   // 유튜브 계정 및 데이터
@@ -213,7 +213,12 @@ const YouTubeDashboard: React.FC = () => {
       <PopularContentWithTrends platformType="YOUTUBE" />
 
       {/* 모든 컨텐츠 섹션 */}
-      <AllContent platformType="YOUTUBE" />
+      <AllContent 
+        platformType="YOUTUBE" 
+        posts={youtubePosts}
+        isLoading={false}
+        error={null}
+      />
     </div>
   );
 };
