@@ -36,7 +36,7 @@ const AdvertiserSignup: React.FC = () => {
     try {
       // Hook에서 모든 회원가입 후 처리 완료 (토큰 저장, 내 정보 조회, 헤더 설정)
       await signup(merged);
-      navigate("/advertiser");
+      navigate("/advertiser/login");
     } catch (err) {
       // 에러는 Hook에서 이미 처리됨 (error state로 관리)
     }
