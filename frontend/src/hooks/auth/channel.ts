@@ -95,7 +95,7 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
       // 서버에 등록
       if (platformAccounts.length > 0) {
         
-        const response = await registerPlatformAccounts(platformAccounts);
+        await registerPlatformAccounts(platformAccounts);
         
         return true;
       }
@@ -122,7 +122,7 @@ export const useChannelConnect = (): UseChannelConnectReturn => {
 
     try {
       
-      const response = await deletePlatformAccount(accountId);
+      await deletePlatformAccount(accountId);
       
       return true;
     } catch (error: any) {
