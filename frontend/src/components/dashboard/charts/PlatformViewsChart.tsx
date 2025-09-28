@@ -59,9 +59,9 @@ const PlatformViewsChart: React.FC<PlatformViewsChartProps> = ({
     const minViews = Math.min(...sortedData.map(item => item.totalViews));
     const viewsRange = maxViews - minViews || 1;
 
-    // SVG 좌표 계산 (600x300 viewBox 기준)
-    const chartWidth = 520; // 560 - 40 (여백)
-    const chartHeight = 200; // 240 - 40 (여백)
+    // SVG 좌표 계산 (900x500 viewBox 기준)
+    const chartWidth = 820; // 860 - 40 (여백)
+    const chartHeight = 380; // 420 - 40 (여백)
     const startX = 40;
     const startY = 40;
 
@@ -132,16 +132,16 @@ const PlatformViewsChart: React.FC<PlatformViewsChartProps> = ({
           <div className="platform-chart-content-inner">
             <svg 
               className="platform-chart-svg" 
-              viewBox="0 0 600 300" 
+              viewBox="0 0 900 500" 
               preserveAspectRatio="xMidYMid meet"
             >
               {/* 그리드 라인 */}
-              {[0, 1, 2, 3, 4].map(i => (
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => (
                 <line
                   key={i}
                   x1="40"
                   y1={40 + i * 50}
-                  x2="560"
+                  x2="860"
                   y2={40 + i * 50}
                   stroke="#f0f0f0"
                   strokeWidth="1"
@@ -162,7 +162,7 @@ const PlatformViewsChart: React.FC<PlatformViewsChartProps> = ({
                   </text>
                   <text
                     x="35"
-                    y="240"
+                    y="460"
                     textAnchor="end"
                     fontSize="10"
                     fill="#999"
@@ -203,7 +203,7 @@ const PlatformViewsChart: React.FC<PlatformViewsChartProps> = ({
                 <text
                   key={index}
                   x={month.x}
-                  y="280"
+                  y="480"
                   textAnchor="middle"
                   fontSize="11"
                   fill="#666"
