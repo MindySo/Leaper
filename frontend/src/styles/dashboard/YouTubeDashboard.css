@@ -1,0 +1,454 @@
+.youtube-dash-container {
+  padding: 20px;
+  min-height: calc(100vh - 80px);
+  background-color: #f9f9fb;
+}
+
+.youtube-dash-layout {
+  display: flex;
+  gap: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+  height: 550px;
+}
+
+/* 왼쪽 영역: 4개 카드 2x2 그리드 */
+.youtube-dash-left {
+  flex: 0 0 650px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* 오른쪽 영역: 큰 차트 영역 */
+.youtube-dash-right {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+/* 공통 카드 스타일 */
+.youtube-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
+}
+
+.youtube-card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 20px 0;
+}
+
+.youtube-chart-card .youtube-card-title {
+  margin: 12px 0 4px 0;
+  padding-left: 40px;
+}
+
+/* 프로필 이미지 카드 - 왼쪽 상단 */
+.youtube-image-card {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.youtube-profile-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* 이미지 없을 때 스타일 */
+.youtube-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  font-size: 14px;
+  font-weight: 400;
+  border-radius: 8px;
+  border: 2px dashed #d1d5db;
+}
+
+/* 프로필 정보 카드 - 오른쪽 상단 */
+.youtube-info-card {
+  grid-column: 2;
+  grid-row: 1;
+  background: #2d2d2d;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.youtube-profile-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 8px 0;
+}
+
+.youtube-profile-category {
+  font-size: 14px;
+  color: #b0b0b0;
+  margin: 0 0 20px 0;
+}
+
+.youtube-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.youtube-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.youtube-stat-label {
+  font-size: 14px;
+  color: #b0b0b0;
+  min-width: 50px;
+}
+
+.youtube-stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+/* 호감도 수준 카드 - 왼쪽 하단 */
+.youtube-favorability-card {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.youtube-dash-left .youtube-favorability-card .youtube-card-title {
+  text-align: left !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+.youtube-score-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.youtube-score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.youtube-score-number {
+  font-size: 48px;
+  font-weight: 700;
+  color: #FF0000;
+}
+
+.youtube-score-unit {
+  font-size: 20px;
+  color: #6b7280;
+}
+
+.youtube-score-bar {
+  width: 16px;
+  height: 120px;
+  background-color: #f3f4f6;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.youtube-score-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to top, #FF0000, #FF6B6B);
+  border-radius: 6px;
+  transition: height 0.3s ease;
+}
+
+.youtube-score-desc {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* 컨텐츠 유형 분석 카드 - 오른쪽 하단 */
+.youtube-content-card {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.youtube-content-card .youtube-chart-legend {
+  padding-left: 0;
+}
+
+.youtube-chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.youtube-donut-chart {
+  width: 140px;
+  height: 140px;
+}
+
+.youtube-pie-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.youtube-chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding-left: 40px;
+}
+
+.youtube-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.youtube-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.youtube-legend-text {
+  flex: 1;
+  color: #374151;
+}
+
+.youtube-legend-percent {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* 차트 카드 - 오른쪽 전체 */
+.youtube-chart-card {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+}
+
+.youtube-line-chart {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  min-height: 400px;
+}
+
+.youtube-chart-svg {
+  width: 100%;
+  height: calc(100% - 60px);
+  min-height: 340px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 1400px) {
+  .youtube-dash-layout {
+    flex-direction: column;
+  }
+
+  .youtube-dash-left {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .youtube-dash-right {
+    flex: none;
+    min-height: 400px;
+  }
+
+  .youtube-line-chart {
+    min-height: 350px;
+  }
+
+  .youtube-chart-svg {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .youtube-dash-left {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+  }
+  
+  .youtube-image-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  
+  .youtube-info-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .youtube-favorability-card {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  
+  .youtube-stats-card {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}
+
+/* 하단 섹션 레이아웃 */
+.youtube-bottom-section {
+  display: flex;
+  gap: 40px;
+  max-width: 1600px;
+  margin: 40px auto 0 auto;
+}
+
+.youtube-bottom-section .my-popular-content {
+  flex: 0 0 650px;
+  margin: 0;
+  padding: 0 0;
+  height: 500px;
+}
+
+.youtube-bottom-section .youtube-trends-placeholder {
+  flex: 1;
+  margin: 0;
+  padding: 0 0;
+  height: 500px;
+}
+
+.youtube-trends-placeholder {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e5e7eb;
+}
+
+.youtube-trends-placeholder h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 16px 0;
+}
+
+.youtube-trends-placeholder p {
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (max-width: 1400px) {
+  .youtube-bottom-section {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .youtube-dash-container {
+    padding: 16px;
+  }
+
+  .youtube-dash-layout {
+    gap: 16px;
+  }
+
+  .youtube-dash-left {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 16px;
+  }
+
+  .youtube-profile-card {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .youtube-favorability-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .youtube-content-card {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .youtube-stats {
+    justify-content: center;
+  }
+
+  .youtube-score-section {
+    justify-content: center;
+  }
+
+  .youtube-line-chart {
+    min-height: 250px;
+  }
+
+  .youtube-chart-svg {
+    min-height: 200px;
+  }
+}
+
+/* 차트 로딩 스타일 */
+.youtube-chart-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 300px;
+  color: #6b7280;
+}
+
+.youtube-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f4f6;
+  border-top: 4px solid #FF0000;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

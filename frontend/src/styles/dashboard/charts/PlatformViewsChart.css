@@ -1,0 +1,178 @@
+.platform-chart-card {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 500px;
+}
+
+.platform-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.platform-chart-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.platform-chart-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.platform-chart-max,
+.platform-chart-min {
+  background: #f8fafc;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.platform-chart-content {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 420px;
+}
+
+.platform-chart-area {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+}
+
+.platform-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 10px 0;
+  min-width: 60px;
+}
+
+.platform-y-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 12px;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.platform-chart-content-inner {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.platform-chart-svg {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+.platform-chart-loading,
+.platform-chart-error,
+.platform-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  color: #6b7280;
+  font-size: 14px;
+  text-align: center;
+}
+
+.platform-chart-error {
+  color: #dc2626;
+}
+
+.platform-chart-month-label {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 1400px) {
+  .platform-chart-card {
+    min-height: 500px;
+  }
+  
+  .platform-chart-svg {
+    min-height: 400px;
+  }
+  
+  .platform-y-axis {
+    height: 100%;
+  }
+}
+
+@media (max-width: 1000px) {
+  .platform-chart-card {
+    min-height: 450px;
+    padding: 12px 8px;
+  }
+  
+  .platform-chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .platform-chart-stats {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .platform-chart-area {
+    max-width: 100%;
+  }
+  
+  .platform-chart-svg {
+    min-height: 350px;
+  }
+  
+  .platform-y-axis {
+    height: 100%;
+    min-width: 50px;
+  }
+}
+
+@media (max-width: 768px) {
+  .platform-chart-card {
+    padding: 12px 8px;
+    min-height: 400px;
+  }
+  
+  .platform-chart-svg {
+    min-height: 320px;
+  }
+  
+  .platform-y-axis {
+    height: 100%;
+    min-width: 45px;
+  }
+  
+  .platform-chart-title {
+    font-size: 16px;
+  }
+  
+  .platform-chart-stats {
+    font-size: 11px;
+  }
+}

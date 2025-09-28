@@ -1,0 +1,144 @@
+.popular-keywords-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-header {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #273240;
+  margin: 0 0 8px 0;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  color: #6c757d;
+  margin: 0;
+}
+
+.next-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #6c757d;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.next-button:hover {
+  background: #f8f9fa;
+}
+
+.keywords-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 180px;
+  padding-right: 4px;
+}
+
+.keywords-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.keywords-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 2px;
+}
+
+.keywords-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 2px;
+}
+
+.keywords-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.keyword-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+  flex-shrink: 0;
+  min-height: 32px;
+}
+
+.keyword-item:hover {
+  background: #e9ecef;
+}
+
+.keyword-rank {
+  width: 24px;
+  height: 24px;
+  background: #5A6ACF;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.keyword-content {
+  flex: 1;
+}
+
+.keyword-title {
+  font-size: 13px;
+  color: #273240;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.keyword-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.keyword-stats .views {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.keyword-stats .engagement {
+  font-size: 12px;
+  color: #28a745;
+  font-weight: 600;
+}
+
+.dropdown-icon {
+  color: #6c757d;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.dropdown-icon:hover {
+  background: #dee2e6;
+}

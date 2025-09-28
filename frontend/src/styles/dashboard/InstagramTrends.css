@@ -1,0 +1,112 @@
+.instagram-trends {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.trends-content {
+  background: #2d3748;
+  border-radius: 20px;
+  padding: 15px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.trends-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  height: 100%;
+}
+
+.trend-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trend-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.trend-icon {
+  font-size: 20px;
+}
+
+.trend-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+.trend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.trend-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.trend-item-clickable {
+  transition: all 0.2s ease;
+}
+
+.trend-item-clickable:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(139, 95, 191, 0.6);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(139, 95, 191, 0.3);
+}
+
+.trend-keyword {
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  background: rgba(139, 95, 191, 0.3);
+  padding: 4px 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(139, 95, 191, 0.5);
+}
+
+.trend-desc {
+  font-size: 12px;
+  color: #cbd5e0;
+}
+
+@media (max-width: 1024px) {
+  .trends-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .trends-content {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .trends-content {
+    padding: 20px;
+  }
+
+  .trend-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

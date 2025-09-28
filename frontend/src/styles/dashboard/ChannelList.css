@@ -1,0 +1,103 @@
+.channel-list {
+  min-height: 100vh;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.channel-list-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 24px 0;
+  text-align: center;
+}
+
+.channel-section {
+  margin-bottom: 24px;
+}
+
+.channel-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.channel-basic-info-wrapper {
+  flex: 0 0 300px; /* 고정 너비 증가 */
+  min-width: 300px;
+  max-width: 300px;
+}
+
+.channel-posts-wrapper {
+  flex: 1; /* 나머지 공간 차지 */
+}
+
+/* RecentPosts는 이제 자체 CSS 파일 사용 */
+
+.loading,
+.error {
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.error {
+  color: #ef4444;
+}
+
+.no-channels {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.no-channels h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 8px 0;
+}
+
+.no-channels p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .channel-list {
+    padding: 0 16px;
+  }
+  
+  .channel-list-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .channel-section {
+    margin-bottom: 20px;
+  }
+  
+  .channel-layout {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .channel-basic-info-wrapper {
+    flex: none;
+    min-width: 280px;
+    max-width: 280px;
+  }
+  
+  .channel-posts-wrapper {
+    flex: none;
+  }
+  
+  /* RecentPosts는 이제 자체 CSS 파일에서 반응형 관리 */
+}
+
+/* 1200px 이상에서는 기본 스타일 유지 */

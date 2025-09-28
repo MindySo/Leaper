@@ -1,0 +1,163 @@
+.message-input-container {
+  background: linear-gradient(135deg, #bbc5f3 0%, #b783eb 100%);
+  border-top: none;
+  padding: 10px 24px;
+  position: relative;
+}
+
+.message-input-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%);
+}
+
+.message-input-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+}
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.action-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.action-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.input-wrapper {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.message-textarea {
+  width: 100%;
+  min-height: 40px;
+  max-height: 40px;
+  padding: 11px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 24px;
+  resize: none;
+  font-size: 14px;
+  overflow: hidden;
+  line-height: 1.2;
+  font-family: inherit;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  outline: none;
+  box-sizing: border-box;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.message-textarea:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 1);
+}
+
+.message-textarea:disabled {
+  background: rgba(255, 255, 255, 0.5);
+  color: rgba(45, 55, 72, 0.5);
+  cursor: not-allowed;
+}
+
+.message-textarea::placeholder {
+  color: #a0aec0;
+  font-weight: 400;
+}
+
+.send-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.8);
+  color: #6b46c1;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  backdrop-filter: blur(10px);
+}
+
+.send-button.active {
+  background: rgba(255, 255, 255, 0.95);
+  color: #667eea;
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+}
+
+.send-button.active:hover:not(:disabled) {
+  background: white;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
+}
+
+.send-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .message-input-container {
+    padding: 12px 16px;
+  }
+
+  .message-input-form {
+    gap: 8px;
+  }
+
+  .action-button,
+  .send-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .message-textarea {
+    padding: 10px 14px;
+    font-size: 16px; /* iOS에서 줌 방지 */
+  }
+}

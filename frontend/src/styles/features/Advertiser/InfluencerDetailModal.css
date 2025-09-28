@@ -1,0 +1,366 @@
+/* 모달 배경 */
+.influencer-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+/* 모달 컨테이너 */
+.influencer-modal {
+  background: white;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 모달 헤더 */
+.influencer-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.influencer-modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.influencer-modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.influencer-modal-close:hover {
+  background: #f0f0f0;
+  color: #333;
+}
+
+/* 모달 콘텐츠 */
+.influencer-modal-content {
+  padding: 24px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.influencer-modal-loading,
+.influencer-modal-error {
+  padding: 40px 20px;
+  text-align: center;
+  color: #666;
+}
+
+.influencer-modal-error {
+  color: #dc2626;
+}
+
+/* 인플루언서 디테일 모달 전용 프로필 콘텐츠 */
+.idm-profile-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+}
+
+.idm-profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.idm-profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.idm-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.idm-default-avatar {
+  width: 100%;
+  height: 100%;
+  background: #6366f1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.idm-profile-basic-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.idm-profile-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.idm-profile-type {
+  color: #6366f1;
+  font-size: 13px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #bae6fd;
+  align-self: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.idm-profile-bio {
+  background: #f8fafc;
+  padding: 16px 20px;
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.5;
+  border: none;
+  text-align: center;
+  font-style: italic;
+  margin: 20px 0;
+}
+
+.idm-profile-bio:hover {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.idm-info-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.idm-info-item:last-child {
+  border-bottom: none;
+}
+
+
+.idm-info-item .label {
+  font-weight: 600;
+  color: #6b7280;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.idm-info-item .value {
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 호감도 차트가 포함된 idm-info-item */
+.idm-insight-item {
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  flex-direction: column;
+  gap: 12px;
+  background: white;
+  margin: 8px 0;
+  border: none;
+}
+
+.idm-insight-item .label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e40af;
+  text-align: center;
+  margin-bottom: 8px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.idm-insight-chart-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.idm-insight-score-text {
+  font-size: 16px;
+  color: #1f2937;
+  text-align: center;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.idm-insight-level {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* 호감도 차트 섹션 */
+.idm-profile-charts {
+  margin-top: 8px;
+}
+
+.idm-charts-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.idm-charts-container {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.idm-chart-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.idm-chart-platform {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.idm-chart-description {
+  font-size: 12px;
+  color: #666;
+}
+
+.idm-charts-subtitle {
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+  margin-top: 16px;
+}
+
+/* 폴백 프로필 */
+.idm-profile-fallback .idm-profile-header {
+  border-bottom: none;
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .influencer-modal {
+    width: 95%;
+    max-height: 90vh;
+    margin: 20px;
+  }
+
+  .influencer-modal-header {
+    padding: 16px 20px;
+  }
+
+  .influencer-modal-content {
+    padding: 20px;
+  }
+
+  .idm-profile-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .idm-profile-avatar {
+    width: 70px;
+    height: 70px;
+  }
+
+  .idm-profile-basic-info {
+    align-items: center;
+  }
+
+  .idm-profile-name {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .idm-profile-type {
+    align-self: center;
+  }
+
+  .idm-insight-chart-wrapper {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .idm-charts-container {
+    gap: 16px;
+  }
+
+  .idm-chart-item {
+    min-width: 120px;
+  }
+}
