@@ -236,7 +236,7 @@ const UserProfileCard: React.FC = () => {
         
         <div className="profile-bottom">
           <div className="personal-info">
-            <div className="info-item">
+            <div className="user-profile-info-item">
               <span className="label">EMAIL</span>
               {isEditing ? (
                 <input
@@ -249,7 +249,7 @@ const UserProfileCard: React.FC = () => {
                 <span className="value">{userInfo.email}</span>
               )}
             </div>
-            <div className="info-item">
+            <div className="user-profile-info-item">
               <span className="label">birth</span>
               {isEditing ? (
                 <input
@@ -263,7 +263,7 @@ const UserProfileCard: React.FC = () => {
               )}
             </div>
             {isEditing && (
-              <div className="info-item">
+              <div className="user-profile-info-item">
                 <span className="label">gender</span>
                 <select
                   value={editData.gender}

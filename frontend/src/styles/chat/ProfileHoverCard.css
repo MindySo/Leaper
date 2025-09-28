@@ -40,7 +40,7 @@
   color: #d73a49;
 }
 
-.profile-content {
+.hover-profile-content {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -49,7 +49,7 @@
   flex-shrink: 0;
 }
 
-.profile-header {
+.hover-profile-header {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -124,7 +124,7 @@
   font-weight: 500;
 }
 
-.profile-avatar {
+.hover-profile-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -135,7 +135,7 @@
   justify-content: center;
 }
 
-.profile-avatar img {
+.hover-profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -150,11 +150,11 @@
   justify-content: center;
 }
 
-.profile-basic-info {
+.hover-profile-basic-info {
   flex: 1;
 }
 
-.profile-name {
+.hover-profile-name {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
@@ -172,7 +172,7 @@
   margin-top: 4px;
 }
 
-.profile-bio {
+.hover-profile-bio {
   font-size: 14px;
   color: #656d76;
   line-height: 1.4;
@@ -194,7 +194,7 @@
   gap: 8px;
 }
 
-.info-item {
+.hover-info-item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -203,18 +203,18 @@
   text-align: left;
 }
 
-.info-item:last-child {
+.hover-info-item:last-child {
   margin-bottom: 0;
 }
 
-.info-item .label {
+.hover-info-item .label {
   color: #656d76;
   font-weight: 500;
   font-size: 12px;
   margin-bottom: 2px;
 }
 
-.info-item .value {
+.hover-info-item .value {
   color: #24292f;
   text-align: left;
   word-break: break-word;
@@ -226,7 +226,7 @@
   gap: 16px;
 }
 
-.profile-fallback .profile-header {
+.profile-fallback .hover-profile-header {
   border-bottom: 1px solid #f0f0f0;
   padding-bottom: 16px;
 }
@@ -238,7 +238,7 @@
     padding: 16px;
   }
 
-  .profile-name {
+  .hover-profile-name {
     font-size: 15px;
   }
 }
