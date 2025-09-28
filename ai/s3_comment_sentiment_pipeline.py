@@ -367,7 +367,7 @@ class OptimizedCommentSentimentPipeline:
 
         return results
 
-    def process_content_insights(self, content_data):
+    def process_content_insights(self, content_data, summary_text=None, keywords_json=None):
         """컨텐츠별 인사이트 생성"""
         content_id = content_data['contentId']
         comments = content_data['comments']
@@ -392,10 +392,6 @@ class OptimizedCommentSentimentPipeline:
         else:
             like_score = 0.0
 
-        # 5. 키워드 추출 (간단한 빈도 기반)
-        all_texts = [c['text'] for c in analyzed_comments]
-        keywords = self.extract_keywords(all_texts)
-
 
         insight = {
             'content_id': content_id,
@@ -404,8 +400,8 @@ class OptimizedCommentSentimentPipeline:
             'negative_comment_json': json.dumps([c['text'] for c in negative_top3],
                                                 ensure_ascii=False) if negative_top3 else None,
             'like_score': round(like_score, 2),
-            'summary_text': None,
-            'keywords_json': None,
+            'summary_text': summary_text,
+            'keywords_json': keywords_json,
             'model_version': os.getenv('MODEL_VERSION'),
             'snapshot_date': date.today()
         }
