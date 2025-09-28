@@ -1593,7 +1593,7 @@ def main_content_batch_analysis():
         print(f"{'='*50}")
         
         # 배치 분석 설정
-        current_start_id = 3932     # 시작 content ID
+        current_start_id = 42     # 시작 content ID
         max_count = 60             # 한 번에 처리할 컨텐츠 수
         target_date = '2025-09-29'  # 분석할 날짜 (문자열 형식)
         
@@ -1616,8 +1616,7 @@ def main_content_batch_analysis():
                 print(f"   - Insights: {result['insights_generated']}")
                 print(f"   - Unique accounts: {result['unique_accounts']}")
             else:
-                print(f"❌ Batch failed: {result.get('message', 'Unknown error')}")
-                
+                print(f"❌ Batch failed: {result.get('message', 'Unknown error')}")    
         except Exception as e:
             import traceback
             traceback.print_exc()
