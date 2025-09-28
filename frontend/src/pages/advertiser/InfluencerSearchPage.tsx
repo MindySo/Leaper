@@ -1,6 +1,6 @@
 import UnifiedSearchBar from "../../components/advertiserBoard/UnifiedSearchBar";
 import InfluencerList from "../../components/advertiserBoard/InfluencerList"
-import { useInfluencerSearch } from "../../hooks/search/useInfluencerSearch";
+import { useInfluencerSearch, type SearchParams } from "../../hooks/search/useInfluencerSearch";
 import { useSearchFilters } from "../../hooks/search/useSearchFilters";
 import DashboardLayout from "../../components/layout/AdvertiserLayout";
 import { getCategoryCode } from "../../types/category";
@@ -38,10 +38,13 @@ export default function InfluencerSearchPage(){
     search.searchInfluencers(searchParams);
   };
 
-  const handleFilterChange = () => {
+  const handleFilterChange = (updatedFilters?: Partial<SearchParams>) => {
+    // 즉시 업데이트된 필터가 제공되면 사용, 없으면 현재 상태 사용
+    const filtersToUse = updatedFilters ? { ...filters.selectedFilters, ...updatedFilters } : filters.selectedFilters;
+
     // 필터 변경시에도 같은 로직으로 검색 (카테고리 변환 포함)
     const cleanedFilters = Object.fromEntries(
-      Object.entries(filters.selectedFilters).filter(([_, value]) =>
+      Object.entries(filtersToUse).filter(([_, value]) =>
         value !== undefined && value !== null && value !== ''
       )
     );
@@ -49,7 +52,7 @@ export default function InfluencerSearchPage(){
     // 카테고리가 있으면 한글 → 영문 코드로 변환
     if (cleanedFilters.category) {
       const categoryCode = getCategoryCode(cleanedFilters.category as string);
-      console.log('카테고리 변환:', cleanedFilters.category, '→', categoryCode);
+      console.log('카테고리 변경:', cleanedFilters.category, '→', categoryCode);
       if (categoryCode) {
         cleanedFilters.category = categoryCode;
       }

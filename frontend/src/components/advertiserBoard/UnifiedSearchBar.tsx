@@ -8,7 +8,7 @@ type ActiveSection = null | 'keyword' | 'platform' | 'size' | 'ad' | 'category';
 
 interface UnifiedSearchBarProps {
   onSearch: (keyword: string) => void;
-  onFilterChange: () => void;
+  onFilterChange: (updatedFilters?: any) => void;
   filters: ReturnType<typeof useSearchFilters>;
 }
 
@@ -95,7 +95,7 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
   const resetFilters = () => {
     filters.clearAllFilters();
     setActiveSection(null);
-    onFilterChange();
+    onFilterChange({});
   };
 
   return (
@@ -188,14 +188,17 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
                     key={platform.value}
                     className={`usb__option ${filters.getFilterValue('platform') === platform.value ? 'usb__option--active' : ''}`}
                     onClick={() => {
+                      let updatedFilters;
                       if (filters.getFilterValue('platform') === platform.value) {
                         filters.removeFilter('platform');
+                        updatedFilters = { platform: undefined };
                       } else {
                         filters.updateFilter('platform', platform.value);
+                        updatedFilters = { platform: platform.value };
                       }
                       console.log('플랫폼 필터 변경:', platform.value);
                       setActiveSection(null);
-                      onFilterChange();
+                      onFilterChange(updatedFilters);
                     }}
                   >
                     {platform.name}
@@ -225,7 +228,7 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
                       onClick={() => {
                         filters.updateFilter('minFollowers', count);
                         setActiveSection(null);
-                        onFilterChange();
+                        onFilterChange({ minFollowers: count });
                       }}
                     >
                       {v}+
@@ -249,13 +252,16 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
                     key={ad.value}
                     className={`usb__option ${filters.getFilterValue('contentType') === ad.value ? 'usb__option--active' : ''}`}
                     onClick={() => {
+                      let updatedFilters;
                       if (filters.getFilterValue('contentType') === ad.value) {
                         filters.removeFilter('contentType');
+                        updatedFilters = { contentType: undefined };
                       } else {
                         filters.updateFilter('contentType', ad.value);
+                        updatedFilters = { contentType: ad.value };
                       }
                       setActiveSection(null);
-                      onFilterChange();
+                      onFilterChange(updatedFilters);
                     }}
                   >
                     {ad.name}
@@ -274,13 +280,16 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
                     key={category.code}
                     className={`usb__option ${filters.getFilterValue('category') === category.name ? 'usb__option--active' : ''}`}
                     onClick={() => {
+                      let updatedFilters;
                       if (filters.getFilterValue('category') === category.name) {
                         filters.removeFilter('category');
+                        updatedFilters = { category: undefined };
                       } else {
                         filters.updateFilter('category', category.name);
+                        updatedFilters = { category: category.name };
                       }
                       setActiveSection(null);
-                      onFilterChange();
+                      onFilterChange(updatedFilters);
                     }}
                   >
                     {category.name}
