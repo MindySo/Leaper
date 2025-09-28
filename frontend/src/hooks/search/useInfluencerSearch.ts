@@ -59,7 +59,6 @@ export function useInfluencerSearch() {
         throw new Error('로그인이 필요합니다. 토큰이 없습니다.');
       }
 
-      console.log('검색 파라미터:', searchParams);
 
       // API 형식에 맞게 파라미터 변환 (undefined 값 제거)
       const apiParams: Record<string, any> = {};
@@ -73,18 +72,11 @@ export function useInfluencerSearch() {
       if (searchParams.limit) apiParams.limit = searchParams.limit;
       if (searchParams.offset) apiParams.offset = searchParams.offset;
 
-      console.log('변환된 API 파라미터:', apiParams);
 
       // API 클라이언트의 인터셉터가 자동으로 토큰을 헤더에 추가함
       const response = await apiClient.post('/search', apiParams);
 
       const data: SearchResponse = response.data;
-      console.log('API 응답 데이터:', data);
-      console.log('인플루언서 데이터:', data.data.influencers.map(inf => ({
-        id: inf.influencerId,
-        nickname: inf.nickname,
-        profileImage: inf.influencerProfileImageUrl
-      })));
 
       // 중복된 인플루언서 제거 및 플랫폼 계정 중복 제거
       const uniqueInfluencers = data.data.influencers
@@ -100,7 +92,6 @@ export function useInfluencerSearch() {
 
       // 중복 제거 로그
       if (data.data.influencers.length !== uniqueInfluencers.length) {
-        console.log(`인플루언서 중복 제거: ${data.data.influencers.length} → ${uniqueInfluencers.length}`);
       }
 
       if (append) {

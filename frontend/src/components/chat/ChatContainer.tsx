@@ -29,7 +29,6 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
 
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      console.log('JWT payload:', payload); // 디버깅용
       return {
         userId: payload.sub ? parseInt(payload.sub) : null,
         userRole: payload.scope?.replace('ROLE_', '') as 'INFLUENCER' | 'ADVERTISER' | null,
@@ -47,18 +46,6 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
   const userId = propUserId ?? tokenUserId ?? (userIdFromStorage ? parseInt(userIdFromStorage) : null);
   const userRole = propUserRole ?? tokenUserRole ?? userRoleFromStorage;
 
-  console.log('ChatContainer - 사용자 정보:', {
-    userId,
-    userRole,
-    propUserId,
-    propUserRole,
-    userIdFromStorage,
-    userRoleFromStorage,
-    userInfo,
-    tokenUserId,
-    tokenUserRole,
-    accessToken: localStorage.getItem('accessToken')?.substring(0, 50) + '...'
-  });
 
   // 로그인 정보가 없으면 에러 표시
   if (!userId || !userRole) {
@@ -113,7 +100,6 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
   // 마운트 시 사용자 정보 및 방 목록 로드 (토큰이 있을 때만)
   useEffect(() => {
     if (!isAuthenticated) {
-      console.warn('no accessToken; please login first');
       return;
     }
     fetchUserInfo(); // 사용자 정보 로드
@@ -133,11 +119,8 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
   // 리스트 클릭 시
   const handleChatRoomSelect = useCallback(
     async (roomIdStr: string) => {
-      console.log('채팅방 선택:', roomIdStr);
-      console.log('현재 채팅방 목록:', chatRooms);
 
       if (!isAuthenticated) {
-        console.log('로그인이 필요합니다.');
         return;
       }
 
@@ -146,35 +129,23 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
       // 선택한 방 정보 찾기
       const room = chatRooms.find((r: any) => {
         const rid = r.chatRoomId ?? r.id;
-        console.log('방 ID 비교:', { rid, roomIdStr, match: String(rid) === roomIdStr });
         return String(rid) === roomIdStr;
       });
 
-      console.log('찾은 방:', room);
 
       // 파트너 정보 세팅
       if (room?.partner) {
-        console.log('파트너 정보 설정:', room.partner);
         setPartnerId(room.partner.id);
         setPartnerInfo({
           nickname: room.partner.name || (userRole === 'ADVERTISER' ? '인플루언서' : '광고주'),
           profileImage: room.partner.profileImageUrl || '',
         });
-      } else {
-        console.log('파트너 정보를 찾을 수 없음');
       }
 
       // 선택한 방이 현재 방과 다르면 새로 연결
       const selectedRoomId = parseInt(roomIdStr);
       if (room?.partner?.id && (!currentChatRoomId || currentChatRoomId !== selectedRoomId)) {
-        console.log('파트너에게 연결 시도:', room.partner.id, '방:', selectedRoomId);
         await connectToPartner(room.partner.id);
-      } else {
-        console.log('연결 조건 불충족 또는 이미 해당 방에 연결됨:', {
-          currentChatRoomId,
-          selectedRoomId,
-          partnerId: room?.partner?.id
-        });
       }
     },
     [isAuthenticated, chatRooms, userRole, currentChatRoomId, connectToPartner]
@@ -230,20 +201,10 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
   };
 
   const handleSendFile = async (file: File) => {
-    console.log('ChatContainer - handleSendFile 호출됨:', {
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type,
-      currentChatRoomId,
-      isConnected,
-      isJoined
-    });
 
     const messageType = file.type.startsWith('image/') ? 'IMAGE' : 'FILE';
-    console.log('ChatContainer - 메시지 타입 결정:', messageType);
 
     const success = await sendFileMessage(file, messageType);
-    console.log('ChatContainer - 파일 전송 결과:', success);
 
     if (!success) {
       console.error('파일 전송 실패');
@@ -272,7 +233,6 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
             const timeB = new Date(b.lastMessageTime).getTime();
             return timeB - timeA; // 내림차순 (최신이 위)
           });
-          console.log('ChatContainer - 정렬된 채팅방 목록:', mappedRooms);
           return mappedRooms;
         })()}
       />

@@ -12,9 +12,7 @@ export interface DailyAccountInsight {
  * GET /api/v1/dailyAccountInsight/platformAccount/{platformAccountId}
  */
 export const getDailyAccountInsight = async (platformAccountId: number): Promise<DailyAccountInsight> => {
-  console.log('AI 분석 결과 API 요청:', `/dailyAccountInsight/platformAccount/${platformAccountId}`);
   const response = await apiClient.get(`/dailyAccountInsight/platformAccount/${platformAccountId}`);
-  console.log('AI 분석 결과 API 응답:', response.data);
 
   if (response.data.status === 'SUCCESS') {
     return response.data.data;

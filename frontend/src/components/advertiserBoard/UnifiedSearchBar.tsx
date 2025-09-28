@@ -19,8 +19,6 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
   const { keyword, updateKeyword } = useSearchBar();
 
   const handleSearch = () => {
-    console.log('키워드 검색:', keyword);
-    console.log('현재 필터 상태:', filters.selectedFilters);
     onSearch(keyword);
     setActiveSection(null);
   };
@@ -196,7 +194,6 @@ export default function UnifiedSearchBar({ onSearch, onFilterChange, filters }: 
                         filters.updateFilter('platform', platform.value);
                         updatedFilters = { platform: platform.value };
                       }
-                      console.log('플랫폼 필터 변경:', platform.value);
                       setActiveSection(null);
                       onFilterChange(updatedFilters);
                     }}

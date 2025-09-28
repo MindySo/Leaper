@@ -22,7 +22,6 @@ const YouTubeTrends: React.FC = () => {
         const youtubeAccount = platformAccounts?.find(account => account.platformTypeId === 'YOUTUBE');
         const categoryTypeId = youtubeAccount?.categoryTypeId || 1;
 
-        console.log('YouTube 카테고리 ID:', categoryTypeId);
 
         // API 호출을 개별적으로 처리해서 하나가 실패해도 다른 건 성공할 수 있게 함
         const [contents, influencers, trendingContent, trendingInfluencer] = await Promise.allSettled([

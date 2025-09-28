@@ -22,7 +22,6 @@ const InstagramTrends: React.FC = () => {
         const instagramAccount = platformAccounts?.find(account => account.platformTypeId === 'INSTAGRAM');
         const categoryTypeId = instagramAccount?.categoryTypeId || 1;
 
-        console.log('Instagram 카테고리 ID:', categoryTypeId);
 
         // API 호출을 개별적으로 처리해서 하나가 실패해도 다른 건 성공할 수 있게 함
         const [contents, influencers, trendingContent, trendingInfluencer] = await Promise.allSettled([

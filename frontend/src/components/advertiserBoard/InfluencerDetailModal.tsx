@@ -44,26 +44,19 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
 
   const fetchProfileData = async () => {
     if (!influencerId) {
-      console.log('influencerId가 없습니다:', influencerId);
       return;
     }
-
-    console.log('프로필 조회 시작:', { influencerId, nickname });
 
     try {
       setLoading(true);
       setError(null);
 
-      console.log('인플루언서 프로필 조회 중:', influencerId);
       const profileData = await getInfluencerProfile(influencerId);
-      console.log('조회된 프로필 데이터:', profileData);
       setProfileData(profileData);
 
       // 계정별 호감도 점수 가져오기
       try {
-        console.log('호감도 점수 조회 중:', influencerId);
         const insightResponse = await getDailyAccountInsight(influencerId);
-        console.log('조회된 인사이트 데이터:', insightResponse);
 
         if (insightResponse.status === 'SUCCESS' && insightResponse.data.length > 0) {
           const insights: AccountInsight[] = insightResponse.data.map((account: any) => ({
@@ -73,7 +66,7 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
           setAccountInsights(insights);
         }
       } catch (insightError) {
-        console.log('호감도 점수 조회 실패:', insightError);
+        console.error('호감도 점수 조회 실패:', insightError);
       }
     } catch (err) {
       setError('프로필 정보를 불러올 수 없습니다.');

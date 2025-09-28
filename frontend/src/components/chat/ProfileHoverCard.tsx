@@ -46,11 +46,8 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
 
   const fetchProfileData = async () => {
     if (!partnerId) {
-      console.log('partnerId가 없습니다:', partnerId);
       return;
     }
-
-    console.log('프로필 조회 시작:', { partnerId, userType, partnerNickname });
 
     try {
       setLoading(true);
@@ -58,16 +55,12 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
 
       // 현재 사용자가 광고주일 때만 상대방 인플루언서 프로필 조회
       if (userType === 'advertiser') {
-        console.log('인플루언서 프로필 조회 중:', partnerId);
         const profileData = await getInfluencerProfile(partnerId);
-        console.log('조회된 프로필 데이터:', profileData);
         setProfileData(profileData);
 
         // 계정별 호감도 점수 가져오기
         try {
-          console.log('호감도 점수 조회 중:', partnerId);
           const insightResponse = await getDailyAccountInsight(partnerId);
-          console.log('조회된 인사이트 데이터:', insightResponse);
 
           if (insightResponse.status === 'SUCCESS' && insightResponse.data.length > 0) {
             // 각 계정별 호감도 점수 저장
@@ -78,7 +71,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
             setAccountInsights(insights);
           }
         } catch (insightError) {
-          console.log('호감도 점수 조회 실패:', insightError);
+          console.error('호감도 점수 조회 실패:', insightError);
           // 호감도 점수 조회 실패는 전체 에러로 처리하지 않음
         }
       }
