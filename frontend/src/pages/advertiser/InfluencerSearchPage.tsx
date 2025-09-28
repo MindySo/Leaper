@@ -21,7 +21,6 @@ export default function InfluencerSearchPage(){
     // 카테고리가 있으면 한글 → 영문 코드로 변환
     if (cleanedFilters.category) {
       const categoryCode = getCategoryCode(cleanedFilters.category as string);
-      console.log('카테고리 변환:', cleanedFilters.category, '→', categoryCode);
       if (categoryCode) {
         cleanedFilters.category = categoryCode;
       }
@@ -34,7 +33,6 @@ export default function InfluencerSearchPage(){
       limit: 50
     };
 
-    console.log('검색 파라미터:', searchParams);
     search.searchInfluencers(searchParams);
   };
 
@@ -52,13 +50,11 @@ export default function InfluencerSearchPage(){
     // 카테고리가 있으면 한글 → 영문 코드로 변환
     if (cleanedFilters.category) {
       const categoryCode = getCategoryCode(cleanedFilters.category as string);
-      console.log('카테고리 변경:', cleanedFilters.category, '→', categoryCode);
       if (categoryCode) {
         cleanedFilters.category = categoryCode;
       }
     }
 
-    console.log('필터 변경 검색 파라미터:', cleanedFilters);
     search.searchInfluencers({ ...cleanedFilters, limit: 50 });
   };
 

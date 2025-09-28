@@ -40,21 +40,16 @@ const ChannelConnectModal = ({
 
 
   const handleChannelConnect = async (platform: string) => {
-    console.log(`${platform} 계정 연결하기`);
-    
     const success = await connectChannelHandler(platform);
-    
+
     if (success) {
-      console.log(`${platform} 채널 연결 성공`);
-    } else {
-      console.log('채널 연결 실패');
+      // 연결 성공 처리 (필요한 경우 추가)
     }
   };
 
   const handleChannelDelete = async (platformType: string) => {
     const account = platformAccounts.find(acc => acc.platformTypeId === platformType);
     if (!account) {
-      console.log('해제할 계정을 찾을 수 없습니다.');
       return;
     }
 
@@ -64,11 +59,8 @@ const ChannelConnectModal = ({
     const success = await deleteChannelHandler(account.platformAccountId);
     
     if (success) {
-      console.log(`${platformType} 계정 해제 성공`);
       // 사용자 정보 새로고침
       window.location.reload(); // 간단한 새로고침
-    } else {
-      console.log('계정 해제 실패');
     }
   };
 
@@ -80,7 +72,6 @@ const ChannelConnectModal = ({
   };
 
   const handleStart = async () => {
-    console.log('시작하기');
     
     // 연결된 채널 데이터가 있으면 서버에 등록
     if (Object.keys(connectedChannels).length > 0) {
@@ -109,7 +100,6 @@ const ChannelConnectModal = ({
         }
       });
       
-      console.log('서버에 등록할 채널 데이터:', channelsWithCategories);
       
       const success = await registerChannels(channelsWithCategories);
       
@@ -119,7 +109,6 @@ const ChannelConnectModal = ({
       }
       
       // 계정 등록 성공 후 사용자 정보 새로고침
-      console.log('계정 등록 완료, 사용자 정보 새로고침 중...');
       await fetchUserInfo(true); // 강제 새로고침
     }
     

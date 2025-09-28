@@ -44,26 +44,19 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
 
   const fetchProfileData = async () => {
     if (!influencerId) {
-      console.log('influencerId가 없습니다:', influencerId);
       return;
     }
-
-    console.log('프로필 조회 시작:', { influencerId, nickname });
 
     try {
       setLoading(true);
       setError(null);
 
-      console.log('인플루언서 프로필 조회 중:', influencerId);
       const profileData = await getInfluencerProfile(influencerId);
-      console.log('조회된 프로필 데이터:', profileData);
       setProfileData(profileData);
 
       // 계정별 호감도 점수 가져오기
       try {
-        console.log('호감도 점수 조회 중:', influencerId);
         const insightResponse = await getDailyAccountInsight(influencerId);
-        console.log('조회된 인사이트 데이터:', insightResponse);
 
         if (insightResponse.status === 'SUCCESS' && insightResponse.data.length > 0) {
           const insights: AccountInsight[] = insightResponse.data.map((account: any) => ({
@@ -73,7 +66,7 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
           setAccountInsights(insights);
         }
       } catch (insightError) {
-        console.log('호감도 점수 조회 실패:', insightError);
+        console.error('호감도 점수 조회 실패:', insightError);
       }
     } catch (err) {
       setError('프로필 정보를 불러올 수 없습니다.');
@@ -107,47 +100,47 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
           ) : error ? (
             <div className="influencer-modal-error">{error}</div>
           ) : profileData ? (
-            <div className="modal-profile-content">
-              <div className="modal-profile-header">
-                <div className="modal-profile-avatar">
+            <div className="idm-profile-content">
+              <div className="idm-profile-header">
+                <div className="idm-profile-avatar">
                   {(profileData?.influencerProfileImageUrl || profileImage) ? (
                     <img
                       src={profileData?.influencerProfileImageUrl || profileImage}
                       alt={profileData?.nickname || nickname}
                     />
                   ) : (
-                    <div className="default-avatar">
+                    <div className="idm-default-avatar">
                       <svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                       </svg>
                     </div>
                   )}
                 </div>
-                <div className="modal-profile-basic-info">
-                  <h3 className="modal-profile-name">
+                <div className="idm-profile-basic-info">
+                  <h3 className="idm-profile-name">
                     {profileData ? profileData.nickname : nickname}
                   </h3>
-                  <span className="modal-profile-type">인플루언서</span>
+                  <span className="idm-profile-type">인플루언서</span>
                 </div>
               </div>
 
               {profileData && (
-                <div className="modal-profile-bio">
+                <div className="idm-profile-bio">
                   {profileData.bio || '소개가 없습니다.'}
                 </div>
               )}
 
               {profileData && (
                 <>
-                  <div className="info-item">
+                  <div className="idm-info-item">
                     <span className="label">이메일</span>
                     <span className="value">{profileData.email}</span>
                   </div>
-                  <div className="info-item">
+                  <div className="idm-info-item">
                     <span className="label">성별</span>
                     <span className="value">{profileData.gender === 'MALE' ? '남성' : '여성'}</span>
                   </div>
-                  <div className="info-item">
+                  <div className="idm-info-item">
                     <span className="label">생년월일</span>
                     <span className="value">{profileData.birthday}</span>
                   </div>
@@ -155,13 +148,13 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
               )}
 
               {accountInsights.length > 0 && accountInsights.map((insight, index) => (
-                <div key={index} className="info-item insight-item">
+                <div key={index} className="idm-info-item idm-insight-item">
                   <span className="label">
                     {insight.platformTypeId === 'YOUTUBE' ? '유튜브' :
                      insight.platformTypeId === 'INSTAGRAM' ? '인스타그램' :
                      insight.platformTypeId === 'NAVER' ? '네이버' : insight.platformTypeId} 호감도
                   </span>
-                  <div className="insight-chart-wrapper">
+                  <div className="idm-insight-chart-wrapper">
                     <CircularProgress
                       score={insight.likeScore}
                       size={60}
@@ -169,10 +162,10 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
                       label=""
                       platform={insight.platformTypeId}
                     />
-                    <div className="insight-score-text">
+                    <div className="idm-insight-score-text">
                       {insight.likeScore}점
                       <br />
-                      <span className="insight-level">
+                      <span className="idm-insight-level">
                         ({insight.likeScore >= 80 ? '매우 높음' :
                          insight.likeScore >= 60 ? '높음' :
                          insight.likeScore >= 40 ? '보통' : '낮음'})
@@ -183,22 +176,22 @@ const InfluencerDetailModal: React.FC<InfluencerDetailModalProps> = ({
               ))}
             </div>
           ) : (
-            <div className="profile-fallback">
-              <div className="modal-profile-header">
-                <div className="modal-profile-avatar">
+            <div className="idm-profile-fallback">
+              <div className="idm-profile-header">
+                <div className="idm-profile-avatar">
                   {profileImage ? (
                     <img src={profileImage} alt={nickname} />
                   ) : (
-                    <div className="default-avatar">
+                    <div className="idm-default-avatar">
                       <svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                       </svg>
                     </div>
                   )}
                 </div>
-                <div className="modal-profile-basic-info">
-                  <h3 className="modal-profile-name">{nickname}</h3>
-                  <span className="modal-profile-type">인플루언서</span>
+                <div className="idm-profile-basic-info">
+                  <h3 className="idm-profile-name">{nickname}</h3>
+                  <span className="idm-profile-type">인플루언서</span>
                 </div>
               </div>
             </div>

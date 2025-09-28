@@ -196,7 +196,6 @@ const UserProfileCard: React.FC = () => {
                   try {
                     await fetchUserInfo(true);
                   } catch (error) {
-                    console.log('프로필 갱신 실패:', error);
                   }
                 }
               }}

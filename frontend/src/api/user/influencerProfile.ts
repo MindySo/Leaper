@@ -6,9 +6,7 @@ import type { InfluencerInfo } from '../../types/auth';
  * GET /api/v1/influencer/{influencerId}
  */
 export const getInfluencerProfile = async (influencerId: number): Promise<InfluencerInfo> => {
-  console.log('API 요청 URL:', `/influencer/${influencerId}`);
   const response = await apiClient.get(`/influencer/${influencerId}`);
-  console.log('API 응답:', response.data);
 
   if (response.data.status === 'SUCCESS') {
     return response.data.data;

@@ -161,9 +161,7 @@ export const useInfluencerAuth = (): UseInfluencerAuthReturn => {
       
       if (response.status === 'SUCCESS') {
         // 사용자 정보 강제 새로고침
-        console.log('프로필 수정 성공, 사용자 정보 새로고침 중...');
         await fetchUserInfo(true);
-        console.log('사용자 정보 새로고침 완료');
         return true;
       } else {
         setUpdateError('프로필 수정에 실패했습니다.');

@@ -19,9 +19,6 @@ const PlatformViewsChart: React.FC<PlatformViewsChartProps> = ({
     autoFetch: !!platformAccountId
   });
 
-  // 디버깅용 로그
-  console.log('PlatformViewsChart - monthlyViewsData:', monthlyViewsData);
-  console.log('PlatformViewsChart - platformAccountId:', platformAccountId);
 
   // 플랫폼별 색상 설정
   const chartColors = {

@@ -59,12 +59,6 @@ const InfluencerCard: React.FC<InfluencerCardProps> = ({
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  console.log('InfluencerCard props:', {
-    influencerId,
-    nickname,
-    influencerProfileImageUrl,
-    platformAccounts: platformAccounts.length
-  });
 
   const getAccountByPlatform = (platformType: Platform) => {
     return platformAccounts.find(account => account.platformTypeId === platformType);

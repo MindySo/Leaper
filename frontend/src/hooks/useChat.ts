@@ -36,24 +36,16 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
   // --- WS message handler ---
   const handleWebSocketMessage = useCallback(
     (message: WebSocketMessage) => {
-      console.log('[WS] 받은 메시지:', {
-        type: message.type,
-        chatRoomId: message.chatRoomId,
-        currentChatRoomId,
-        content: message.content
-      });
 
       // CONNECT_SUCCESS가 아닌 모든 메시지에 대해 채팅방 ID 체크
       if (message.type !== 'CONNECT_SUCCESS') {
         // 현재 채팅방이 없으면 모든 메시지 무시
         if (!currentChatRoomId) {
-          console.log('[WS] 현재 채팅방이 없어서 메시지 무시:', message.type);
           return;
         }
 
         // 메시지에 채팅방 ID가 있고 현재 채팅방과 다르면 채팅방 목록만 업데이트
         if (message.chatRoomId && message.chatRoomId !== currentChatRoomId) {
-          console.log('[WS] 다른 채팅방 메시지 - 채팅방 목록 업데이트:', message.chatRoomId);
           // 다른 채팅방의 메시지이지만 채팅방 목록은 새로고침 (새 메시지 알림용)
           if (message.type === 'CHAT' || message.type === 'FILE') {
             loadChatRooms();
@@ -63,7 +55,6 @@ export const useChat = ({ userId, userRole }: UseChatProps) => {
 
         // 채팅/파일 메시지인데 채팅방 ID가 없으면 무시 (안전장치)
         if ((message.type === 'CHAT' || message.type === 'FILE') && !message.chatRoomId) {
-          console.log('[WS] 채팅방 ID가 없는 CHAT/FILE 메시지 무시');
           return;
         }
       }

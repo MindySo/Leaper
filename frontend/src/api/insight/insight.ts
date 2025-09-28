@@ -84,8 +84,6 @@ export const insightApi = {
         return response.data.data.popularContents;
       }
 
-
-      console.error('인기 콘텐츠 조회 실패:', response.data);
       return [];
     } catch (error) {
       console.error('인기 콘텐츠 API 오류:', error);
@@ -115,8 +113,6 @@ export const insightApi = {
       if (response.data.status === 'SUCCESS' && response.data.data?.popularInfluencers) {
         return response.data.data.popularInfluencers;
       }
-
-      console.error('인기 인플루언서 조회 실패:', response.data);
       return [];
     } catch (error) {
       console.error('인기 인플루언서 API 오류:', error);
@@ -132,7 +128,6 @@ export const insightApi = {
     platformType: 'YOUTUBE' | 'INSTAGRAM' | 'NAVER',
     categoryType: number
   ): Promise<TrendingContentItem[]> {
-    console.log('🔥 트렌딩 콘텐츠 API 요청 시작:', { platformType, categoryType });
     try {
       const response = await apiClient.get<TrendingContentResponse>(
         `/insight/dailyTrendingContent/content`,
@@ -144,14 +139,11 @@ export const insightApi = {
         }
       );
 
-      console.log('🔥 트렌딩 콘텐츠 API 응답:', response.data);
 
       if (response.data.status === 'SUCCESS' && response.data.data?.trendingContents) {
-        console.log('✅ 트렌딩 콘텐츠 성공:', response.data.data.trendingContents.length, '개');
         return response.data.data.trendingContents;
       }
 
-      console.error('❌ 트렌딩 콘텐츠 조회 실패:', response.data);
       return [];
     } catch (error) {
       console.error('❌ 트렌딩 콘텐츠 API 오류:', error);
@@ -167,7 +159,6 @@ export const insightApi = {
     platformType: 'YOUTUBE' | 'INSTAGRAM' | 'NAVER',
     categoryType: number
   ): Promise<TrendingInfluencerItem[]> {
-    console.log('🔥 트렌딩 인플루언서 API 요청 시작:', { platformType, categoryType });
     try {
       const response = await apiClient.get<TrendingInfluencerResponse>(
         `/insight/dailyTrendingInfluencer/influencer`,
@@ -179,14 +170,11 @@ export const insightApi = {
         }
       );
 
-      console.log('🔥 트렌딩 인플루언서 API 응답:', response.data);
 
       if (response.data.status === 'SUCCESS' && response.data.data?.popularInfluencers) {
-        console.log('✅ 트렌딩 인플루언서 성공:', response.data.data.popularInfluencers.length, '개');
         return response.data.data.popularInfluencers;
       }
 
-      console.error('❌ 트렌딩 인플루언서 조회 실패:', response.data);
       return [];
     } catch (error) {
       console.error('❌ 트렌딩 인플루언서 API 오류:', error);

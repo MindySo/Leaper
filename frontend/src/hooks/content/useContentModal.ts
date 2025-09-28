@@ -90,8 +90,6 @@ export const useContentModal = () => {
         ]);
         
         // 댓글 인사이트와 유사 컨텐츠 데이터를 컨텐츠 데이터에 병합
-        console.log('Comment Insight Data:', commentInsight);
-        console.log('Similar Content Data:', similarContent);
         
         const enrichedContentData: ContentModalData = {
           ...contentData,
@@ -105,7 +103,6 @@ export const useContentModal = () => {
           similarContent: similarContent.contents || []
         };
         
-        console.log('Enriched Content Data:', enrichedContentData);
 
         // 업데이트된 데이터로 모달 다시 열기
         openModal(enrichedContentData);
