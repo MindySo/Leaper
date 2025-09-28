@@ -87,7 +87,13 @@ const YouTubeTrends: React.FC = () => {
             <div className="trend-items">
               {popularContents.length > 0 ? (
                 popularContents.slice(0, 3).map((content) => (
-                  <div key={content.contentId} className="trend-item">
+                  <div 
+                    key={content.contentId} 
+                    className="trend-item trend-item-clickable"
+                    onClick={() => window.open(content.contentUrl, '_blank')}
+                    style={{ cursor: 'pointer' }}
+                    title="클릭하여 콘텐츠 보기"
+                  >
                     <span className="trend-keyword">{content.accountNickname}</span>
                     <span className="trend-desc">{content.title.length > 10 ? content.title.substring(0, 10) + '...' : content.title}</span>
                   </div>
@@ -109,7 +115,17 @@ const YouTubeTrends: React.FC = () => {
             <div className="trend-items">
               {popularInfluencers.length > 0 ? (
                 popularInfluencers.slice(0, 3).map((influencer) => (
-                  <div key={influencer.influencerId} className="trend-item">
+                  <div 
+                    key={influencer.influencerId} 
+                    className="trend-item trend-item-clickable"
+                    onClick={() => {
+                      // 유튜브 채널 URL 생성 (실제 채널명이 아닐 수 있음)
+                      const youtubeUrl = `https://www.youtube.com/@${influencer.accountNickname}`;
+                      window.open(youtubeUrl, '_blank');
+                    }}
+                    style={{ cursor: 'pointer' }}
+                    title="클릭하여 인플루언서 채널 보기"
+                  >
                     <span className="trend-keyword">{influencer.accountNickname}</span>
                     <span className="trend-desc">{influencer.totalFollowers.toLocaleString()}명</span>
                   </div>
@@ -131,7 +147,13 @@ const YouTubeTrends: React.FC = () => {
             <div className="trend-items">
               {trendingContents.length > 0 ? (
                 trendingContents.slice(0, 3).map((content) => (
-                  <div key={content.contentId} className="trend-item">
+                  <div 
+                    key={content.contentId} 
+                    className="trend-item trend-item-clickable"
+                    onClick={() => window.open(content.contentUrl, '_blank')}
+                    style={{ cursor: 'pointer' }}
+                    title="클릭하여 콘텐츠 보기"
+                  >
                     <span className="trend-keyword">{content.accountNickname}</span>
                     <span className="trend-desc">{content.title.length > 10 ? content.title.substring(0, 10) + '...' : content.title}</span>
                   </div>
@@ -153,7 +175,17 @@ const YouTubeTrends: React.FC = () => {
             <div className="trend-items">
               {trendingInfluencers.length > 0 ? (
                 trendingInfluencers.slice(0, 3).map((influencer) => (
-                  <div key={influencer.influencerId} className="trend-item">
+                  <div 
+                    key={influencer.influencerId} 
+                    className="trend-item trend-item-clickable"
+                    onClick={() => {
+                      // 유튜브 채널 URL 생성 (실제 채널명이 아닐 수 있음)
+                      const youtubeUrl = `https://www.youtube.com/@${influencer.accountNickname}`;
+                      window.open(youtubeUrl, '_blank');
+                    }}
+                    style={{ cursor: 'pointer' }}
+                    title="클릭하여 인플루언서 채널 보기"
+                  >
                     <span className="trend-keyword">{influencer.accountNickname}</span>
                     <span className="trend-desc">{influencer.totalFollowers.toLocaleString()}명</span>
                   </div>
