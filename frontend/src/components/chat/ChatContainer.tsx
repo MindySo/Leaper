@@ -91,8 +91,6 @@ const ChatContainer: React.FC<ChatContainerProps> = ({
     loadChatRooms,
     sendTextMessage,
     sendFileMessage,
-    leaveChatRoom,
-    disconnect,
   } = useChat({ userId, userRole });
 
   // 현재 로그인 여부 (토큰 기반)
