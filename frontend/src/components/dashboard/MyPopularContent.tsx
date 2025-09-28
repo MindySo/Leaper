@@ -10,7 +10,7 @@ interface MyPopularContentProps {
 
 const MyPopularContent: React.FC<MyPopularContentProps> = ({ platformType = 'INSTAGRAM' }) => {
   const { platformAccounts } = useUserInfo();
-  const { getPopularContentByPlatform, isLoading } = useChannelPopularData(platformAccounts);
+  const { getPopularContentByPlatform, isLoading } = useChannelPopularData(platformAccounts, platformType);
   const allPopularContents = getPopularContentByPlatform(platformType);
   const popularContents = allPopularContents.slice(0, 4); // 최대 4개만 표시
 

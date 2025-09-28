@@ -10,7 +10,7 @@ interface UseChannelPopularDataReturn {
   getPopularContentByPlatform: (platformType: string) => PopularContent[];
 }
 
-export const useChannelPopularData = (platformAccounts: PlatformAccount[]): UseChannelPopularDataReturn => {
+export const useChannelPopularData = (platformAccounts: PlatformAccount[], targetPlatform?: string): UseChannelPopularDataReturn => {
   const [popularContents, setPopularContents] = useState<Record<string, PopularContent[]>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,8 +26,13 @@ export const useChannelPopularData = (platformAccounts: PlatformAccount[]): UseC
       setIsLoading(true);
       setError(null);
 
+      // 특정 플랫폼만 필터링 (targetPlatform이 지정된 경우)
+      const filteredAccounts = targetPlatform 
+        ? platformAccounts.filter(account => account.platformTypeId === targetPlatform)
+        : platformAccounts;
+
       // 각 플랫폼 계정별로 인기 콘텐츠 데이터 가져오기
-      const popularDataPromises = platformAccounts.map(async (account) => {
+      const popularDataPromises = filteredAccounts.map(async (account) => {
         try {
           const popularResponse = await getDailyMyPopularContent(account.platformAccountId);
           
@@ -68,8 +73,11 @@ export const useChannelPopularData = (platformAccounts: PlatformAccount[]): UseC
   };
 
   useEffect(() => {
-    fetchPopularData();
-  }, [platformAccounts]);
+    // platformAccounts가 존재하고 길이가 0보다 클 때만 API 호출
+    if (platformAccounts && platformAccounts.length > 0) {
+      fetchPopularData();
+    }
+  }, [platformAccounts?.length, targetPlatform]); // platformAccounts 배열의 길이만 의존성으로 설정
 
   // 플랫폼별 인기 콘텐츠 데이터 반환 함수
   const getPopularContentByPlatform = (platformType: string): PopularContent[] => {

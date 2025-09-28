@@ -9,7 +9,7 @@ import PlatformViewsChart from './charts/PlatformViewsChart';
 
 const InstagramDashboard: React.FC = () => {
   const { userInfo, platformAccounts, fetchUserInfo } = useUserInfo();
-  const { channelsData, getPostsByPlatform } = useChannelBasicData(platformAccounts);
+  const { channelsData, getPostsByPlatform } = useChannelBasicData(platformAccounts, 'INSTAGRAM');
   const instagramPosts = getPostsByPlatform('INSTAGRAM');
   
   // 인스타그램 계정 및 데이터
@@ -213,7 +213,12 @@ const InstagramDashboard: React.FC = () => {
           <PopularContentWithTrends platformType="INSTAGRAM" />
 
       {/* 모든 컨텐츠 섹션 */}
-      <AllContent platformType="INSTAGRAM" />
+      <AllContent 
+        platformType="INSTAGRAM" 
+        posts={instagramPosts}
+        isLoading={false}
+        error={null}
+      />
     </div>
   );
 };

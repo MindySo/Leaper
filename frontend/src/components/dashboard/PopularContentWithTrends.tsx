@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useUserInfo } from '../../hooks/useUserInfo';
 import { useChannelPopularData } from '../../hooks/useChannelPopularData';
 import { useContentModal } from '../../hooks/content';
@@ -17,7 +17,7 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
   platformType = 'INSTAGRAM' 
 }) => {
   const { platformAccounts } = useUserInfo();
-  const { getPopularContentByPlatform, isLoading } = useChannelPopularData(platformAccounts);
+  const { getPopularContentByPlatform, isLoading } = useChannelPopularData(platformAccounts, platformType);
   const allPopularContents = getPopularContentByPlatform(platformType);
   const popularContents = allPopularContents.slice(0, 2); // 최대 2개만 표시
   
@@ -37,7 +37,7 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
   };
 
   // 플랫폼별 트렌드 컴포넌트 선택
-  const renderTrends = () => {
+  const trendsComponent = useMemo(() => {
     switch (platformType) {
       case 'YOUTUBE':
         return <YouTubeTrends />;
@@ -45,7 +45,7 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
       default:
         return <InstagramTrends />;
     }
-  };
+  }, [platformType]);
 
   if (isLoading) {
     return (
@@ -90,7 +90,7 @@ const PopularContentWithTrends: React.FC<PopularContentWithTrendsProps> = ({
         
         {/* 트렌드 2개 - 플랫폼별로 동적 렌더링 */}
         <div className="trends-slot">
-          {renderTrends()}
+          {trendsComponent}
         </div>
       </div>
       

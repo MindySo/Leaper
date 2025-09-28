@@ -1,6 +1,4 @@
 import React from 'react';
-import { useUserInfo } from '../../hooks/useUserInfo';
-import { useChannelBasicData } from '../../hooks/useChannelBasicData';
 import { useContentModal } from '../../hooks/content';
 import ContentCard from './ContentCard';
 import ContentModal from '../content/ContentModal';
@@ -9,12 +7,17 @@ import '../../styles/dashboard/AllContent.css';
 
 interface AllContentProps {
   platformType: 'INSTAGRAM' | 'YOUTUBE' | 'NAVER';
+  posts: Post[];
+  isLoading: boolean;
+  error: string | null;
 }
 
-const AllContent: React.FC<AllContentProps> = ({ platformType }) => {
-  const { platformAccounts } = useUserInfo();
-  const { getPostsByPlatform, isLoading, error } = useChannelBasicData(platformAccounts);
-  const posts = getPostsByPlatform(platformType);
+const AllContent: React.FC<AllContentProps> = ({ 
+  platformType, 
+  posts, 
+  isLoading, 
+  error 
+}) => {
   
   // 컨텐츠 모달 훅
   const {
