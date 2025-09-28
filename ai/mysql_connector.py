@@ -127,6 +127,7 @@ class MySQLConnector:
     def get_connection(self):
         """컨텍스트 매니저로 연결 관리 - 메모리 누수 방지 강화"""
         conn = None
+        cursor = None
         try:
             if self.is_connected:
                 print("🔄 Getting MySQL connection...")
@@ -135,10 +136,14 @@ class MySQLConnector:
                         conn = self.connection_pool.get_connection()
                         # 연결 상태 확인
                         if conn and not conn.is_connected():
-                            conn.reconnect(attempts=3, delay=1)
+                            try:
+                                conn.reconnect(attempts=3, delay=1)
+                            except Exception as reconnect_error:
+                                print(f"⚠️ Reconnection failed: {reconnect_error}")
+                                conn = None
                         print(f"✅ Got connection from pool: {conn is not None}")
                     except Exception as e:
-                        print(f"❌ Failed to get connection from pool: {e}")
+                        print(f"⚠️ Failed to get connection from pool: {e}")
                         conn = None
                 elif not self.use_pool and self.single_connection:
                     # 단일 연결 상태 확인
@@ -147,11 +152,12 @@ class MySQLConnector:
                             self.single_connection.reconnect()
                         except:
                             self.single_connection = None
-                            return
-                    conn = self.single_connection
+                            conn = None
+                    else:
+                        conn = self.single_connection
                     print(f"✅ Using single connection: {conn is not None}")
                 else:
-                    print("❌ No valid MySQL connection configuration")
+                    print("⚠️ No valid MySQL connection configuration")
                     conn = None
             else:
                 # Fallback to SQLite
@@ -161,34 +167,52 @@ class MySQLConnector:
             yield conn
             
         except Exception as e:
-            print(f"❌ Connection context error: {e}")
+            print(f"⚠️ Connection context error: {e}")
             if conn:
                 try:
-                    conn.rollback()
+                    # 트랜잭션이 있다면 롤백
+                    if hasattr(conn, 'in_transaction') and conn.in_transaction:
+                        conn.rollback()
                 except Exception as rollback_error:
                     print(f"Warning: Rollback failed: {rollback_error}")
             raise e
         finally:
-            # 연결 정리 강화
+            # 연결 정리 강화 - 커서도 함께 정리
             if conn and self.use_pool and self.is_connected:
                 try:
+                    # 열린 커서들 정리
+                    if hasattr(conn, '_cursors'):
+                        for cursor_ref in list(conn._cursors):
+                            try:
+                                cursor = cursor_ref()
+                                if cursor and not cursor._closed:
+                                    cursor.close()
+                            except:
+                                pass
+                    
                     # 트랜잭션 정리
-                    if conn.in_transaction:
-                        conn.rollback()
-                    # 커서 정리 (열려있는 커서가 있다면)
-                    conn.close()  # 풀에 반환
-                    print("✅ Connection returned to pool")
+                    if hasattr(conn, 'in_transaction') and conn.in_transaction:
+                        try:
+                            conn.rollback()
+                        except:
+                            pass
+                    
+                    # 연결을 풀에 반환
+                    conn.close()
+                    print("✅ Connection returned to pool with cursor cleanup")
+                    
                 except Exception as cleanup_error:
-                    print(f"Warning: Connection cleanup failed: {cleanup_error}")
+                    print(f"Warning: Enhanced connection cleanup failed: {cleanup_error}")
                     # 강제로 연결 종료
                     try:
-                        if conn.is_connected():
+                        if hasattr(conn, 'is_connected') and conn.is_connected():
                             conn.disconnect()
                     except:
                         pass
     
     def execute_query(self, query, params=None, fetch=False, fetchall=False):
-        """쿼리 실행"""
+        """쿼리 실행 - 커서 관리 강화"""
+        cursor = None
         try:
             print(f"🔄 Executing query: {query[:50]}...")
             with self.get_connection() as conn:
@@ -208,17 +232,30 @@ class MySQLConnector:
                 elif fetchall:
                     result = cursor.fetchall()
                 
-                conn.commit()
+                # 커서 명시적 정리
                 cursor.close()
+                cursor = None
+                
+                # 커밋은 연결 레벨에서
+                if hasattr(conn, 'commit'):
+                    conn.commit()
+                
                 print(f"✅ Query executed successfully")
                 return result
                 
         except Exception as e:
-            print(f"❌ Execute query error: {e}")
+            print(f"⚠️ Execute query error: {e}")
+            # 오류 시 커서 정리
+            if cursor:
+                try:
+                    cursor.close()
+                except:
+                    pass
             raise e
     
     def execute_many(self, query, data_list):
-        """배치 쿼리 실행"""
+        """배치 쿼리 실행 - 커서 관리 강화"""
+        cursor = None
         try:
             print(f"🔄 Executing batch query with {len(data_list)} items...")
             with self.get_connection() as conn:
@@ -227,13 +264,26 @@ class MySQLConnector:
                     
                 cursor = conn.cursor()
                 cursor.executemany(query, data_list)
-                conn.commit()
+                
+                # 커서 명시적 정리
                 cursor.close()
+                cursor = None
+                
+                # 커밋은 연결 레벨에서
+                if hasattr(conn, 'commit'):
+                    conn.commit()
+                
                 print(f"✅ Batch query executed successfully")
                 return True
                 
         except Exception as e:
-            print(f"❌ Execute many error: {e}")
+            print(f"⚠️ Execute many error: {e}")
+            # 오류 시 커서 정리
+            if cursor:
+                try:
+                    cursor.close()
+                except:
+                    pass
             raise e
     
     def setup_sqlite_fallback(self, db_path=None, ddl=None):
@@ -313,10 +363,222 @@ class MySQLConnector:
         self.close()
         return self.connect()
     
+    def cleanup_idle_connections(self):
+        """유휴 커넥션 정리 - 커서까지 포함한 강화된 정리"""
+        try:
+            print("🔧 Enhanced MySQL connections cleanup...")
+            
+            # 임시 연결들 정리
+            with self._connection_lock:
+                for temp_conn in self._temp_connections[:]:  # 복사본으로 순회
+                    try:
+                        # 연결의 모든 커서 정리
+                        if hasattr(temp_conn, '_cursors'):
+                            for cursor_ref in list(temp_conn._cursors):
+                                try:
+                                    cursor = cursor_ref()
+                                    if cursor and not cursor._closed:
+                                        cursor.close()
+                                except:
+                                    pass
+                        
+                        # 트랜잭션 정리
+                        if temp_conn.is_connected():
+                            if hasattr(temp_conn, 'in_transaction') and temp_conn.in_transaction:
+                                temp_conn.rollback()
+                            temp_conn.close()
+                        
+                        self._temp_connections.remove(temp_conn)
+                        
+                    except Exception as e:
+                        print(f"Warning: Failed to clean temp connection: {e}")
+                        try:
+                            self._temp_connections.remove(temp_conn)
+                        except:
+                            pass
+            
+            # 커넥션 풀이 있는 경우 고급 정리
+            if self.use_pool and self.connection_pool and self.is_connected:
+                try:
+                    # 풀에서 연결을 가져와서 상태 확인 후 다시 반환
+                    # 이 과정에서 끊어진 연결들이 자동으로 정리됨
+                    test_connections = []
+                    
+                    # 최대 3개 연결만 테스트 (전체 풀을 방해하지 않기 위해)
+                    for i in range(min(3, self.pool_size)):
+                        try:
+                            conn = self.connection_pool.get_connection()
+                            if conn and conn.is_connected():
+                                # 간단한 테스트 쿼리와 커서 정리
+                                cursor = None
+                                try:
+                                    cursor = conn.cursor()
+                                    cursor.execute("SELECT 1")
+                                    cursor.fetchone()
+                                    cursor.close()
+                                    cursor = None
+                                except Exception as cursor_error:
+                                    print(f"Cursor test failed: {cursor_error}")
+                                    if cursor:
+                                        try:
+                                            cursor.close()
+                                        except:
+                                            pass
+                                
+                                test_connections.append(conn)
+                            else:
+                                # 끊어진 연결은 버림
+                                if conn:
+                                    try:
+                                        conn.close()
+                                    except:
+                                        pass
+                        except Exception as e:
+                            print(f"Pool connection test failed: {e}")
+                            continue
+                    
+                    # 테스트한 연결들을 다시 풀에 반환
+                    for conn in test_connections:
+                        try:
+                            conn.close()  # 풀에 반환
+                        except:
+                            pass
+                    
+                    print(f"✅ Enhanced connection pool optimized ({len(test_connections)} connections verified)")
+                    
+                except Exception as e:
+                    print(f"Warning: Enhanced pool optimization failed: {e}")
+            
+            print("🔧 Enhanced idle connections cleanup completed")
+            return True
+            
+        except Exception as e:
+            print(f"Error during enhanced idle connections cleanup: {e}")
+            return False
+
+    def get_pool_status(self):
+        """커넥션 풀 상태 조회"""
+        try:
+            if not self.use_pool or not self.connection_pool:
+                return {"type": "single_connection", "active": self.is_connected}
+            
+            # 풀 상태 정보 (MySQL Connector/Python의 풀 정보는 제한적)
+            return {
+                "type": "connection_pool", 
+                "pool_size": self.pool_size,
+                "active": self.is_connected,
+                "temp_connections": len(self._temp_connections)
+            }
+        except Exception as e:
+            return {"type": "unknown", "error": str(e)}
+
     def get_db_type(self):
         """현재 사용중인 DB 타입 반환"""
         return 'mysql' if self.is_connected else 'sqlite'
     
+    # MySQLConnector 클래스에 추가할 메소드들
+
+    def soft_cleanup(self):
+        """부드러운 정리 - 연결은 유지하고 리소스만 정리"""
+        try:
+            print("🔧 Performing MySQL soft cleanup...")
+            
+            # 임시 연결들 정리
+            with self._connection_lock:
+                for temp_conn in self._temp_connections[:]:
+                    try:
+                        if hasattr(temp_conn, 'is_connected') and temp_conn.is_connected():
+                            if hasattr(temp_conn, 'in_transaction') and temp_conn.in_transaction:
+                                temp_conn.rollback()
+                            temp_conn.close()
+                        self._temp_connections.remove(temp_conn)
+                    except Exception as e:
+                        try:
+                            self._temp_connections.remove(temp_conn)
+                        except:
+                            pass
+            
+            # 커넥션 풀 최적화 (연결은 유지)
+            if self.use_pool and self.connection_pool and self.is_connected:
+                try:
+                    # 간단한 연결 테스트로 끊어진 연결 정리
+                    test_conn = self.connection_pool.get_connection()
+                    if test_conn and test_conn.is_connected():
+                        cursor = test_conn.cursor()
+                        cursor.execute("SELECT 1")
+                        cursor.close()
+                        test_conn.close()  # 풀에 반환
+                except Exception as e:
+                    print(f"Warning: Pool optimization error: {e}")
+            
+            print("✅ MySQL soft cleanup completed")
+            return True
+                
+        except Exception as e:
+            print(f"Warning: MySQL soft cleanup error: {e}")
+            return False
+
+    def force_cleanup(self):
+        """강제 정리 - 모든 연결 종료"""
+        try:
+            print("🔄 Performing MySQL force cleanup...")
+            self.close()
+            return True
+        except Exception as e:
+            print(f"Warning: MySQL force cleanup error: {e}")
+            return False
+    
+    def force_cleanup_all_connections(self):
+        """모든 MySQL 연결 강제 정리"""
+        try:
+            print("🔧 Force cleaning all MySQL connections...")
+            
+            # 1. 임시 연결들 강제 정리
+            with self._connection_lock:
+                for temp_conn in self._temp_connections[:]:
+                    try:
+                        if hasattr(temp_conn, 'is_connected') and temp_conn.is_connected():
+                            temp_conn.disconnect()
+                        self._temp_connections.remove(temp_conn)
+                    except:
+                        try:
+                            self._temp_connections.remove(temp_conn)
+                        except:
+                            pass
+            
+            # 2. 커넥션 풀 강제 정리
+            if self.connection_pool:
+                try:
+                    # 새로운 연결 생성 방지
+                    pool_config = self.connection_pool._cnx_config
+                    self.connection_pool = None
+                    print("✅ Connection pool force closed")
+                except Exception as e:
+                    print(f"Warning: Pool force cleanup error: {e}")
+            
+            # 3. 단일 연결 강제 정리
+            if self.single_connection:
+                try:
+                    if self.single_connection.is_connected():
+                        self.single_connection.disconnect()
+                    self.single_connection = None
+                    print("✅ Single connection force closed")
+                except Exception as e:
+                    print(f"Warning: Single connection force cleanup error: {e}")
+            
+            self.is_connected = False
+            
+            # 4. 가비지 컬렉션
+            import gc
+            gc.collect()
+            
+            print("✅ All MySQL connections force cleaned")
+            return True
+            
+        except Exception as e:
+            print(f"Warning: Force cleanup error: {e}")
+            return False
+
     def close(self):
         """연결 종료 - 메모리 누수 방지 강화"""
         try:

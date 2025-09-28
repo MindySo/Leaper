@@ -2,16 +2,16 @@
 통합된 댓글 분석 서버 - 기존 모듈들을 조합하여 사용
 흐름: 오늘자 댓글 -> content_id 추출 -> 누적 결과 조회 -> 임베딩 모델 업데이트 -> 댓글 분석 -> 결과 저장
 """
-
+import platform
 import os
 import json
 from datetime import datetime, date, timedelta
 from dotenv import load_dotenv
-
 # 기존 모듈들 import
 from s3_comment_sentiment_pipeline import OptimizedCommentSentimentPipeline
 from summary_pipeline import InstagramVectorDBManager
 from mysql_connector import DatabaseManager
+import time
 
 load_dotenv()
 
@@ -40,6 +40,7 @@ class IntegratedCommentAnalysisServer:
         self.mysql_connector = self.sentiment_pipeline.mysql_connector
         
         print("✅ Integrated server initialized successfully")
+
 
     def setup_sentiment_model(self):
         """감성분석 모델 설정 - 기존 모듈 사용"""
@@ -368,6 +369,61 @@ class IntegratedCommentAnalysisServer:
         except Exception as e:
             print(f"ERROR: Generating summary for platform account - {e}")
             return None
+    
+    def analyze_comments_with_previous_data(self, merged_comments, previous_positive, previous_negative, summary_text):
+        """4-2 & 5-1-2. 지난번 결과 + 오늘 댓글 분석 도출 - 기존 모듈 사용"""
+        print(f"🔬 Step 4-2 & 5-1-2: Analyzing comments with previous data")
+        
+        try:
+            # 기존 모듈의 메소드 사용
+            current_analysis = self.sentiment_pipeline.analyze_comments_sentiment(merged_comments['comments'])
+            
+            # 긍정/부정별로 분리
+            current_positive = [c for c in current_analysis if c['sentiment'] == 'positive']
+            current_negative = [c for c in current_analysis if c['sentiment'] == 'negative']
+            
+            # 이전 결과와 현재 결과 합치기
+            all_positive = previous_positive + current_positive
+            all_negative = previous_negative + current_negative
+            
+            # 좋아요 수 기준으로 상위 3개씩 선별
+            positive_top3 = sorted(all_positive, key=lambda x: x.get('likesCount', 0), reverse=True)[:3]
+            negative_top3 = sorted(all_negative, key=lambda x: x.get('likesCount', 0), reverse=True)[:3]
+            
+            # 호감도 점수 계산 (현재 댓글 기준)
+            total_analyzed = len(current_analysis)
+            if total_analyzed > 0:
+                positive_ratio = len(current_positive) / total_analyzed
+                like_score = positive_ratio * 100  # 0 ~ 100
+            else:
+                like_score = 0.0
+
+            # 기존 모듈의 메소드들 사용
+            all_texts = [c['text'] for c in current_analysis]
+            keywords = self.sentiment_pipeline.extract_keywords(all_texts)
+            
+            # 댓글 텍스트만 배열로 추출
+            positive_comment_texts = [comment['text'] for comment in positive_top3]
+            negative_comment_texts = [comment['text'] for comment in negative_top3]
+        
+
+            insight = {
+                'content_id': merged_comments['contentId'],
+                'positive_comment_json': json.dumps(positive_comment_texts, ensure_ascii=False) if positive_comment_texts else None,
+                'negative_comment_json': json.dumps(negative_comment_texts, ensure_ascii=False) if negative_comment_texts else None,
+                'like_score': round(like_score, 2),
+                'summary_text': summary_text,
+                'keywords_json': None, # 추후 변경
+                'model_version': os.getenv('MODEL_VERSION'),
+                'snapshot_date': date.today()
+            }
+            
+            print(f"✅ Analysis completed: {len(positive_top3)} positive, {len(negative_top3)} negative, score: {like_score:.2f}")
+            return insight
+            
+        except Exception as e:
+            print(f"ERROR: Analyzing comments with previous data - {e}")
+            return None
 
     def save_insights_to_database(self, insights):
         """6-1. content_comment_insight 테이블 삽입"""
@@ -432,19 +488,19 @@ class IntegratedCommentAnalysisServer:
         self.sentiment_pipeline.display_results(insights)
 
     def cleanup(self):
-        """리소스 정리 - 메모리 누수 방지 강화"""
+        """리소스 정리 - 통합된 메인 cleanup 메소드"""
         try:
             print("🧹 Starting integrated server cleanup...")
             
-            # sentiment_pipeline 정리
+            # 1. Vector manager 정리
+            if hasattr(self, 'vector_manager'):
+                self.vector_manager.cleanup_all_resources()
+            
+            # 2. Sentiment pipeline 정리
             if hasattr(self, 'sentiment_pipeline'):
                 self.sentiment_pipeline.cleanup()
             
-            # vector_manager 정리  
-            if hasattr(self, 'vector_manager'):
-                self.vector_manager.cleanup_local_temp_files()
-            
-            # DB 연결 정리
+            # 3. MySQL 연결 부드러운 정리 (연결 유지)
             if hasattr(self, 'mysql_connector'):
                 self.mysql_connector.close()
             
@@ -629,7 +685,7 @@ class IntegratedCommentAnalysisServer:
 
     def run_batch_optimized_pipeline(self, platform, target_date=None, batch_size=50):
         """
-        배치 단위로 인덱스를 구축하여 메모리 효율성까지 고려한 파이프라인
+        배치 단위로 인덱스를 구축하여 메모리 효율성까지 고려한 파이프라인 - 파일 핸들 관리 강화
         """
         print("=" * 70)
         print("🚀 BATCH OPTIMIZED INTEGRATED PIPELINE")
@@ -638,10 +694,10 @@ class IntegratedCommentAnalysisServer:
         if target_date is None:
             target_date = datetime.now().date()
         
-        print(f"📅 Processing date: {target_date}")
-        print(f"📦 Batch size: {batch_size}")
-        
         try:
+            # 초기 파일 핸들 상태 확인
+            initial_handles = self.check_and_cleanup_file_handles()
+            
             # 1. 오늘자 댓글 파일들 조회
             today_comment_files = self.sentiment_pipeline.get_today_comment_files(platform, target_date)
             
@@ -680,6 +736,9 @@ class IntegratedCommentAnalysisServer:
                 print(f"\n📦 Processing Batch {batch_num}/{total_batches}")
                 print(f"📋 Content IDs: {batch_content_ids}")
                 
+                # 배치 시작 전 파일 핸들 체크
+                batch_start_handles = self.check_and_cleanup_file_handles()
+                
                 # 배치별 기간 인덱스 구축
                 batch_content_info = {cid: content_info_dict[cid] for cid in batch_content_ids if cid in content_info_dict}
                 
@@ -701,7 +760,7 @@ class IntegratedCommentAnalysisServer:
                     print(f"🔍 Building index for batch {batch_num}: {min_date} ~ {target_date}")
                     batch_index = self.build_period_content_index(platform, min_date, target_date)
                     
-                    # 배치 내 content들만 필터링
+                    # 배치 내 contents들만 필터링
                     filtered_index = {cid: batch_index.get(cid, []) for cid in batch_content_ids if cid in batch_index}
                 else:
                     filtered_index = {}
@@ -722,8 +781,12 @@ class IntegratedCommentAnalysisServer:
                 
                 print(f"✅ Batch {batch_num} completed: {len(batch_insights)} insights generated")
                 
-                # 배치마다 중간 저장 (선택사항)
-                if len(all_insights) >= 50:
+                # 배치 완료 후 파일 핸들 정리
+                batch_end_handles = self.check_and_cleanup_file_handles()
+                print(f"📊 File handles: {batch_start_handles} → {batch_end_handles}")
+                
+                # 배치마다 중간 저장
+                if len(all_insights) >= batch_size:
                     print(f"💾 Saving intermediate results ({len(all_insights)} insights)...")
                     if self.save_insights_to_database(all_insights):
                         total_stats['insights_generated'] += len(all_insights)
@@ -741,6 +804,10 @@ class IntegratedCommentAnalysisServer:
                     if self.save_platform_account_summary_to_database(account_summaries):
                         total_stats['account_summaries_generated'] = len(account_summaries)
             
+            # 최종 파일 핸들 상태 확인
+            final_handles = self.check_and_cleanup_file_handles()
+            print(f"📊 Final file handles: {initial_handles} → {final_handles}")
+            
             print(f"\n📊 Batch Optimized Pipeline Completed:")
             print(f"   Total processed: {total_stats['processed']}")
             print(f"   Insights generated: {total_stats['insights_generated']}")
@@ -749,7 +816,7 @@ class IntegratedCommentAnalysisServer:
             return {
                 'success': total_stats['processed'] > 0,
                 'target_date': str(target_date),
-                'optimization': 'batch-index-based',
+                'optimization': 'batch-index-based-with-file-handle-management',
                 **total_stats
             }
             
@@ -829,7 +896,7 @@ class IntegratedCommentAnalysisServer:
                     except:
                         pass
                 
-                # 임시 파일 정리
+                # 5. 강제 가비지 컬렉션
                 import gc
                 gc.collect()
         

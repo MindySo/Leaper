@@ -50,13 +50,7 @@ class OptimizedCommentSentimentPipeline:
 
     def get_today_comment_files(self, platform, target_date=None):
         """
-        오늘(또는 지정된 날짜) S3에 수집된 댓글 파일 목록과 content_id, platform_account_id 추출
-        
-        Args:
-            target_date (date): 조회할 날짜 (None이면 오늘)
-        
-        Returns:
-            dict: {content_id: {'files': [file_paths], 'platform_account_id': account_id}} 형태
+        오늘(또는 지정된 날짜) S3에 수집된 댓글 파일 목록과 content_id, platform_account_id 추출 - 파일 핸들 관리 강화
         """
         if target_date is None:
             target_date = datetime.now().date()
@@ -72,6 +66,7 @@ class OptimizedCommentSentimentPipeline:
             day = target_date.strftime('%d')
             
             content_files = {}
+            temp_files_created = []  # 임시 파일 추적
 
             s3_prefix = f"raw_data/{platform}/comment/{year}/{month}/{day}/"
             
@@ -82,12 +77,13 @@ class OptimizedCommentSentimentPipeline:
 
             for obj_key in objects:
                 if obj_key.endswith('.json'):
+                    local_temp_file = f"temp_read_{target_date.strftime('%Y%m%d')}_{hash(obj_key) % 10000}.json"
+                    temp_files_created.append(local_temp_file)
+                    
                     try:
-                        # 파일 내용을 읽어서 contentId와 platformAccountId 추출
-                        local_temp_file = f"temp_read_{target_date.strftime('%Y%m%d')}_{hash(obj_key)}.json"
-                        
                         if self.s3_connector.download_file(bucket_name, obj_key, local_temp_file):
                             try:
+                                # 명시적 파일 핸들 관리 - with 문 사용
                                 with open(local_temp_file, 'r', encoding='utf-8') as f:
                                     file_data = json.load(f)
                                 
@@ -109,7 +105,7 @@ class OptimizedCommentSentimentPipeline:
                                             'date': target_date
                                         })
                                         
-                                        # platform_account_id 업데이트 (혹시 다른 파일에서 다른 값이 오면)
+                                        # platform_account_id 업데이트
                                         if platform_account_id and not content_files[content_id]['platform_account_id']:
                                             content_files[content_id]['platform_account_id'] = platform_account_id
                                             
@@ -141,23 +137,28 @@ class OptimizedCommentSentimentPipeline:
                                                 if platform_account_id and not content_files[content_id]['platform_account_id']:
                                                     content_files[content_id]['platform_account_id'] = platform_account_id
                                 
-                                # 임시 파일 삭제
-                                if os.path.exists(local_temp_file):
-                                    os.remove(local_temp_file)
-                                    
                             except json.JSONDecodeError as e:
                                 print(f"⚠️ JSON decode error in {obj_key}: {e}")
-                                if os.path.exists(local_temp_file):
-                                    os.remove(local_temp_file)
                                 continue
-                                
+                            finally:
+                                # 즉시 임시 파일 삭제 - 여러 번 시도
+                                self._safe_remove_temp_file(local_temp_file, temp_files_created)
+                                    
                         else:
                             print(f"⚠️ Failed to download {obj_key}")
                             continue
                             
                     except Exception as e:
                         print(f"⚠️ Error processing {obj_key}: {e}")
+                        # 오류 발생 시에도 임시 파일 정리
+                        self._safe_remove_temp_file(local_temp_file, temp_files_created)
                         continue
+            
+            # 남은 임시 파일들 강제 정리
+            self._cleanup_remaining_temp_files(temp_files_created)
+            
+            # S3 커넥터의 임시 파일도 정리
+            self.s3_connector.cleanup_temp_files()
             
             print(f"📊 Found comment files for {len(content_files)} contents")
             
@@ -166,6 +167,37 @@ class OptimizedCommentSentimentPipeline:
         except Exception as e:
             print(f"ERROR: Getting today's comment files - {e}")
             return {}
+
+    def _safe_remove_temp_file(self, temp_file, temp_files_list):
+        """안전한 임시 파일 삭제"""
+        import time
+        
+        for attempt in range(3):
+            try:
+                if os.path.exists(temp_file):
+                    os.remove(temp_file)
+                if temp_file in temp_files_list:
+                    temp_files_list.remove(temp_file)
+                return True
+            except (PermissionError, OSError) as e:
+                if attempt < 2:
+                    time.sleep(0.3)
+                    # 가비지 컬렉션으로 파일 핸들 해제 시도
+                    import gc
+                    gc.collect()
+                    continue
+                else:
+                    print(f"Warning: Failed to clean temp file {temp_file}: {e}")
+                    return False
+            except Exception as e:
+                print(f"Warning: Error during temp file cleanup {temp_file}: {e}")
+                return False
+
+    def _cleanup_remaining_temp_files(self, temp_files_list):
+        """남은 임시 파일들 강제 정리"""
+        for temp_file in temp_files_list[:]:  # 복사본으로 순회
+            self._safe_remove_temp_file(temp_file, temp_files_list)
+
 
     def get_content_info_batch(self, content_ids):
         """
@@ -213,7 +245,7 @@ class OptimizedCommentSentimentPipeline:
             return {}
 
     def load_all_comment_data_for_content(self, content_id, platform_type, created_at, target_date):
-        """특정 content의 모든 댓글 데이터 로드 - 메모리 관리 강화"""
+        """특정 content의 모든 댓글 데이터 로드 - 파일 핸들 관리 강화"""
         print(f"📥 Loading all comment data for content_id: {content_id}")
         print(f"   Period: {created_at} ~ {target_date}")
         
@@ -254,7 +286,7 @@ class OptimizedCommentSentimentPipeline:
                             
                             try:
                                 if self.s3_connector.download_file(bucket_name, obj_key, local_temp_file):
-                                    # JSON 파일 읽기
+                                    # JSON 파일 읽기 - 명시적 파일 핸들 관리
                                     with open(local_temp_file, 'r', encoding='utf-8') as f:
                                         daily_data = json.load(f)
                                     
@@ -274,18 +306,19 @@ class OptimizedCommentSentimentPipeline:
                             except Exception as e:
                                 print(f"⚠️ Error processing {obj_key}: {e}")
                                 continue
+                            finally:
+                                # 즉시 임시 파일 삭제
+                                self._safe_remove_temp_file(local_temp_file, temp_files_created)
                     
                     # 다음 날짜로
                     current_date += timedelta(days=1)
                     
             finally:
-                # 임시 파일들 정리
-                for temp_file in temp_files_created:
-                    try:
-                        if os.path.exists(temp_file):
-                            os.remove(temp_file)
-                    except Exception as e:
-                        print(f"Warning: Failed to clean temp file {temp_file}: {e}")
+                # 남은 임시 파일들 정리 (예외 상황 대비)
+                self._cleanup_remaining_temp_files(temp_files_created)
+                
+                # S3 커넥터의 임시 파일도 정리
+                self.s3_connector.cleanup_temp_files()
             
             print(f"✅ Loaded {len(all_comments_data)} comment data items from {found_files} files")
             return all_comments_data
@@ -350,7 +383,7 @@ class OptimizedCommentSentimentPipeline:
                 sentiment = "positive" if label == '긍정' or label == 'LABEL_1' or label == '1' else "negative"
 
                 comment_result = {
-                    **comment,  # 기존 댓글 정보 포함
+                    **comment,
                     'sentiment': sentiment,
                     'confidence': confidence
                 }
@@ -501,249 +534,139 @@ class OptimizedCommentSentimentPipeline:
                     print(f"  {i}. {comment['text']} (likes: {comment['likesCount']})")
 
             print("-" * 70)
-
-    def run_optimized_pipeline(self, target_date=None):
-        """
-        최적화된 파이프라인 실행
-        1. 오늘 S3에 수집된 댓글 파일들 조회
-        2. 해당 content들의 DB 정보 배치 조회
-        3. 각 content의 전체 기간 댓글 수집 및 분석
-        4. 결과 저장
-        
-        Args:
-            target_date (date): 처리할 날짜 (None이면 오늘)
-        
-        Returns:
-            dict: 처리 결과 통계
-        """
-        print("=" * 70)
-        print("🚀 OPTIMIZED COMMENT SENTIMENT ANALYSIS PIPELINE")
-        print("=" * 70)
-        
-        if target_date is None:
-            target_date = datetime.now().date()
-        
-        print(f"📅 Processing date: {target_date}")
-        
-        try:
-            # 1. 오늘 S3에 수집된 댓글 파일들과 content_id 조회
-            print("\n🔍 Step 1: Getting today's comment files from S3...")
-            today_comment_files = self.get_today_comment_files(target_date)
-            
-            if not today_comment_files:
-                print(f"ℹ️ No comment files found for {target_date}")
-                return {
-                    'success': True,
-                    'processed': 0,
-                    'message': f'No comment data found for {target_date}'
-                }
-            
-            content_ids = list(today_comment_files.keys())
-            print(f"📊 Found {len(content_ids)} contents with comment data")
-            
-            # 2. 해당 content들의 DB 정보 배치 조회
-            print("\n🔍 Step 2: Getting content info from database...")
-            print(content_ids)
-            content_info_dict = self.get_content_info_batch(content_ids)
-            
-            if not content_info_dict:
-                print("⚠️ No content info found in database")
-                return {
-                    'success': False,
-                    'processed': 0,
-                    'message': 'No content info found in database'
-                }
-            
-            # 3. 각 content별로 전체 기간 댓글 수집 및 분석
-            print("\n🔬 Step 3: Processing comments for each content...")
-            insights = []
-            processed_count = 0
-            failed_count = 0
-            
-            for content_id in content_info_dict:
-                try:
-                    content_info = content_info_dict[content_id]
-                    platform_type_id = content_info['platform_type_id']
-                    created_at = content_info['created_at']
-                    
-                    print(f"\n📥 Processing content_id: {content_id}")
-                    print(f"   Platform: {platform_type_id}")
-                    print(f"   Created: {created_at}")
-                    
-                    # 전체 기간 댓글 데이터 수집
-                    all_comment_data = self.load_all_comment_data_for_content(
-                        content_id, 
-                        platform_type_id.lower(),
-                        created_at,
-                        target_date
-                    )
-                    
-                    if not all_comment_data:
-                        print(f"⚠️ No comment data found for content_id {content_id}")
-                        failed_count += 1
-                        continue
-                    
-                    # 여러 날짜의 데이터를 하나로 합치기
-                    merged_content_data = self.merge_content_data(all_comment_data)
-                    
-                    if not merged_content_data or not merged_content_data.get('comments'):
-                        print(f"⚠️ No valid comments found for content_id {content_id}")
-                        failed_count += 1
-                        continue
-                    
-                    # 감성 분석 및 인사이트 생성
-                    insight = self.process_content_insights(merged_content_data)
-                    insights.append(insight)
-                    processed_count += 1
-                    
-                    print(f"✅ Content {content_id} processed successfully")
-                    
-                except Exception as e:
-                    print(f"❌ Error processing content {content_id}: {e}")
-                    failed_count += 1
-                    continue
-            
-            # 4. 결과 저장 및 출력
-            if insights:
-                print(f"\n💾 Step 4: Saving {len(insights)} insights to database...")
-                save_success = self.save_to_database(insights)
-                
-                if save_success:
-                    print("\n🎉 Pipeline completed successfully!")
-                    self.display_results(insights)
-                else:
-                    print("❌ Failed to save results to database")
-                    return {
-                        'success': False,
-                        'processed': processed_count,
-                        'failed': failed_count,
-                        'message': 'Failed to save to database'
-                    }
-            else:
-                print("ℹ️ No insights generated")
-            
-            # 최종 결과 통계
-            result = {
-                'success': processed_count > 0,
-                'target_date': str(target_date),
-                'found_contents': len(content_ids),
-                'processed': processed_count,
-                'failed': failed_count,
-                'insights_generated': len(insights)
-            }
-            
-            print(f"\n📊 Final Statistics:")
-            print(f"   Found contents: {result['found_contents']}")
-            print(f"   Successfully processed: {result['processed']}")
-            print(f"   Failed: {result['failed']}")
-            print(f"   Insights generated: {result['insights_generated']}")
-            
-            return result
-            
-        except Exception as e:
-            print(f"💥 Pipeline error: {e}")
-            return {
-                'success': False,
-                'processed': 0,
-                'message': f'Pipeline error: {str(e)}'
-            }
-
+    
     def cleanup(self):
-        """리소스 정리 - 메모리 누수 방지 강화"""
+        """리소스 정리 - 간소화된 버전 (DB 연결 유지)"""
         try:
             print("🧹 Starting pipeline cleanup...")
             
-            # S3 커넥터 임시 파일 정리
+            # 1. S3 커넥터 정리
             if hasattr(self, 's3_connector'):
                 self.s3_connector.cleanup_temp_files()
             
-            # MySQL 연결 정리
-            if hasattr(self, 'mysql_connector') and self.mysql_connector:
-                self.mysql_connector.close()
-            
-            # 감성분석 모델 메모리 해제
-            if hasattr(self, 'sentiment_model'):
-                del self.sentiment_model
-                self.sentiment_model = None
-            
-            # 임시 파일들 일괄 정리
-            import glob
-            temp_files = glob.glob("temp_*")
-            cleaned_count = 0
-            for temp_file in temp_files:
+            # 2. 감정분석 모델 메모리 해제
+            if hasattr(self, 'sentiment_model') and self.sentiment_model:
                 try:
-                    os.remove(temp_file)
-                    cleaned_count += 1
-                except:
-                    pass
+                    if hasattr(self.sentiment_model, 'model'):
+                        del self.sentiment_model.model
+                    if hasattr(self.sentiment_model, 'tokenizer'):
+                        del self.sentiment_model.tokenizer
+                    del self.sentiment_model
+                    self.sentiment_model = None
+                    print("🧹 Sentiment model memory freed")
+                except Exception as e:
+                    print(f"Warning: Sentiment model cleanup error: {e}")
             
-            if cleaned_count > 0:
-                print(f"🧹 Cleaned {cleaned_count} temporary files")
+            # 3. MySQL 커넥션 풀 부드러운 정리 (연결 유지)
+            if hasattr(self, 'mysql_connector') and self.mysql_connector:
+                try:
+                    self.mysql_connector.soft_cleanup()
+                    print("🔧 MySQL connection pool cleaned up")
+                except Exception as e:
+                    print(f"Warning: MySQL cleanup error: {e}")
             
-            # 가비지 컬렉션 실행
+            # 4. 임시 파일 정리
+            self._cleanup_temp_files()
+            
+            # 5. 가비지 컬렉션
             import gc
             gc.collect()
             
-            print("✅ Pipeline cleanup completed")
+            print("✅ Pipeline cleanup completed (DB connection preserved)")
             
         except Exception as e:
             print(f"Warning: Pipeline cleanup error: {e}")
 
-def main():
-    """메인 실행 함수"""
-    pipeline = OptimizedCommentSentimentPipeline()
-
-    try:
-        # 1. 감성분석 모델 설정
-        if not pipeline.setup_sentiment_model():
-            return
-
-        # 2. 최적화된 파이프라인 실행
-        # 옵션 1: 오늘 날짜로 실행
-        result = pipeline.run_optimized_pipeline()
-        
-        # 옵션 2: 특정 날짜로 실행
-        # from datetime import date
-        # target_date = date(2025, 9, 21)  # 예시 날짜
-        # result = pipeline.run_optimized_pipeline(target_date)
-
-        if result['success']:
-            print("\n" + "=" * 70)
-            print("🎉 OPTIMIZED PIPELINE COMPLETED SUCCESSFULLY!")
-            print("🎯 Comment insights saved to database")
-            print("=" * 70)
-        else:
-            print(f"\n❌ PIPELINE FAILED: {result.get('message', 'Unknown error')}")
-
-    except Exception as e:
-        print(f"💥 Pipeline error: {e}")
-        import traceback
-        traceback.print_exc()
-    finally:
-        pipeline.cleanup()
-
-    def get_vector_db_key_for_content(self, content_id, crawled_at):
-        """벡터 DB S3 키 생성 - contentId_crawledAt 형식"""
-        if isinstance(crawled_at, str):
-            if 'T' in crawled_at:
-                date_str = crawled_at.split('T')[0].replace('-', '')
-            else:
-                date_str = crawled_at.replace('-', '')
-        else:
-            date_str = crawled_at.strftime('%Y%m%d')
-        return f"vector_dbs/content_{content_id}_{date_str}.gz"
-
-    def check_vector_db_exists_by_pattern(self, content_id):
-        """패턴으로 벡터 DB 존재 여부 확인"""
+    def _cleanup_temp_files(self):
+        """임시 파일 정리 - 간소화된 버전"""
         try:
-            bucket_name = os.getenv('S3_BUCKET_NAME', 'your-bucket-name')
-            s3_prefix = f"vector_dbs/content_{content_id}_"
+            import glob
+            import time
             
-            objects = self.s3_connector.list_objects(bucket_name, s3_prefix)
-            return len(objects) > 0
+            temp_patterns = ["temp_*", "*.tmp"]
+            cleaned_count = 0
+            
+            for pattern in temp_patterns:
+                try:
+                    temp_files = glob.glob(pattern)
+                    for temp_file in temp_files:
+                        for attempt in range(3):
+                            try:
+                                if os.path.exists(temp_file):
+                                    os.remove(temp_file)
+                                cleaned_count += 1
+                                break
+                            except (PermissionError, OSError):
+                                if attempt < 2:
+                                    time.sleep(0.3)
+                                    import gc
+                                    gc.collect()
+                                    continue
+                                break
+                            except:
+                                break
+                except:
+                    continue
+            
+            if cleaned_count > 0:
+                print(f"🧹 Pipeline: cleaned {cleaned_count} temp files")
+                
         except Exception as e:
-            print(f"Error checking vector DB existence: {e}")
-            return False
+            print(f"Warning: Pipeline temp files cleanup error: {e}")
 
-if __name__ == "__main__":
-    main()
+
+    def _force_cleanup_all_temp_files(self):
+        """프로세스 전체 임시 파일 강제 정리"""
+        try:
+            import glob
+            import time
+            import shutil
+            
+            # 다양한 임시 파일 패턴들
+            temp_patterns = [
+                "temp_*",
+                "*.tmp",
+                "/tmp/*temp*",
+                "chroma_*"
+            ]
+            
+            cleaned_count = 0
+            failed_count = 0
+            
+            for pattern in temp_patterns:
+                try:
+                    temp_files = glob.glob(pattern)
+                    for temp_file in temp_files:
+                        for attempt in range(3):
+                            try:
+                                if os.path.isdir(temp_file):
+                                    shutil.rmtree(temp_file, ignore_errors=True)
+                                else:
+                                    if os.path.exists(temp_file):
+                                        os.remove(temp_file)
+                                cleaned_count += 1
+                                break
+                            except (PermissionError, OSError):
+                                if attempt < 2:
+                                    time.sleep(0.3)
+                                    # 가비지 컬렉션으로 파일 핸들 해제 시도
+                                    import gc
+                                    gc.collect()
+                                    continue
+                                else:
+                                    failed_count += 1
+                                    break
+                            except Exception:
+                                failed_count += 1
+                                break
+                except Exception as e:
+                    print(f"Warning: Pattern {pattern} cleanup error: {e}")
+                    continue
+            
+            if cleaned_count > 0:
+                print(f"🧹 Force cleaned {cleaned_count} temp files/dirs")
+            if failed_count > 0:
+                print(f"⚠️ Failed to clean {failed_count} files (may be in use)")
+                
+        except Exception as e:
+            print(f"Warning: Force temp files cleanup error: {e}")

@@ -32,39 +32,18 @@ class InstagramVectorDBManager:
         
         print(f"✅ InstagramVectorDBManager initialized with S3 bucket: {s3_bucket}")
     
-    def process_instagram_data(self, json_data: Dict[str, Any]) -> str:
-        """
-        Instagram JSON 데이터를 처리하여 벡터DB 업데이트 및 요약 생성
-        """
-        account_id = json_data["accountId"]
-        content_id = json_data["contentId"]
-        content_url = json_data["contentUrl"]
-        comments = json_data["comments"]
-        crawled_at = json_data["crawledAt"]
-        
-        print(f"Processing account {account_id}, content {content_id}")
-        
-        # 1. 벡터 DB 로드 또는 생성
-        collection = self.get_or_create_vectordb(account_id)
-        
-        # 2. 새 댓글들을 벡터 DB에 추가
-        self.add_comments_to_vectordb(collection, comments, content_id, content_url, crawled_at)
-        
-        # 3. 벡터 DB를 S3에 저장
-        self.save_vectordb_to_s3(account_id, collection)
-        
-        # 4. 계정 요약 생성
-        summary = self.generate_account_summary(collection, account_id)
-        
-        return summary
-    
     def get_or_create_vectordb(self, account_id: int):
-        """계정의 벡터 DB를 로드하거나 새로 생성 - 메모리 관리 강화"""
+        """계정의 벡터 DB를 로드하거나 새로 생성 - 파일 디스크립터 누수 방지 강화"""
         s3_key = f"vector_dbs/account_{account_id}.gz"
         local_path = f"{self.local_temp_dir}/account_{account_id}"
         local_gz_path = f"{local_path}.gz"
         
         try:
+            # 기존 컬렉션이 있다면 재사용
+            if account_id in self._active_collections:
+                print(f"Reusing existing collection for account {account_id}")
+                return self._active_collections[account_id]
+            
             # S3에서 기존 벡터 DB 다운로드 시도
             print(f"Attempting to load existing vector DB for account {account_id}")
             
@@ -73,13 +52,18 @@ class InstagramVectorDBManager:
                 with gzip.open(local_gz_path, 'rb') as f:
                     db_data = pickle.load(f)
                 
+                # 고유한 로컬 경로 생성 (충돌 방지)
+                import uuid
+                unique_id = str(uuid.uuid4())
+                unique_local_path = f"{local_path}_{unique_id}"
+                
                 # ChromaDB 클라이언트 생성 및 추적
-                client = chromadb.PersistentClient(path=local_path)
+                client = chromadb.PersistentClient(path=unique_local_path)
                 self._chroma_clients[account_id] = client
                 
                 collection = client.get_or_create_collection(
                     name=f"account_{account_id}",
-                    metadata={"account_id": account_id}
+                    metadata={"account_id": account_id, "unique_id": unique_id}
                 )
                 self._active_collections[account_id] = collection
                 
@@ -94,9 +78,8 @@ class InstagramVectorDBManager:
                 
                 print(f"Loaded existing vector DB with {collection.count()} items")
                 
-                # 임시 파일 정리
-                if os.path.exists(local_gz_path):
-                    os.remove(local_gz_path)
+                # 임시 파일 즉시 정리
+                self._safe_remove_file(local_gz_path)
                 
                 return collection
             else:
@@ -106,19 +89,219 @@ class InstagramVectorDBManager:
             # 벡터 DB가 없거나 S3 접근 실패 시 새로 생성
             print(f"Creating new vector DB for account {account_id} (reason: {e})")
             
+            # 기존 리소스 정리
+            self.cleanup_account_resources(account_id)
+            
+            # 고유한 로컬 경로 생성
+            import uuid
+            unique_id = str(uuid.uuid4())
+            unique_local_path = f"{local_path}_{unique_id}"
+            
             # 완전히 새로운 DB 생성
-            client = chromadb.PersistentClient(path=local_path)
+            client = chromadb.PersistentClient(path=unique_local_path)
             self._chroma_clients[account_id] = client
             
             collection = client.get_or_create_collection(
                 name=f"account_{account_id}",
-                metadata={"account_id": account_id}
+                metadata={"account_id": account_id, "unique_id": unique_id}
             )
             self._active_collections[account_id] = collection
             print(f"Created new vector DB for account {account_id}")
         
         return collection
     
+    def _safe_remove_file(self, file_path):
+        """안전한 파일 삭제 - 여러 번 시도"""
+        import time
+        
+        for attempt in range(5):  # 최대 5번 시도
+            try:
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+                    return True
+            except PermissionError:
+                if attempt < 4:
+                    time.sleep(0.5 * (attempt + 1))  # 지수적 백오프
+                    continue
+                else:
+                    print(f"Warning: Failed to remove {file_path} after 5 attempts")
+                    return False
+            except Exception as e:
+                print(f"Warning: Error removing {file_path}: {e}")
+                return False
+        return False
+
+    def cleanup_account_resources(self, account_id):
+        """특정 계정의 리소스만 정리 - 통합된 버전"""
+        try:
+            # 컬렉션 정리
+            if account_id in self._active_collections:
+                try:
+                    collection = self._active_collections.pop(account_id)
+                    del collection
+                except Exception as e:
+                    print(f"Warning: Collection cleanup error for {account_id}: {e}")
+            
+            # 클라이언트 정리
+            if account_id in self._chroma_clients:
+                try:
+                    client = self._chroma_clients.pop(account_id)
+                    if hasattr(client, '_client'):
+                        try:
+                            client._client.reset()
+                        except:
+                            pass
+                    del client
+                except Exception as e:
+                    print(f"Warning: Client cleanup error for {account_id}: {e}")
+            
+            # 해당 계정의 로컬 파일들 정리
+            self._cleanup_account_files(account_id)
+            
+            print(f"Cleaned up resources for account {account_id}")
+            
+        except Exception as e:
+            print(f"Warning: Account resource cleanup error for {account_id}: {e}")
+
+    def _cleanup_account_files(self, account_id):
+        """계정별 로컬 파일 정리"""
+        try:
+            import glob
+            import shutil
+            
+            pattern = f"{self.local_temp_dir}/account_{account_id}*"
+            for path in glob.glob(pattern):
+                try:
+                    if os.path.isdir(path):
+                        shutil.rmtree(path, ignore_errors=True)
+                    else:
+                        os.remove(path)
+                except:
+                    pass
+                    
+        except Exception as e:
+            print(f"Warning: Account files cleanup error for {account_id}: {e}")
+
+    def cleanup_all_resources(self):
+        """모든 리소스 정리 - 통합된 메인 메소드"""
+        try:
+            print("🔧 Cleaning all vector manager resources...")
+            
+            # 모든 계정 리소스 정리
+            for account_id in list(self._active_collections.keys()):
+                self.cleanup_account_resources(account_id)
+            
+            # 딕셔너리 초기화
+            self._active_collections.clear()
+            self._chroma_clients.clear()
+            
+            # 전체 임시 파일 정리
+            self._cleanup_all_temp_files()
+            
+            # S3 커넥터 정리
+            if hasattr(self, 's3_connector'):
+                self.s3_connector.cleanup_temp_files()
+            
+            # 가비지 컬렉션
+            import gc
+            gc.collect()
+            
+            print("✅ All vector manager resources cleaned")
+            
+        except Exception as e:
+            print(f"Warning: Vector manager cleanup error: {e}")
+
+    def _cleanup_all_temp_files(self):
+        """모든 임시 파일 정리 - 통합된 버전"""
+        try:
+            import shutil
+            import time
+            
+            if os.path.exists(self.local_temp_dir):
+                # 임시 디렉토리 전체 재생성으로 간소화
+                try:
+                    shutil.rmtree(self.local_temp_dir, ignore_errors=True)
+                    time.sleep(0.5)
+                    os.makedirs(self.local_temp_dir, exist_ok=True)
+                    print(f"✅ Recreated temp directory: {self.local_temp_dir}")
+                except Exception as e:
+                    print(f"Warning: Cannot recreate temp directory: {e}")
+                    
+        except Exception as e:
+            print(f"Warning: Temp directory cleanup error: {e}")
+
+    def force_close_all_resources(self):
+        """모든 리소스 강제 종료 - 간소화된 버전"""
+        try:
+            print("🔧 Force closing all vector resources...")
+            
+            # 모든 컬렉션과 클라이언트 강제 해제
+            for account_id in list(self._active_collections.keys()):
+                try:
+                    collection = self._active_collections.pop(account_id, None)
+                    if collection and hasattr(collection, '_client'):
+                        collection._client = None
+                    del collection
+                except:
+                    pass
+            
+            for account_id in list(self._chroma_clients.keys()):
+                try:
+                    client = self._chroma_clients.pop(account_id, None)
+                    if client:
+                        if hasattr(client, '_server'):
+                            try:
+                                client._server.stop()
+                            except:
+                                pass
+                        if hasattr(client, '_client'):
+                            try:
+                                client._client.reset()
+                            except:
+                                pass
+                        del client
+                except:
+                    pass
+            
+            # 딕셔너리 완전 초기화
+            self._active_collections.clear()
+            self._chroma_clients.clear()
+            
+            # 강제 가비지 컬렉션
+            import gc
+            for i in range(5):
+                collected = gc.collect()
+                if collected == 0 and i > 2:
+                    break
+            
+            print("✅ All vector resources force closed")
+            
+        except Exception as e:
+            print(f"Warning: Force close error: {e}")
+
+    def force_close_chromadb_resources(self):
+        """ChromaDB 리소스 강제 종료"""
+        try:
+            print("🔧 Force closing ChromaDB resources...")
+            
+            # 모든 컬렉션 정리
+            for account_id in list(self._active_collections.keys()):
+                self.cleanup_account_resources(account_id)
+            
+            # 딕셔너리 초기화
+            self._active_collections.clear()
+            self._chroma_clients.clear()
+            
+            # 가비지 컬렉션 강제 실행
+            import gc
+            gc.collect()
+            
+            print("✅ ChromaDB resources force closed")
+            
+        except Exception as e:
+            print(f"Warning: Force cleanup error: {e}")
+
+
     def add_comments_to_vectordb(self, collection, comments: List[Dict], 
                                 content_id: int, content_url: str, crawled_at: str):
         """
@@ -303,105 +486,6 @@ class InstagramVectorDBManager:
         except Exception as e:
             print(f"Error generating summary: {e}")
             return f"계정 {account_id} 요약 생성 중 오류 발생: {str(e)}"
-
-    def generate_content_summary_from_vectordb(self, collection, content_id):
-            """5-1-2. 벡터 DB 질의를 통한 컨텐츠 요약 생성"""
-            try:
-                total_count = collection.count()
-                
-                if total_count < 5:
-                    return f"Content {content_id}: 분석하기에 댓글이 부족합니다 ({total_count}개)"
-                
-                # 전체 댓글 데이터 가져오기
-                all_data = collection.get()
-                comments = all_data['documents']
-                metadatas = all_data['metadatas']
-                
-                # 기존 vector_manager의 메소드들 활용
-                representative_comments = self.vector_manager.get_representative_comments(comments)
-                categorized_comments = self.vector_manager.categorize_comments(comments, metadatas)
-                
-                # 요약용 댓글 선택
-                selected_comments = (
-                    representative_comments[:10] +
-                    categorized_comments['high_engagement'][:5] +
-                    categorized_comments['recent'][:5]
-                )
-                
-                unique_comments = list(set(selected_comments))[:20]
-                
-                summary_prompt = f"""Content {content_id} 댓글 분석:
-
-    📊 통계:
-    - 총 댓글 수: {total_count}개
-    - 평균 좋아요: {categorized_comments['avg_likes']:.1f}개
-
-    💬 주요 댓글들:
-    {chr(10).join(unique_comments)}
-
-    이 컨텐츠에 대한 시청자 반응을 3-4문장으로 요약해주세요."""
-                
-                # GMS API 호출
-                summary = self.vector_manager.call_gms_api(summary_prompt)
-                
-                final_summary = f"""Content {content_id} 분석 요약 (총 {total_count}개 댓글): {summary}"""
-                
-                print(f"✅ Generated content summary for {content_id}")
-                return final_summary
-                
-            except Exception as e:
-                print(f"ERROR: Generating content summary - {e}")
-                return f"Content {content_id} 요약 생성 중 오류 발생: {str(e)}"
-
-
-    def generate_content_summary_from_vectordb(self, collection, content_id):
-            """5-1-2. 벡터 DB 질의를 통한 컨텐츠 요약 생성"""
-            try:
-                total_count = collection.count()
-                
-                if total_count < 5:
-                    return f"Content {content_id}: 분석하기에 댓글이 부족합니다 ({total_count}개)"
-                
-                # 전체 댓글 데이터 가져오기
-                all_data = collection.get()
-                comments = all_data['documents']
-                metadatas = all_data['metadatas']
-                
-                # 기존 vector_manager의 메소드들 활용
-                representative_comments = self.vector_manager.get_representative_comments(comments)
-                categorized_comments = self.vector_manager.categorize_comments(comments, metadatas)
-                
-                # 요약용 댓글 선택
-                selected_comments = (
-                    representative_comments[:10] +
-                    categorized_comments['high_engagement'][:5] +
-                    categorized_comments['recent'][:5]
-                )
-                
-                unique_comments = list(set(selected_comments))[:20]
-                
-                summary_prompt = f"""Content {content_id} 댓글 분석:
-
-    📊 통계:
-    - 총 댓글 수: {total_count}개
-    - 평균 좋아요: {categorized_comments['avg_likes']:.1f}개
-
-    💬 주요 댓글들:
-    {chr(10).join(unique_comments)}
-
-    이 컨텐츠에 대한 시청자 반응을 3-4문장으로 요약해주세요."""
-                
-                # GMS API 호출
-                summary = self.vector_manager.call_gms_api(summary_prompt)
-                
-                final_summary = f"""Content {content_id} 분석 요약 (총 {total_count}개 댓글): {summary}"""
-                
-                print(f"✅ Generated content summary for {content_id}")
-                return final_summary
-                
-            except Exception as e:
-                print(f"ERROR: Generating content summary - {e}")
-                return f"Content {content_id} 요약 생성 중 오류 발생: {str(e)}"
 
     def call_gms_api(self, prompt: str) -> str:
         """
@@ -745,7 +829,7 @@ class InstagramVectorDBManager:
         collection = self.load_content_vector_db_from_s3(content_id, crawled_at.split('T')[0])
         
         # 새 댓글들을 벡터 DB에 추가
-        self.add_comments_to_content_vectordb(collection, comments, content_id, crawled_at)
+        self.add_comments_to_vectordb(collection, comments, content_id, '', crawled_at)
         
         # 벡터 DB를 S3에 저장
         self.save_content_vector_db_to_s3(content_id, collection, crawled_at.split('T')[0])
@@ -754,19 +838,6 @@ class InstagramVectorDBManager:
         summary = self.generate_content_summary_from_vectordb(collection, content_id)
         
         return collection, summary
-
-    def add_comments_to_content_vectordb(self, collection, comments: List[Dict], 
-                                       content_id: int, crawled_at: str):
-        """컨텐츠별 벡터 DB에 댓글 추가 - 기존 add_comments_to_vectordb 메소드 활용"""
-        return self.add_comments_to_vectordb(collection, comments, content_id, '', crawled_at)
-
-    def check_s3_connection(self):
-        """S3 연결 상태 확인"""
-        try:
-            return self.s3_connector.test_connection(self.s3_bucket)
-        except Exception as e:
-            print(f"S3 connection check failed: {e}")
-            return False
 
     def list_vector_dbs_in_s3(self, prefix="vector_dbs/"):
         """S3에서 벡터 DB 파일 목록 조회"""
@@ -793,188 +864,63 @@ class InstagramVectorDBManager:
             return None
 
     def cleanup_local_temp_files(self):
-        """로컬 임시 파일들 정리 - 메모리 관리 강화"""
+        """로컬 임시 파일들 정리 - 파일 디스크립터 누수 방지 강화"""
         try:
-            import shutil
+            print("🧹 Starting aggressive temp file cleanup...")
             
-            # 활성 컬렉션들 정리
-            for account_id, collection in self._active_collections.items():
-                try:
-                    # 컬렉션 메모리 해제는 ChromaDB가 자동 처리
-                    pass
-                except Exception as e:
-                    print(f"Warning: Collection cleanup error for {account_id}: {e}")
+            # 1. ChromaDB 리소스 강제 종료
+            self.force_close_chromadb_resources()
             
-            # ChromaDB 클라이언트들 정리
-            for account_id, client in self._chroma_clients.items():
-                try:
-                    # 클라이언트 정리 (ChromaDB 0.4.0+ 에서는 자동)
-                    del client
-                except Exception as e:
-                    print(f"Warning: Client cleanup error for {account_id}: {e}")
+            # 2. 잠시 대기 (파일 핸들 해제 시간 확보)
+            import time
+            time.sleep(1)
             
-            self._active_collections.clear()
-            self._chroma_clients.clear()
-            
-            # 임시 디렉토리 정리
+            # 3. 임시 디렉토리 정리
             if os.path.exists(self.local_temp_dir):
-                shutil.rmtree(self.local_temp_dir)
-                os.makedirs(self.local_temp_dir, exist_ok=True)
-                print(f"Cleaned up local temp directory: {self.local_temp_dir}")
+                import shutil
+                import glob
                 
-            # S3 커넥터 임시 파일 정리
-            self.s3_connector.cleanup_temp_files()
+                # 개별 파일/디렉토리별로 여러 번 시도
+                for pattern in [f"{self.local_temp_dir}/*", f"{self.local_temp_dir}/*/*"]:
+                    for path in glob.glob(pattern):
+                        for attempt in range(3):
+                            try:
+                                if os.path.isdir(path):
+                                    shutil.rmtree(path, ignore_errors=True)
+                                else:
+                                    if os.path.exists(path):
+                                        os.remove(path)
+                                break
+                            except (PermissionError, OSError) as e:
+                                if attempt < 2:
+                                    time.sleep(0.5)
+                                    continue
+                                else:
+                                    print(f"Warning: Cannot remove {path}: {e}")
+                                    break
+                
+                # 최종적으로 전체 디렉토리 재생성 시도
+                try:
+                    shutil.rmtree(self.local_temp_dir, ignore_errors=True)
+                    time.sleep(0.5)
+                    os.makedirs(self.local_temp_dir, exist_ok=True)
+                    print(f"✅ Recreated temp directory: {self.local_temp_dir}")
+                except Exception as e:
+                    print(f"Warning: Cannot recreate temp directory: {e}")
+                    
+            # 4. S3 커넥터 임시 파일 정리
+            if hasattr(self, 's3_connector'):
+                self.s3_connector.cleanup_temp_files()
             
+            print("✅ Aggressive temp file cleanup completed")
+                
         except Exception as e:
-            print(f"Failed to cleanup local temp files: {e}")
+            print(f"Warning: Temp file cleanup error: {e}")
 
     def __del__(self):
         """소멸자에서 리소스 정리"""
         try:
+            self.force_close_chromadb_resources()
             self.cleanup_local_temp_files()
         except:
             pass
-
-# 테스트 함수들
-def test_s3_integration():
-    """S3 통합 테스트"""
-    print("=" * 50)
-    print("🧪 S3 INTEGRATION TEST")
-    print("=" * 50)
-    
-    try:
-        # 환경변수에서 설정 로드
-        import os
-        from dotenv import load_dotenv
-        load_dotenv()
-        
-        manager = InstagramVectorDBManager(
-            s3_bucket=os.getenv('S3_BUCKET_NAME', 'test-bucket'),
-            gms_api_key=os.getenv('GMS_API_KEY', 'test-key'),
-            aws_access_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
-            aws_secret_access_key=os.getenv('AWS_SECRET_ACCESS_KEY')
-        )
-        
-        # S3 연결 테스트
-        print("📡 Testing S3 connection...")
-        if manager.check_s3_connection():
-            print("✅ S3 connection successful")
-        else:
-            print("❌ S3 connection failed")
-            return
-        
-        # 벡터 DB 파일 목록 조회
-        print("\n📋 Listing existing vector DBs...")
-        vector_dbs = manager.list_vector_dbs_in_s3()
-        print(f"Found {len(vector_dbs)} vector DB files:")
-        for db_file in vector_dbs[:5]:  # 처음 5개만 출력
-            print(f"  - {db_file}")
-        
-        # 샘플 데이터로 테스트
-        print("\n🧪 Testing with sample data...")
-        sample_data = {
-            "accountId": 12345,
-            "contentId": 67890,
-            "contentUrl": "https://instagram.com/test",
-            "comments": [
-                {
-                    "externalCommentId": "test_comment_1",
-                    "text": "정말 좋은 컨텐츠네요!",
-                    "accountNickname": "test_user_1",
-                    "likesCount": 5,
-                    "publishedAt": "2025-01-20T10:30:00Z"
-                },
-                {
-                    "externalCommentId": "test_comment_2",
-                    "text": "더 많은 정보가 궁금해요",
-                    "accountNickname": "test_user_2",
-                    "likesCount": 2,
-                    "publishedAt": "2025-01-20T11:00:00Z"
-                }
-            ],
-            "crawledAt": "2025-01-20T12:00:00Z"
-        }
-        
-        # 테스트 실행
-        result = manager.process_instagram_data(sample_data)
-        print(f"\n📊 Test result:")
-        print(result)
-        
-        print("\n✅ S3 integration test completed successfully!")
-        
-    except Exception as e:
-        print(f"\n❌ S3 integration test failed: {e}")
-        import traceback
-        traceback.print_exc()
-
-def test_content_based_processing():
-    """Content 기반 처리 테스트"""
-    print("=" * 50)
-    print("🧪 CONTENT-BASED PROCESSING TEST")
-    print("=" * 50)
-    
-    try:
-        import os
-        from dotenv import load_dotenv
-        load_dotenv()
-        
-        manager = InstagramVectorDBManager(
-            s3_bucket=os.getenv('S3_BUCKET_NAME', 'test-bucket'),
-            gms_api_key=os.getenv('GMS_API_KEY', 'test-key'),
-            aws_access_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
-            aws_secret_access_key=os.getenv('AWS_SECRET_ACCESS_KEY')
-        )
-        
-        # Content 기반 샘플 데이터
-        sample_content_data = {
-            "accountId": 11111,  # account_id로 매핑되지만 실제로는 content_id
-            "contentId": 11111,
-            "contentUrl": "https://instagram.com/content/11111",
-            "comments": [
-                {
-                    "externalCommentId": "content_comment_1",
-                    "text": "이 영상 정말 도움됐어요! 감사합니다",
-                    "accountNickname": "helpful_user",
-                    "likesCount": 15,
-                    "publishedAt": "2025-01-20T09:00:00Z"
-                },
-                {
-                    "externalCommentId": "content_comment_2", 
-                    "text": "다음편은 언제 올라오나요?",
-                    "accountNickname": "waiting_user",
-                    "likesCount": 8,
-                    "publishedAt": "2025-01-20T10:00:00Z"
-                },
-                {
-                    "externalCommentId": "content_comment_3",
-                    "text": "설명이 좀 더 자세했으면 좋겠어요",
-                    "accountNickname": "feedback_user", 
-                    "likesCount": 3,
-                    "publishedAt": "2025-01-20T11:00:00Z"
-                }
-            ],
-            "crawledAt": "2025-01-20T12:00:00Z"
-        }
-        
-        print("🔄 Processing content-based data...")
-        collection, summary = manager.process_content_data_with_vectordb(sample_content_data)
-        
-        print(f"\n📊 Processing results:")
-        print(f"Collection item count: {collection.count()}")
-        print(f"Summary: {summary}")
-        
-        # 로컬 임시 파일 정리
-        manager.cleanup_local_temp_files()
-        
-        print("\n✅ Content-based processing test completed!")
-        
-    except Exception as e:
-        print(f"\n❌ Content-based processing test failed: {e}")
-        import traceback
-        traceback.print_exc()
-
-if __name__ == "__main__":
-    # 테스트 실행
-    test_s3_integration()
-    print("\n" + "="*70 + "\n")
-    test_content_based_processing()
