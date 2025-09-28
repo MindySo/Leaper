@@ -1,7 +1,9 @@
 /* RecentPosts 전용 스타일 */
 
 .recent-posts {
-  min-height: 300px;
+  min-height: 400px;
+  max-height: 400px;
+  height: 400px;
   display: flex;
   flex-direction: column;
 }
@@ -25,6 +27,8 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  height: 100%;
+  min-height: 350px;
 }
 
 .recent-post-item::before {
@@ -59,7 +63,7 @@
 
 .recent-post-image img {
   width: 100%;
-  height: 180px;
+  height: 160px;
   object-fit: cover;
   transition: transform 0.3s ease;
 }
@@ -187,13 +191,23 @@
 
 /* 반응형 디자인 */
 @media (max-width: 768px) {
+  .recent-posts {
+    min-height: 350px;
+    max-height: 350px;
+    height: 350px;
+  }
+  
   .recent-posts-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
   
+  .recent-post-item {
+    min-height: 300px;
+  }
+  
   .recent-post-image img {
-    height: 160px;
+    height: 140px;
   }
   
   .recent-post-stats {

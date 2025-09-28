@@ -23,7 +23,9 @@
 }
 
 .channel-basic-info-wrapper {
-  flex: 0 0 250px; /* 고정 너비 */
+  flex: 0 0 300px; /* 고정 너비 증가 */
+  min-width: 300px;
+  max-width: 300px;
 }
 
 .channel-posts-wrapper {
@@ -87,6 +89,8 @@
   
   .channel-basic-info-wrapper {
     flex: none;
+    min-width: 280px;
+    max-width: 280px;
   }
   
   .channel-posts-wrapper {

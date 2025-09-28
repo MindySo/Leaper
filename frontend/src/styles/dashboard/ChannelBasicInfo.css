@@ -5,7 +5,9 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   border: 1px solid #f1f5f9;
   margin-bottom: 20px;
-  min-height: 390px;
+  min-height: 400px;
+  max-height: 400px;
+  height: 400px;
 
   display: flex;
   flex-direction: column;
@@ -90,11 +92,13 @@
 .channel-stats {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 20px;
   flex: 1;
   justify-content: flex-start;
   align-items: stretch;
   padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 .stat-item {
@@ -125,7 +129,9 @@
 @media (max-width: 768px) {
   .channel-basic-info {
     margin-bottom: 16px;
-    min-height: 300px;
+    min-height: 350px;
+    max-height: 350px;
+    height: 350px;
     padding: 20px;
   }
   
@@ -156,5 +162,10 @@
   .stat-label,
   .stat-value {
     font-size: 13px;
+  }
+  
+  .channel-stats {
+    max-height: 150px;
+    gap: 15px;
   }
 }

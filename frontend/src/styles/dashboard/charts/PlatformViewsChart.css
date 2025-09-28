@@ -1,21 +1,21 @@
 .platform-chart-card {
   background: white;
   border-radius: 12px;
-  padding: 16px 12px;
+  padding: 12px 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e5e7eb;
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 400px;
+  min-height: 500px;
 }
 
 .platform-chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
   border-bottom: 1px solid #f0f0f0;
 }
 
@@ -44,25 +44,26 @@
 .platform-chart-content {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  min-height: 300px;
+  min-height: 420px;
 }
 
 .platform-chart-area {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  max-width: 700px;
+  max-width: 100%;
+  height: 100%;
 }
 
 .platform-y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 350px;
-  padding: 20px 0;
-  min-width: 70px;
+  height: 100%;
+  padding: 10px 0;
+  min-width: 60px;
 }
 
 .platform-y-label {
@@ -82,7 +83,8 @@
 
 .platform-chart-svg {
   width: 100%;
-  height: 350px;
+  height: 100%;
+  min-height: 420px;
 }
 
 .platform-chart-loading,
@@ -91,7 +93,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 300px;
+  height: 400px;
   color: #6b7280;
   font-size: 14px;
   text-align: center;
@@ -108,33 +110,33 @@
 /* 반응형 디자인 */
 @media (max-width: 1400px) {
   .platform-chart-card {
-    min-height: 400px;
+    min-height: 500px;
   }
   
   .platform-chart-svg {
-    height: 300px;
+    min-height: 400px;
   }
   
   .platform-y-axis {
-    height: 300px;
+    height: 100%;
   }
 }
 
 @media (max-width: 1000px) {
   .platform-chart-card {
-    min-height: 350px;
-    padding: 16px 12px;
+    min-height: 450px;
+    padding: 12px 8px;
   }
   
   .platform-chart-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
   }
   
   .platform-chart-stats {
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   
   .platform-chart-area {
@@ -142,28 +144,28 @@
   }
   
   .platform-chart-svg {
-    height: 250px;
+    min-height: 350px;
   }
   
   .platform-y-axis {
-    height: 250px;
-    min-width: 60px;
+    height: 100%;
+    min-width: 50px;
   }
 }
 
 @media (max-width: 768px) {
   .platform-chart-card {
-    padding: 16px 12px;
-    min-height: 300px;
+    padding: 12px 8px;
+    min-height: 400px;
   }
   
   .platform-chart-svg {
-    height: 220px;
+    min-height: 320px;
   }
   
   .platform-y-axis {
-    height: 220px;
-    min-width: 55px;
+    height: 100%;
+    min-width: 45px;
   }
   
   .platform-chart-title {
