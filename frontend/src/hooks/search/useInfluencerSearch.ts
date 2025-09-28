@@ -48,6 +48,7 @@ export function useInfluencerSearch() {
     setError(null);
 
     if (!append) {
+      setInfluencers([]); // 새로운 검색 시 즉시 목록 초기화
       setLastSearchParams(searchParams);
     }
 
