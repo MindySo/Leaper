@@ -91,22 +91,24 @@
   color: #dc2626;
 }
 
-/* 모달 전용 프로필 콘텐츠 */
-.modal-profile-content {
+/* 인플루언서 디테일 모달 전용 프로필 콘텐츠 */
+.idm-profile-content {
   display: flex;
   flex-direction: column;
   gap: 0px;
 }
 
-.modal-profile-header {
+.idm-profile-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  text-align: center;
+  gap: 12px;
   padding-bottom: 16px;
   border-bottom: 1px solid #f0f0f0;
 }
 
-.modal-profile-avatar {
+.idm-profile-avatar {
   width: 80px;
   height: 80px;
   border-radius: 50%;
@@ -114,13 +116,13 @@
   flex-shrink: 0;
 }
 
-.modal-profile-avatar img {
+.idm-profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.default-avatar {
+.idm-default-avatar {
   width: 100%;
   height: 100%;
   background: #6366f1;
@@ -131,103 +133,134 @@
   border-radius: 50%;
 }
 
-.modal-profile-basic-info {
-  flex: 1;
+.idm-profile-basic-info {
   display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.modal-profile-name {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #333;
-}
-
-.modal-profile-type {
-  color: #666;
-  font-size: 14px;
-  background: #f0f9ff;
-  padding: 4px 12px;
-  border-radius: 12px;
-  border: 1px solid #bae6fd;
-}
-
-.modal-profile-bio {
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 8px 16px;
-  color: #666;
-  font-size: 14px;
-  line-height: 1.4;
-  border: 1px solid #e9ecef;
-  text-align: center;
-  font-style: italic;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.info-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f0f0;
-  min-height: 32px;
-}
-
-.info-item:last-child {
-  border-bottom: none;
-}
-
-.info-item .label {
-  font-weight: 500;
-  color: #666;
-  font-size: 14px;
-}
-
-.info-item .value {
-  color: #333;
-  font-size: 14px;
-}
-
-/* 호감도 차트가 포함된 info-item */
-.insight-item {
-  align-items: center;
-  justify-content: center;
-  padding: 12px 0;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 8px;
 }
 
-.insight-chart-wrapper {
+.idm-profile-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.idm-profile-type {
+  color: #6366f1;
+  font-size: 13px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #bae6fd;
+  align-self: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.idm-profile-bio {
+  background: #f8fafc;
+  padding: 16px 20px;
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.5;
+  border: none;
+  text-align: center;
+  font-style: italic;
+  margin: 20px 0;
+}
+
+.idm-profile-bio:hover {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.idm-info-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.idm-info-item:last-child {
+  border-bottom: none;
+}
+
+
+.idm-info-item .label {
+  font-weight: 600;
+  color: #6b7280;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.idm-info-item .value {
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 호감도 차트가 포함된 idm-info-item */
+.idm-insight-item {
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  flex-direction: column;
+  gap: 12px;
+  background: white;
+  margin: 8px 0;
+  border: none;
+}
+
+.idm-insight-item .label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e40af;
+  text-align: center;
+  margin-bottom: 8px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.idm-insight-chart-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 20px;
   width: 100%;
 }
 
-.insight-score-text {
-  font-size: 14px;
-  color: #333;
+.idm-insight-score-text {
+  font-size: 16px;
+  color: #1f2937;
   text-align: center;
-  line-height: 1.3;
+  line-height: 1.4;
+  font-weight: 600;
 }
 
-.insight-level {
-  font-size: 12px;
-  color: #666;
+.idm-insight-level {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
 }
 
 /* 호감도 차트 섹션 */
-.profile-charts {
+.idm-profile-charts {
   margin-top: 8px;
 }
 
-.charts-title {
+.idm-charts-title {
   font-size: 16px;
   font-weight: 600;
   color: #333;
@@ -235,14 +268,14 @@
   text-align: center;
 }
 
-.charts-container {
+.idm-charts-container {
   display: flex;
   gap: 20px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.chart-item {
+.idm-chart-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -250,18 +283,18 @@
   min-width: 140px;
 }
 
-.chart-platform {
+.idm-chart-platform {
   font-size: 14px;
   font-weight: 500;
   color: #333;
 }
 
-.chart-description {
+.idm-chart-description {
   font-size: 12px;
   color: #666;
 }
 
-.charts-subtitle {
+.idm-charts-subtitle {
   text-align: center;
   font-size: 12px;
   color: #999;
@@ -269,7 +302,7 @@
 }
 
 /* 폴백 프로필 */
-.profile-fallback .profile-header {
+.idm-profile-fallback .idm-profile-header {
   border-bottom: none;
   justify-content: center;
   text-align: center;
@@ -277,11 +310,12 @@
   gap: 12px;
 }
 
-/* 반응형 */
+/* 반응형 디자인 */
 @media (max-width: 768px) {
   .influencer-modal {
     width: 95%;
     max-height: 90vh;
+    margin: 20px;
   }
 
   .influencer-modal-header {
@@ -292,26 +326,41 @@
     padding: 20px;
   }
 
-  .profile-header {
+  .idm-profile-header {
     flex-direction: column;
     text-align: center;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .idm-profile-avatar {
+    width: 70px;
+    height: 70px;
+  }
+
+  .idm-profile-basic-info {
+    align-items: center;
+  }
+
+  .idm-profile-name {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .idm-profile-type {
+    align-self: center;
+  }
+
+  .idm-insight-chart-wrapper {
+    flex-direction: column;
     gap: 12px;
   }
 
-  .modal-profile-avatar {
-    width: 60px;
-    height: 60px;
-  }
-
-  .modal-profile-name {
-    font-size: 20px;
-  }
-
-  .charts-container {
+  .idm-charts-container {
     gap: 16px;
   }
 
-  .chart-item {
+  .idm-chart-item {
     min-width: 120px;
   }
 }
