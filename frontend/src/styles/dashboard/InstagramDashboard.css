@@ -312,7 +312,7 @@
 }
 
 /* 반응형 디자인 */
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .insta-dash-layout {
     flex-direction: column;
   }
@@ -332,6 +332,33 @@
 
   .insta-chart-svg {
     min-height: 300px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .insta-dash-left {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+  }
+  
+  .insta-image-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  
+  .insta-info-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .insta-favorability-card {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  
+  .insta-stats-card {
+    grid-column: 1;
+    grid-row: 4;
   }
 }
 
@@ -357,7 +384,7 @@
   height: 500px;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .insta-bottom-section {
     flex-direction: column;
     gap: 20px;

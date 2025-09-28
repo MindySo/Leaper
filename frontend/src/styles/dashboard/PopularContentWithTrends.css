@@ -55,7 +55,7 @@
 }
 
 /* 반응형 디자인 */
-@media (max-width: 1200px) {
+@media (max-width: 1600px) {
   .content-trends-grid {
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -66,7 +66,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .content-trends-grid {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -75,6 +75,38 @@
   
   .trends-slot {
     grid-column: span 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .content-trends-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 16px;
+  }
+  
+  .trends-slot {
+    grid-column: span 2;
+  }
+  
+  .popular-content-with-trends {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-trends-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 16px;
+  }
+  
+  .trends-slot {
+    grid-column: span 1;
+  }
+  
+  .popular-content-with-trends {
+    padding: 0 16px;
   }
 }
 

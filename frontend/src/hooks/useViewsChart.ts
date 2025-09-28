@@ -60,6 +60,9 @@ export const useViewsChart = (options: UseViewsChartOptions = {}): UseViewsChart
     }
   }, [platformAccountId, autoFetch]);
 
+  // 디버깅용 로그
+  console.log('useViewsChart - returning:', { monthlyViewsData, isLoading, error });
+
   return {
     monthlyViewsData,
     dailyViewsData,

@@ -100,9 +100,9 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
         <div className="profile-error">{error}</div>
       ) : profileData ? (
         <>
-          <div className="profile-content">
-            <div className="profile-header">
-              <div className="profile-avatar">
+          <div className="hover-profile-content">
+            <div className="hover-profile-header">
+              <div className="hover-profile-avatar">
                 {(profileData?.influencerProfileImageUrl || partnerProfileImage) ? (
                   <img
                     src={profileData?.influencerProfileImageUrl || partnerProfileImage}
@@ -116,8 +116,8 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
                   </div>
                 )}
               </div>
-              <div className="profile-basic-info">
-                <h3 className="profile-name">
+              <div className="hover-profile-basic-info">
+                <h3 className="hover-profile-name">
                   {profileData ? profileData.nickname : partnerNickname}
                 </h3>
                 <span className="profile-type">
@@ -128,7 +128,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
 
             {/* 한줄소개는 별도로 */}
             {profileData && (
-              <div className="profile-bio">
+              <div className="hover-profile-bio">
                 {profileData.bio || '소개가 없습니다.'}
               </div>
             )}
@@ -136,15 +136,15 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
             {/* 각 정보를 독립적으로 배치 */}
             {profileData && (
               <>
-                <div className="info-item">
+                <div className="hover-info-item">
                   <span className="label">이메일</span>
                   <span className="value">{profileData.email}</span>
                 </div>
-                <div className="info-item">
+                <div className="hover-info-item">
                   <span className="label">성별</span>
                   <span className="value">{profileData.gender === 'MALE' ? '남성' : '여성'}</span>
                 </div>
-                <div className="info-item">
+                <div className="hover-info-item">
                   <span className="label">생년월일</span>
                   <span className="value">{profileData.birthday}</span>
                 </div>

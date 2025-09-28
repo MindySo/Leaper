@@ -54,10 +54,11 @@
 }
 
 /* 반응형 디자인 */
-@media (max-width: 1200px) {
+@media (max-width: 1600px) {
   .dashboard-grid {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
+    gap: 24px;
   }
   
   .profile-card {
@@ -86,6 +87,23 @@
   }
 }
 
+@media (max-width: 1000px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, auto);
+    gap: 20px;
+  }
+  
+  .profile-card,
+  .chart-card,
+  .accounts-card,
+  .engagement-card,
+  .keywords-card {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .dashboard-container {
     padding: 16px;
@@ -94,7 +112,7 @@
   .dashboard-grid {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(5, auto);
-    gap: 12px;
+    gap: 16px;
   }
   
   .profile-card,
@@ -108,5 +126,15 @@
   
   .channel-list-section {
     margin-top: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    padding: 12px;
+  }
+  
+  .dashboard-grid {
+    gap: 12px;
   }
 }

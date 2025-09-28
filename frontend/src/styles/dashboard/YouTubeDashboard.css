@@ -279,7 +279,7 @@
 }
 
 /* 반응형 디자인 */
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .youtube-dash-layout {
     flex-direction: column;
   }
@@ -299,6 +299,33 @@
 
   .youtube-chart-svg {
     min-height: 300px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .youtube-dash-left {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+  }
+  
+  .youtube-image-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  
+  .youtube-info-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .youtube-favorability-card {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  
+  .youtube-stats-card {
+    grid-column: 1;
+    grid-row: 4;
   }
 }
 
@@ -344,7 +371,7 @@
   margin: 0;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .youtube-bottom-section {
     flex-direction: column;
     gap: 20px;
