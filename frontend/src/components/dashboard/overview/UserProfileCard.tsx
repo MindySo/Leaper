@@ -187,8 +187,11 @@ const UserProfileCard: React.FC = () => {
               }
               alt="프로필"
               onError={async (e) => {
-                // presigned URL 만료로 인한 에러인지 확인
-                if (e.currentTarget.src === userInfo.influencerProfileImageUrl) {
+                // presigned URL 만료로 인한 에러인지 확인하고 재시도 방지
+                if (e.currentTarget.src === userInfo.influencerProfileImageUrl && !e.currentTarget.dataset.retried) {
+                  // 재시도 플래그 설정
+                  e.currentTarget.dataset.retried = 'true';
+
                   // 일단 기본 이미지로 대체
                   e.currentTarget.src = "/images/avatar.png";
 
